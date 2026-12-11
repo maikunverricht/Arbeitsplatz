@@ -1746,11 +1746,18 @@ button.pd-e{cursor:pointer}
 .pd-leute{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .pd-leute .pd-avs{max-height:112px;overflow-y:auto;padding:3px}
 /* Ablauf als Schrittkette: links nach rechts, Bearbeiter sitzen an der Ecke des Schritts */
-.pd-fluss{display:grid;grid-template-columns:repeat(var(--n,8),minmax(122px,1fr));gap:20px;min-width:calc(var(--n,8) * 142px);padding:22px 10px 8px}
+.pd-fluss{display:grid;grid-template-columns:repeat(var(--n,8),minmax(132px,1fr));gap:22px;min-width:calc(var(--n,8) * 154px);padding:22px 10px 8px}
 .pd-st.ohne{background:color-mix(in srgb,var(--text) 2.5%,transparent)}
 .pd-st.tor{border:1.5px dashed color-mix(in srgb,var(--text) 14%,transparent);background:none}
 .pd-stk[disabled]{cursor:default}
-.pd-ia{display:block;height:5px;border-radius:5px;background:var(--line);overflow:hidden}.pd-ia i{display:block;height:100%;width:var(--p);background:#F07067}.pd-ia.teil i{background:var(--amber)}.pd-ia.ok i{background:#5BD39A}
+.pd-aps{display:flex;flex-direction:column;gap:2px;padding:6px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:2px 0}
+.pd-ap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;border:0;background:none;color:inherit;font:inherit;font-size:12px;text-align:left;padding:3px 4px;border-radius:7px;cursor:pointer;min-height:26px}
+.pd-ap:hover:not([disabled]){background:color-mix(in srgb,var(--text) 7%,transparent)}
+.pd-ap[disabled]{cursor:default}
+.pd-ap span{font:600 10.5px var(--mono);color:var(--text-3)}
+.pd-ap b{font-weight:600;line-height:1.2;overflow-wrap:break-word;hyphens:auto;min-width:0}
+.pd-ap em{font:600 10.5px var(--mono);font-style:normal;color:var(--text-2);padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--text) 7%,transparent)}
+.pd-ap em.pd-ia-offen{background:#F07067;color:#fff}.pd-ap em.pd-ia-teil{background:var(--amber);color:#1a1206}.pd-ap em.pd-ia-ok{background:#5BD39A;color:#06200f}
 .pd-st{position:relative;display:flex;flex-direction:column;gap:6px;border-radius:16px;padding:12px 10px 10px;min-height:150px;min-width:0;background:color-mix(in srgb,var(--text) 4%,transparent);border:1.5px solid transparent;transition:border-color .15s,background .15s}
 .pd-st:not(:last-child)::after{content:"";position:absolute;right:-17px;top:34px;width:12px;height:12px;border-top:2px solid var(--text-3);border-right:2px solid var(--text-3);transform:rotate(45deg);opacity:.55}
 .pd-st:not(:last-child)::before{content:"";position:absolute;right:-20px;top:40px;width:16px;height:2px;background:var(--text-3);opacity:.35}
@@ -3247,42 +3254,41 @@ function pdAblauf(d, ziel){
     wis.push({ s:s.k, id:String(w.id), ma:w.ma || '–', lcs:w.lcs || 'new', titel:(t && t.t) || (rev ? 'Review' : PD_NAME[s.k] || s.n), plan:t ? +t.h || 0 : 0, rest:+w.rest || 0, ist:(ist[String(w.id)] || 0) / 3600 }); }); });
   vor.forEach(v => { if (!wis.some(w => w.s === v.k && pdGleich(w.ma, v.ma))) wis.push({ s:v.k, id:'vor:' + v.k + ':' + v.ma, ma:v.ma, vor:true }); });
   const standK = a.stand && a.stand.k;
-  $('#pdATitel').innerHTML = `${esc(a.id)} · ${esc(a.titel || '')}<small>${a.stand && a.stand.text ? esc(a.stand.text) + ' · ' : ''}Prozessschritte des Issues · Bearbeiter an der Ecke ihres Schritts</small>`;
+  $('#pdATitel').innerHTML = `${esc(a.id)} · ${esc(a.titel || '')}<small>${a.stand && a.stand.text ? esc(a.stand.text) + ' · ' : ''}Prozessschritte mit ihren Ablaufpunkten · Bearbeiter an der Ecke ihres Schritts</small>`;
   /* Ablauf als Schrittkette; die Bearbeiter sitzen als Avatare an der Ecke ihres Schritts */
   const ST_RANG = { blocked:0, new:1, started:2, closed:4, canceled:5 };
-  /* Seit 11.12.2026: die Kette zeigt die Prozessschritte des Issues (wie im Ablauf unter „Vom Auftrag zum Release“):
-     Auftragseingang, Impact-Analyse, Aufwand je Schritt, SWE.1–SWE.6 in ihren Teilen, C-Code, Abschluss.
-     Entfallene Schritte (Zuschnitt aus der Impact-Analyse) fallen heraus. Workitems hängen am Planer-Schritt (key);
-     SWE.1 und SWE.2 haben zwei Teile – die Bearbeiter sitzen an beiden, die Workitems stehen beim ersten. */
-  const vfWeg = iaWeg(a.id), kpK = new Set(KP_SCHRITTE.map(x => x.k)), vfBy = Object.fromEntries(VF_SCHRITTE.map(x => [x.k, x]));
-  const kette = VF_KETTE.filter(k => !vfWeg.has(k)).map(k => vfBy[k]), erster = {};
-  kette.forEach(b => { if (b.key && !erster[b.key]) erster[b.key] = b.k; });
-  const schritt = b => {
-    const key = b.key && kpK.has(b.key) ? b.key : '', haupt = key && erster[key] === b.k;
-    const n = key ? wis.filter(w => w.s === key && !w.vor) : [], ok = n.filter(w => w.lcs === 'closed').length, v = key ? wis.filter(w => w.s === key && w.vor) : [];
+  /* Seit 11.12.2026: die acht Prozessschritte (Planer) als Kette; darin gruppiert die Ablaufpunkte des Issues
+     (wie im Ablauf „Vom Auftrag zum Release“). Entfallene Punkte (Zuschnitt der Impact-Analyse) fehlen. */
+  const vfWeg = iaWeg(a.id);
+  const PD_GRUPPE = { ein:'EIN', ia:'EIN', aw:'EIN', s1:'SWE.1', s3:'SWE.1', s2:'SWE.2', s4:'SWE.2', s5:'SWE.3', code:'SWE.3', t4:'SWE.4', t5:'SWE.5', t6:'SWE.6', abs:'ABS' };
+  const vfBy = Object.fromEntries(VF_SCHRITTE.map(x => [x.k, x]));
+  const punkte = k => VF_KETTE.filter(v => PD_GRUPPE[v] === k && !vfWeg.has(v)).map(v => vfBy[v]);
+  const punkt = b => {
+    let z = '';
+    if (b.k === 'ia') { const st = iaStand(a.id); z = `<em class="${st.fertig ? 'pd-ia-ok' : st.ok ? 'pd-ia-teil' : 'pd-ia-offen'}">${st.ok}/${st.n}</em>`; }
+    else if (b.konzept) z = '<em>offen</em>';
+    else if (b.form === 'tor') z = '<em>Stand</em>';
+    const auf = b.k === 'ia' || (b.id && byId[b.id] && !byId[b.id].gesperrt);
+    return `<button type="button" class="pd-ap" data-pd-vf="${b.k}"${auf ? '' : ' disabled'} title="${esc((b.titel ? b.titel + ' – ' : '') + (b.k === 'ia' ? 'Impact-Analyse bearbeiten' : auf ? b.name + ' im Werkzeug öffnen' : b.name))}"><span>${b.nr ? String(b.nr).padStart(2, '0') : '·'}</span><b>${esc(b.name)}</b>${z}</button>`; };
+  const schritt = s => {
+    const key = s.k, pk = punkte(key), istWeg = weg.has(key) || !pk.length;
+    const n = wis.filter(w => w.s === key && !w.vor), ok = n.filter(w => w.lcs === 'closed').length, v = wis.filter(w => w.s === key && w.vor);
     const leute = [...new Set(n.map(w => w.ma))].map(m => { const ws = n.filter(w => w.ma === m).sort((x, y) => (ST_RANG[x.lcs] ?? 1) - (ST_RANG[y.lcs] ?? 1));
       const [c, txt] = PD_ST[ws[0].lcs] || PD_ST.new;
-      return `<span class="pd-eav" style="--c:${c}" title="${esc(m + (pdGleich(m, ich) ? ' (du)' : '') + ' · ' + ws.length + ' Workitem' + (ws.length > 1 ? 's' : '') + ' in ' + key + ' · ' + txt)}">${pdAv(m)}</span>`; });
-    const vorm = v.map(w => `<button type="button" class="vor${w.id === PD.frisch ? ' frisch' : ''}" data-pd-weg="${esc(key)}|${esc(w.ma)}" title="${esc(w.ma)} für ${esc(key)} vorgemerkt – der KapazitätenPlaner legt das Workitem an. Klicken entfernt die Vormerkung." aria-label="Vormerkung ${esc(w.ma)} entfernen">${pdAv(w.ma)}</button>`);
+      return `<span class="pd-eav" style="--c:${c}" title="${esc(m + (pdGleich(m, ich) ? ' (du)' : '') + ' · ' + ws.length + ' Workitem' + (ws.length > 1 ? 's' : '') + ' · ' + txt)}">${pdAv(m)}</span>`; });
+    const vorm = v.map(w => `<button type="button" class="vor${w.id === PD.frisch ? ' frisch' : ''}" data-pd-weg="${esc(key)}|${esc(w.ma)}" title="${esc(w.ma)} vorgemerkt – der KapazitätenPlaner legt das Workitem an. Klicken entfernt die Vormerkung." aria-label="Vormerkung ${esc(w.ma)} entfernen">${pdAv(w.ma)}</button>`);
     const alle = leute.concat(vorm), zeig = alle.length > 5 ? alle.slice(0, 4).concat(`<span class="mehr" title="${alle.length - 4} weitere">+${alle.length - 4}</span>`) : alle;
-    const liste = !haupt ? '' : n.slice(0, 4).map(w => { const [c, txt] = PD_ST[w.lcs] || PD_ST.new;
+    const liste = n.slice(0, 4).map(w => { const [c, txt] = PD_ST[w.lcs] || PD_ST.new;
       return `<button type="button" class="pd-w2" style="--c:${c}" data-pd-wi="${esc(w.id)}" title="${esc(w.id + ' · ' + w.titel + ' · ' + w.ma + ' · ' + txt)}"><i></i><span>${esc(pdKurz(w.ma))} · ${esc(w.titel)}</span><small>${nf1.format(w.ist)}${w.plan ? '/' + nf1.format(w.plan) : ''}h</small></button>`; }).join('')
       + (n.length > 4 ? `<span class="pd-klein" style="font-size:11px">+${n.length - 4} weitere</span>` : '');
-    let zl, extra = '';
-    if (b.k === 'ia') { const st = iaStand(a.id); zl = `${st.ok}/${st.n} Punkte`; extra = `<span class="pd-ia ${st.fertig ? 'ok' : st.ok ? 'teil' : 'offen'}"><i style="--p:${Math.round(st.ok / st.n * 100)}%"></i></span>`; }
-    else if (b.form === 'tor') zl = 'Stand · kein Workitem';
-    else if (!key) zl = b.konzept ? 'Details offen' : esc(b.art || '');
-    else if (!haupt) zl = n.length ? `${ok}/${n.length} erledigt · Workitems bei ${esc(vfBy[erster[key]].name)}` : v.length ? 'vorgemerkt' : 'keine Workitems';
-    else zl = n.length ? ok + '/' + n.length + ' erledigt' : v.length ? 'vorgemerkt' : 'keine Workitems';
-    const istLeer = key && !n.length, stand = key && key === standK;
-    const nr = b.k === 'ein' ? 'Start' : b.k === 'abs' ? 'Ende' : (b.nr ? String(b.nr).padStart(2, '0') : '') + (b.key && /^SWE/.test(b.key) ? ' · ' + b.key : b.k === 'ia' ? ' · IA' : '');
-    const auf = b.k === 'ia' || (b.id && byId[b.id] && !byId[b.id].gesperrt);
-    return `<div class="pd-st${stand ? ' stand' : ''}${istLeer ? ' leer' : ''}${key ? '' : ' ohne'}${b.form === 'tor' ? ' tor' : ''}"${key ? ` data-pd-drop="${key}"` : ''}>
+    const istLeer = !istWeg && !n.length;
+    return `<div class="pd-st${key === standK ? ' stand' : ''}${istWeg ? ' weg' : ''}${istLeer ? ' leer' : ''}" data-pd-drop="${key}">
       <div class="pd-ecke">${zeig.join('')}</div>
-      <button type="button" class="pd-stk" data-pd-vf="${b.k}"${auf ? '' : ' disabled'} title="${esc((b.titel ? b.titel + ' – ' : '') + (b.k === 'ia' ? 'Impact-Analyse bearbeiten' : auf ? b.name + ' im Werkzeug öffnen' : b.name))}"><span class="nr">${nr}</span><b>${esc(b.name)}</b>
-      <span class="zl">${zl}</span></button>${extra}
-      <div class="pd-wl">${liste}</div>${istLeer && !v.length && haupt ? '<span class="pd-hl">Avatar hierher ziehen</span>' : ''}</div>`; };
-  r.innerHTML = `<div class="pd-fluss" style="--n:${kette.length}">${kette.map(schritt).join('')}</div>`;
+      <button type="button" class="pd-stk" data-pd-sk="${key}" title="${esc(s.n)} im Werkzeug öffnen"><span class="nr">${key === 'EIN' ? 'Start' : key === 'ABS' ? 'Ende' : key}</span><b>${esc(PD_NAME[key] || s.n)}</b>
+      <span class="zl">${istWeg ? 'entfällt' : n.length ? ok + '/' + n.length + ' erledigt' : v.length ? 'vorgemerkt' : 'keine Workitems'}</span></button>
+      ${pk.length ? `<div class="pd-aps">${pk.map(punkt).join('')}</div>` : ''}
+      <div class="pd-wl">${liste}</div>${istLeer && !v.length ? '<span class="pd-hl">Avatar hierher ziehen</span>' : ''}</div>`; };
+  r.innerHTML = `<div class="pd-fluss" style="--n:${KP_SCHRITTE.length}">${KP_SCHRITTE.map(schritt).join('')}</div>`;
   PD.frisch = '';
   pdAvatare(d);
 }
