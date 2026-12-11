@@ -1748,12 +1748,11 @@ button.pd-e{cursor:pointer}
 .pd-leute{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .pd-leute .pd-avs{max-height:112px;overflow-y:auto;padding:3px}
 /* Ablauf als Schrittkette: links nach rechts, Bearbeiter sitzen an der Ecke des Schritts */
-.pd-fluss{display:grid;grid-template-columns:repeat(var(--n,8),minmax(132px,1fr));gap:22px;min-width:calc(var(--n,8) * 154px);padding:22px 10px 8px}
+.pd-fluss{position:relative;display:grid;grid-template-columns:repeat(var(--n,8),minmax(132px,1fr));gap:22px;min-width:calc(var(--n,8) * 154px);padding:22px 10px 8px}
 .pd-st.ohne{background:color-mix(in srgb,var(--text) 2.5%,transparent)}
 .pd-st.tor{border:1.5px dashed color-mix(in srgb,var(--text) 14%,transparent);background:none}
 .pd-stk[disabled]{cursor:default}
 .pd-aps{display:flex;flex-direction:column;gap:7px;padding:4px 0 2px;margin:2px 0;position:relative}
-.pd-aps::before{content:"";position:absolute;left:15px;top:14px;bottom:14px;width:2px;background:color-mix(in srgb,var(--amber) 55%,transparent);border-radius:2px}
 .pd-ap{position:relative;display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-left:3px solid var(--c);border-radius:11px;background:var(--glass-2);box-shadow:var(--shadow);color:var(--text);font:inherit;text-align:left;padding:6px 7px 6px 6px;cursor:pointer;min-height:44px;transition:transform .15s ease,border-color .15s ease}
 .pd-ap:hover:not([disabled]),.pd-ap:focus-visible{transform:translateY(-1px);border-color:var(--line-hi,var(--glass-edge));border-left-color:var(--c);outline:none}
 .pd-ap[disabled]{cursor:default}
@@ -1761,6 +1760,20 @@ button.pd-e{cursor:pointer}
 .pd-ap.tor{border-style:dashed;border-left:1px dashed var(--line-hi,var(--line));box-shadow:none;background:var(--void);justify-content:center;text-align:center;min-height:36px}
 .pd-ic{width:26px!important;height:26px!important;border-radius:8px!important;flex:none}
 .pd-ic svg{width:14px!important;height:14px!important}
+/* Ablauf-Linien über der Schrittkette (wie im früheren Ablauf) */
+svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overflow:visible}
+.pd-linien path{fill:none;stroke-width:2;stroke-linecap:round}
+.pd-linien path.fluss{stroke:var(--amber);opacity:.85}
+.pd-linien path.schleife{stroke:#F07067;stroke-dasharray:4 4;opacity:.8}
+.pd-linien path.rueck{stroke:var(--lila,#9b7bf0);stroke-dasharray:6 5;opacity:.85}
+.pd-linien text{font:500 10px var(--mono);paint-order:stroke;stroke:var(--void);stroke-width:3px}
+.pd-linien text.schleife{fill:#F07067}.pd-linien text.rueck{fill:var(--lila,#9b7bf0)}.pd-linien text.fluss{fill:var(--text-3)}
+.pd-ap,.pd-w2{z-index:2}
+.pd-lin{display:flex;gap:6px;flex-wrap:wrap}
+.pd-lin button{display:flex;align-items:center;gap:6px;border:1px solid var(--glass-edge);background:none;color:var(--text-2);border-radius:999px;padding:3px 10px;font:500 11.5px var(--mono);min-height:28px;cursor:pointer}
+.pd-lin button i{width:18px;height:0;border-top:2px solid var(--c)}
+.pd-lin button i.gestr{border-top-style:dashed}
+.pd-lin button[aria-pressed=false]{opacity:.45}
 @media (max-width:1599px){.pd-ic{display:none!important}.pd-ap{padding-left:8px;gap:6px}.pd-rt{width:20px;height:20px}}
 .pd-apt{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
 .pd-apt small{font:600 9px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1775,8 +1788,6 @@ button.pd-e{cursor:pointer}
 .pd-rt.r-blocked i{border-color:#F07067;background:color-mix(in srgb,#F07067 14%,var(--glass-2))}
 .pd-rt.r-new i{border-style:dashed}
 .pd-st{position:relative;display:flex;flex-direction:column;gap:6px;border-radius:16px;padding:12px 10px 10px;min-height:150px;min-width:0;background:color-mix(in srgb,var(--text) 4%,transparent);border:1.5px solid transparent;transition:border-color .15s,background .15s}
-.pd-st:not(:last-child)::after{content:"";position:absolute;right:-17px;top:34px;width:12px;height:12px;border-top:2px solid var(--text-3);border-right:2px solid var(--text-3);transform:rotate(45deg);opacity:.55}
-.pd-st:not(:last-child)::before{content:"";position:absolute;right:-20px;top:40px;width:16px;height:2px;background:var(--text-3);opacity:.35}
 .pd-st.stand{background:color-mix(in srgb,var(--amber) 12%,transparent);border-color:color-mix(in srgb,var(--amber) 60%,transparent)}
 .pd-st.leer{border:1.5px dashed color-mix(in srgb,var(--text) 18%,transparent);background:none}
 .pd-st.weg{opacity:.45}
@@ -1918,6 +1929,7 @@ button.pd-e{cursor:pointer}
         </div>
         <section class="pd-ablauf" aria-label="Ablauf des gewählten Issues">
           <div class="pd-ak"><h2 id="pdATitel">Ablauf</h2>
+            <div class="pd-lin" id="pdLin" role="group" aria-label="Linien"></div>
             <div class="pd-leg"><span style="--c:#5BD39A"><i></i>erledigt</span><span style="--c:var(--amber)"><i></i>in Arbeit</span><span style="--c:#F07067"><i></i>offen / blockiert</span><span style="--c:var(--teal)"><i></i>vorgemerkt</span></div></div>
           <div class="pd-leute" id="pdLeute" hidden>
             <input id="pdSuche" type="search" placeholder="Mitarbeiter suchen …" aria-label="Mitarbeiter filtern">
@@ -3251,7 +3263,7 @@ function pdRechts(d, a){
 function pdAblauf(d, ziel){
   const r = $('#pdRaster'), leute = $('#pdLeute'), a = ziel && ziel.art === 'issue' ? ziel.a : null;
   if (!a) {
-    leute.hidden = true;
+    leute.hidden = true; $('#pdLin').innerHTML = '';
     $('#pdATitel').innerHTML = ziel ? `${esc(ziel.k.label || ziel.k.number)}<small>Eigener Auftrag – nur Zeit, kein Ablauf</small>` : 'Ablauf<small>Issue an der Uhr wählen</small>';
     r.innerHTML = `<div class="pd-band">${!d ? 'Noch keine Aufträge. Den <button type="button" data-pd-w="kapazitaetenplaner">KapazitätenPlaner</button> einmal öffnen – dann stehen hier deine Issues.'
       : !d.angemeldet ? 'Im <button type="button" data-pd-w="kapazitaetenplaner">KapazitätenPlaner</button> mit deinem Namen anmelden – dann stehen hier deine Issues.'
@@ -3309,9 +3321,43 @@ function pdAblauf(d, ziel){
       <span class="zl">${istWeg ? 'entfällt' : n.length ? ok + '/' + n.length + ' erledigt' : v.length ? 'vorgemerkt' : 'keine Workitems'}</span></button>
       ${pk.length ? `<div class="pd-aps">${pk.map(punkt).join('')}</div>` : ''}
       <div class="pd-wl">${liste}</div>${istLeer && !v.length ? '<span class="pd-hl">Avatar hierher ziehen</span>' : ''}</div>`; };
-  r.innerHTML = `<div class="pd-fluss" style="--n:${KP_SCHRITTE.length}">${KP_SCHRITTE.map(schritt).join('')}</div>`;
+  r.innerHTML = `<div class="pd-fluss" style="--n:${KP_SCHRITTE.length}">${KP_SCHRITTE.map(schritt).join('')}<svg class="pd-linien" aria-hidden="true"></svg></div>`;
+  PD.linienWeg = vfWeg; pdLinien();
   PD.frisch = '';
   pdAvatare(d);
+}
+/* Linien wie im früheren Ablauf: Fluss der Arbeit (über die entfallenen Punkte hinweg),
+   n.i.O.-Schleife an jeder Review-Raute, Fehler aus dem Integrationstest zurück in den Feinentwurf.
+   Ein-/Ausblenden teilt sich den Schalter mit dem Ablauf (wb-produktiv-ablauf-aus). */
+const PD_LIN = [['fluss', 'Fluss der Arbeit', 'var(--amber)', ''], ['review', 'Review · n.i.O.', '#F07067', 'gestr'], ['rueck', 'Fehler aus Test', 'var(--lila,#9b7bf0)', 'gestr']];
+function pdLinien(){
+  const f = document.querySelector('#pdRaster .pd-fluss'), svg = f && f.querySelector('svg.pd-linien'), aus = vfAus();
+  $('#pdLin').innerHTML = PD_LIN.map(([k, t, c, g]) => `<button type="button" data-pd-lin="${k}" aria-pressed="${!aus.includes(k)}" style="--c:${c}"><i class="${g}"></i>${t}</button>`).join('');
+  if (!svg) return;
+  svg.setAttribute('width', 0); svg.setAttribute('height', 0);
+  const o = f.getBoundingClientRect(), W = f.scrollWidth, H = f.scrollHeight;
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const box = k => { const el = f.querySelector(`.pd-ap[data-pd-vf="${k}"]`); if (!el) return null; const r = el.getBoundingClientRect(), st = el.closest('.pd-st');
+    const rt = el.querySelector('.pd-rt'), rr = rt && rt.getBoundingClientRect();
+    return { x:r.left - o.left, y:r.top - o.top, w:r.width, h:r.height, sp:[...f.children].indexOf(st), rt:rr ? { x:rr.left - o.left + rr.width / 2, y:rr.top - o.top } : null }; };
+  const weg = PD.linienWeg || new Set(), kette = VF_KETTE.filter(k => !weg.has(k)).map(k => [k, box(k)]).filter(x => x[1]);
+  const pf = [], tx = [];
+  const lin = (d, art, pfeil) => pf.push(`<path class="${art}" d="${d}"${pfeil ? ` marker-end="url(#pdPf-${art})"` : ''}/>`);
+  if (!aus.includes('fluss')) kette.forEach(([k, A], i) => { const n = kette[i + 1]; if (!n) return; const B = n[1];
+    if (B.sp === A.sp) { const x = A.x + 14; lin(`M${x},${A.y + A.h} L${x},${B.y - 2}`, 'fluss', true); }
+    else if (B.sp > A.sp) { const p = [A.x + A.w, A.y + A.h / 2], q = [B.x - 2, B.y + B.h / 2], m = Math.max(18, (q[0] - p[0]) / 2);
+      lin(`M${p} C${p[0] + m},${p[1]} ${q[0] - m},${q[1]} ${q}`, 'fluss', true); }
+    else { const p = [A.x + 14, A.y + A.h], q = [B.x + B.w - 14, B.y - 2];
+      lin(`M${p} C${p[0]},${p[1] + 40} ${q[0]},${q[1] - 40} ${q}`, 'fluss', true); } });
+  if (!aus.includes('review')) kette.forEach(([k, A]) => { if (!A.rt) return;
+    const p = [A.rt.x, A.rt.y], q = [A.rt.x - 34, A.y];
+    lin(`M${p} C${p[0]},${p[1] - 16} ${q[0]},${q[1] - 16} ${q}`, 'schleife', true); });
+  if (!aus.includes('rueck')) { const T = (kette.find(x => x[0] === 't5') || [])[1], S = (kette.find(x => x[0] === 's5') || [])[1];
+    if (T && S) { let tief = 0; [...f.children].slice(S.sp, T.sp + 1).forEach(st => st.querySelectorAll && st.querySelectorAll('.pd-ap,.pd-w2').forEach(el => { tief = Math.max(tief, el.getBoundingClientRect().bottom - o.top); }));
+      const p = [T.x + 24, T.y + T.h], q = [S.x + S.w + 3, S.y + S.h - 10], u = tief + 40, m = .25 * Math.max(p[1], q[1]) + .75 * u;
+      lin(`M${p} C${p[0]},${u} ${q[0]},${u} ${q}`, 'rueck', true); tx.push(`<text class="rueck" x="${(p[0] + q[0]) / 2}" y="${m + 15}" text-anchor="middle">Fehler · zurück in den Feinentwurf</text>`); } }
+  const mk = (id, c) => `<marker id="pdPf-${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9z" fill="${c}" stroke="none"/></marker>`;
+  svg.innerHTML = `<defs>${mk('fluss', 'var(--amber)')}${mk('schleife', '#F07067')}${mk('rueck', 'var(--lila,#9b7bf0)')}</defs>${pf.join('')}${tx.join('')}`;
 }
 function pdAvatare(d){
   const rollen = [['alle', 'Alle']].concat(VF_ROLLEN);
@@ -3375,6 +3421,8 @@ function pdBinden(){
     const w = e.target.closest('[data-pd-w]'); if (w) { pdAuf(w.dataset.pdW, w); return; }
     const k = e.target.closest('[data-pd-kap]'); if (k) { PD.kap = k.dataset.pdKap; pdMerken(); pdBauen(); return; }
     const n = e.target.closest('[data-pd-nf]'); if (n) { PD.nf = n.dataset.pdNf; pdMerken(); pdBauen(); return; }
+    const li = e.target.closest('[data-pd-lin]'); if (li) { const aus = vfAus(), i = aus.indexOf(li.dataset.pdLin); i >= 0 ? aus.splice(i, 1) : aus.push(li.dataset.pdLin);
+      try { localStorage.setItem('wb-produktiv-ablauf-aus', JSON.stringify(aus)); } catch (er) {} pdLinien(); return; }
     const ro = e.target.closest('[data-pd-rolle]'); if (ro) { PD.rolle = ro.dataset.pdRolle; const d = kpLesen(); if (d) pdAvatare(d); return; }
     const x = e.target.closest('[data-pd-weg]'); if (x) { const [kk, ma] = x.dataset.pdWeg.split('|'), a = vmAuftrag(), z = pdZuo();
       if (a && Array.isArray(z[a.id])) { z[a.id] = z[a.id].filter(v => !(v.k === kk && pdGleich(v.ma, ma))); if (!z[a.id].length) delete z[a.id];
@@ -3406,6 +3454,10 @@ function pdBinden(){
   avs.addEventListener('pointerup', () => ende(false));
   avs.addEventListener('pointercancel', () => ende(true));
   avs.addEventListener('keydown', e => { const k = e.target.closest('.pd-avk'); if (k && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pdWaehle(PD.gewaehlt === k.dataset.pdP ? '' : k.dataset.pdP); } });
+  /* Linien bei Größenänderung neu legen */
+  let rz = 0; const neuLinien = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { try { pdLinien(); } catch (e) {} }); };
+  addEventListener('resize', neuLinien); if (window.ResizeObserver) new ResizeObserver(neuLinien).observe($('#pdRaster'));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(neuLinien);
   /* frisch halten */
   const neu = ev => { if (!ev || !ev.key || /^(wb-kapazitaetenplaner-auftraege|wb-aktiver-auftrag|ptool_time_|ptool_accounts|wb-zeit-eingang|wb-schnellnotizen|wb-noteos-stand|ideahub:cores|wb-produktiv-|wb-impact-analyse)/.test(ev.key)) { if (!current) pdBauen(); } };
   addEventListener('storage', neu); addEventListener('wb-schnellnotiz', () => pdBauen());
