@@ -1807,6 +1807,8 @@ button.pd-e{cursor:pointer}
 .pd-ap{position:relative;display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-left:3px solid var(--c);border-radius:11px;background:var(--glass-2);box-shadow:var(--shadow);color:var(--text);font:inherit;text-align:left;padding:6px 7px 6px 6px;cursor:pointer;min-height:44px;transition:transform .15s ease,border-color .15s ease}
 .pd-ap:hover:not(.aus),.pd-ap:focus-visible{transform:translateY(-1px);border-color:var(--line-hi,var(--glass-edge));border-left-color:var(--c);outline:none}
 .pd-ap.aus{cursor:default}
+.pd-grp{font:600 9.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);margin:4px 2px -2px;display:flex;align-items:center;gap:6px}
+.pd-grp::after{content:"";flex:1;height:1px;background:var(--line)}
 .pd-ap.ziel,.pd-rt.ziel{outline:2px dashed var(--teal);outline-offset:2px;background:color-mix(in srgb,var(--teal) 14%,var(--glass-2))}
 .pd-pas{display:flex;flex-direction:row-reverse;flex:none}
 .pd-pa{margin-left:-6px;border-radius:50%;display:grid;place-items:center}
@@ -3430,7 +3432,7 @@ function pdAblauf(d, ziel){
       <div class="pd-ecke">${zeig.join('')}</div>
       <button type="button" class="pd-stk" data-pd-sk="${key}" title="${esc(s.n)} im Werkzeug öffnen"><span class="nr">${key === 'EIN' ? 'Start' : key === 'ABS' ? 'Ende' : key}</span><b>${esc(PD_NAME[key] || s.n)}</b>
       <span class="zl">${istWeg ? 'entfällt' : n.length ? ok + '/' + n.length + ' erledigt' : v.length ? 'vorgemerkt' : 'keine Workitems'}</span></button>
-      ${pk.length ? `<div class="pd-aps">${pk.map(punkt).join('')}</div>` : ''}
+      ${pk.length ? `<div class="pd-aps">${pk.map((b, i) => (b.grp && (!i || pk[i - 1].grp !== b.grp) ? `<span class="pd-grp">${esc(b.grp)}</span>` : '') + punkt(b)).join('')}</div>` : ''}
       <div class="pd-wl">${liste}</div>${istLeer && !wis.some(w => w.s === key) ? '<span class="pd-hl">Avatar auf Schritt, Punkt oder Raute ziehen</span>' : ''}</div>`; };
   r.innerHTML = `<div class="pd-fluss" style="--n:${KP_SCHRITTE.length}">${KP_SCHRITTE.map(schritt).join('')}<svg class="pd-linien" aria-hidden="true"></svg></div>`;
   pdLinien();
@@ -3447,10 +3449,12 @@ function pdPunkte(){
   const l = [
     g('ein', 'EIN'), g('ia', 'EIN'), g('aw', 'EIN'),
     g('s1', 'SWE.1', { revW:'Anforderungsbuch' }), g('s2', 'SWE.2', { revW:'Schaltplan' }), g('s3', 'SWE.1', { revW:'Anforderungsbuch' }), g('s4', 'SWE.2', { revW:'Schaltplan' }),
-    { k:'mod', vf:'s5', key:'SWE.3', id:'funktionsentwurf', name:'Modellieren', art:'Funktionsentwurf', rev:true },
-    { k:'cod', vf:'s5', key:'SWE.3', id:'codecompare', name:'Codieren', art:'C-Code', rev:true, revW:'CodeCompare' },
-    { k:'dok', vf:'s5', key:'SWE.3', id:'funktionsentwurf', name:'Dokumentieren', art:'Dokumentation', rev:true },
-    { k:'tsp', vf:'s5', key:'SWE.3', id:'testcasemanager', tab:'komponente', name:'Testspec schreiben', art:'TestcaseManager', rev:true },
+    /* SWE.3 (Maik, 11.12.2026): Spezifikation = Modell, Doku, Testspec; Coding = Codieren, FCI – alles mit Review */
+    { k:'mod', vf:'s5', key:'SWE.3', grp:'Spezifikation', id:'funktionsentwurf', name:'Modellieren', art:'Funktionsentwurf', rev:true },
+    { k:'dok', vf:'s5', key:'SWE.3', grp:'Spezifikation', id:'funktionsentwurf', name:'Dokumentieren', art:'Dokumentation', rev:true },
+    { k:'tsp', vf:'s5', key:'SWE.3', grp:'Spezifikation', id:'testcasemanager', tab:'komponente', name:'Testspec schreiben', art:'TestcaseManager', rev:true },
+    { k:'cod', vf:'s5', key:'SWE.3', grp:'Coding', id:'codecompare', name:'Codieren', art:'C-Code', rev:true, revW:'CodeCompare' },
+    { k:'fci', vf:'s5', key:'SWE.3', grp:'Coding', id:'codecompare', name:'FCI', art:'Coding', rev:true, revW:'CodeCompare' },
     g('t4', 'SWE.4'),
     { k:'int', vf:'t5', key:'SWE.5', id:'testcasemanager', tab:'cluster', name:'Integrationstest', art:'TestcaseManager', rev:true },
     { k:'bci', vf:'t5', key:'SWE.5', name:'BCI Check', art:'Prüfung' },
