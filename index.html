@@ -1659,26 +1659,15 @@ main{max-width:none}
 .pd-tag span{font:500 10.5px var(--mono);color:var(--text-3)}
 /* Uhr */
 .pd-feld{position:relative;display:grid;place-items:center;padding:84px 0 50px}
-.pd-uhr{position:relative;width:var(--uhr);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
-  background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--text) 9%,transparent),transparent 62%),var(--glass-2);
-  border:1px solid var(--glass-edge);box-shadow:var(--shadow),inset 0 0 0 10px color-mix(in srgb,var(--text) 4%,transparent)}
-.pd-ring{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);transform:rotate(-90deg);pointer-events:none}
-.pd-ring .bahn{fill:none;stroke:var(--line);stroke-width:7}
-.pd-ring .wert{fill:none;stroke:var(--amber);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .6s}
-.pd-uhr.laeuft .pd-ring .wert{stroke:var(--teal)}
-.pd-in{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:0 13%;position:relative;z-index:2;max-width:100%}
-.pd-zu{display:flex;align-items:center;gap:7px;font:600 11.5px var(--mono);color:var(--text-2);letter-spacing:.06em;text-transform:uppercase}
-.pd-zu i{width:8px;height:8px;border-radius:50%;background:var(--text-3)}
-.pd-uhr.laeuft .pd-zu i{background:var(--teal);animation:pdPuls 1.4s infinite}
-@keyframes pdPuls{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--teal) 45%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
-.pd-zeit{font:600 clamp(40px,4.4vw,72px)/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-.pd-zeit small{font-size:.32em;color:var(--text-2);margin-left:4px}
+.pd-feld .fa-orb.pd-uhr{width:var(--uhr);cursor:default}
+.pd-uhr .fa-orb-in{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 14%;max-width:100%}
+.pd-uhr .fa-zeit{font-size:clamp(38px,3.6vw,64px);margin:2px 0}
+.pd-uhr .fa-orb-knopf{cursor:pointer}
+.pd-uhr.laeuft .fa-orb-knopf{background:var(--teal);box-shadow:0 10px 28px -8px color-mix(in srgb,var(--teal) 70%,transparent)}
+.pd-uhr .fa-orb-knopf:disabled{opacity:.5;cursor:default;transform:none}
 .pd-auf{border:1px solid var(--glass-edge);background:var(--glass);color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;max-width:100%;display:flex;gap:6px;align-items:center;min-height:36px;cursor:pointer}
 .pd-auf b{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
 .pd-auf span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-2)}
-.pd-start{border:0;border-radius:999px;padding:10px 26px;font:inherit;font-weight:700;font-size:15px;background:var(--amber);color:#1C1406;box-shadow:0 10px 24px -10px var(--amber);min-height:44px;cursor:pointer}
-.pd-uhr.laeuft .pd-start{background:var(--teal);color:#0B1A17;box-shadow:0 10px 24px -10px var(--teal)}
-.pd-start:disabled{opacity:.5;cursor:default}
 .pd-unter{position:absolute;bottom:6px;left:0;right:0;text-align:center;font:500 13px var(--mono);color:var(--text-2);transition:opacity .2s}
 .pd-unter b{color:var(--text)}
 .pd-unter button{border:0;background:none;color:var(--amber-text,var(--amber));font:inherit;cursor:pointer;padding:0 2px}
@@ -1837,13 +1826,13 @@ button.pd-e{cursor:pointer}
           </div>
           <div class="pd-mitte">
             <div class="pd-feld" id="pdFeld">
-              <div class="pd-uhr" id="pdUhr">
-                <svg class="pd-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="bahn" cx="50" cy="50" r="46"/><circle class="wert" id="pdRing" cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
-                <div class="pd-in">
-                  <div class="pd-zu"><i></i><span id="pdZustand">Uhr steht</span></div>
-                  <div class="pd-zeit" id="pdZeit">0:00<small>h</small></div>
+              <div class="fa-orb pv-orb pv-zeit pd-uhr" id="pdUhr">
+                <div class="fa-ring"></div><div class="fa-skala"></div><div class="fa-kopf"><i></i></div><div class="fa-scheibe"></div>
+                <div class="fa-orb-in">
+                  <div class="fa-zustand"><i></i><span id="pdZustand">Uhr steht</span></div>
+                  <div class="fa-zeit" id="pdZeit">0:00<small> h</small></div>
                   <button type="button" class="pd-auf" id="pdAuf" aria-expanded="false" title="Auftrag wählen – oder mit der Maus über die Uhr fahren"><b id="pdAufId">–</b><span id="pdAufTxt">Auftrag wählen</span></button>
-                  <button type="button" class="pd-start" id="pdStart">Start</button>
+                  <button type="button" class="fa-orb-knopf" id="pdStart">Start</button>
                 </div>
               </div>
               <div class="pd-muenzen" id="pdMuenzen"></div>
@@ -3111,8 +3100,8 @@ function pdUhr(d, ziel){
   const z = pvZeit(), lauf = W ? W.laeuft() : null, sek = W ? W.heuteSek() : z.heuteSek, soll = W ? W.soll() / 3600 : pvSollH();
   const uhr = $('#pdUhr'); uhr.classList.toggle('laeuft', !!lauf);
   $('#pdZustand').textContent = lauf ? (lauf.vor ? 'läuft · vorgemerkt' : 'Uhr läuft') : 'Uhr steht';
-  $('#pdZeit').innerHTML = pvHM(sek) + '<small>h</small>';
-  $('#pdRing').style.strokeDashoffset = String(100 - Math.min(100, sek / 3600 / (soll || 8) * 100));
+  $('#pdZeit').innerHTML = pvHM(sek) + '<small> h</small>';
+  uhr.style.setProperty('--p', Math.min(1, sek / 3600 / (soll || 8)).toFixed(3));
   const a = ziel && ziel.art === 'issue' ? ziel.a : null;
   $('#pdAufId').textContent = ziel ? (a ? a.id : ziel.k.number) : '–';
   $('#pdAufTxt').textContent = !ziel ? (d ? (d.angemeldet ? 'Auftrag wählen' : 'Im Planer anmelden') : 'Planer einmal öffnen')
