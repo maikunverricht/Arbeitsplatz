@@ -1626,6 +1626,8 @@ main{max-width:none}
 @media (min-width:1400px){ #s-mein > *{max-width:calc(1880px - 2 * var(--pad))} }
 #s-produktiv > .pd{max-width:none}
 #s-produktiv > .pv-buehne,#s-produktiv > #pvWidgets{display:none!important}
+/* Seit 11.12.2026: „Vom Auftrag zum Release“ (Kacheln, Meine Aufträge, Ablauf) entfällt im Dashboard – Werkzeuge im Dock, Ablauf im Dashboard */
+#s-produktiv > .fa-leiste,#s-produktiv > #kpAuf,#s-produktiv > #gridProd,#s-produktiv > #vModell{display:none!important}
 .pd{--uhr:clamp(250px,21vw,430px);--g:clamp(14px,1.4vw,24px);padding-top:calc(78px + env(safe-area-inset-top))}
 .pd-buehne{display:grid;grid-template-columns:minmax(0,1fr) minmax(calc(var(--uhr) + 210px),1.15fr) minmax(0,1fr);gap:var(--g);align-items:start}
 .pd-seite{display:grid;gap:var(--g);align-content:start}
@@ -1750,14 +1752,28 @@ button.pd-e{cursor:pointer}
 .pd-st.ohne{background:color-mix(in srgb,var(--text) 2.5%,transparent)}
 .pd-st.tor{border:1.5px dashed color-mix(in srgb,var(--text) 14%,transparent);background:none}
 .pd-stk[disabled]{cursor:default}
-.pd-aps{display:flex;flex-direction:column;gap:2px;padding:6px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:2px 0}
-.pd-ap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;border:0;background:none;color:inherit;font:inherit;font-size:12px;text-align:left;padding:3px 4px;border-radius:7px;cursor:pointer;min-height:26px}
-.pd-ap:hover:not([disabled]){background:color-mix(in srgb,var(--text) 7%,transparent)}
+.pd-aps{display:flex;flex-direction:column;gap:7px;padding:4px 0 2px;margin:2px 0;position:relative}
+.pd-aps::before{content:"";position:absolute;left:15px;top:14px;bottom:14px;width:2px;background:color-mix(in srgb,var(--amber) 55%,transparent);border-radius:2px}
+.pd-ap{position:relative;display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-left:3px solid var(--c);border-radius:11px;background:var(--glass-2);box-shadow:var(--shadow);color:var(--text);font:inherit;text-align:left;padding:6px 7px 6px 6px;cursor:pointer;min-height:44px;transition:transform .15s ease,border-color .15s ease}
+.pd-ap:hover:not([disabled]),.pd-ap:focus-visible{transform:translateY(-1px);border-color:var(--line-hi,var(--glass-edge));border-left-color:var(--c);outline:none}
 .pd-ap[disabled]{cursor:default}
-.pd-ap span{font:600 10.5px var(--mono);color:var(--text-3)}
-.pd-ap b{font-weight:600;line-height:1.2;overflow-wrap:break-word;hyphens:auto;min-width:0}
-.pd-ap em{font:600 10.5px var(--mono);font-style:normal;color:var(--text-2);padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--text) 7%,transparent)}
-.pd-ap em.pd-ia-offen{background:#F07067;color:#fff}.pd-ap em.pd-ia-teil{background:var(--amber);color:#1a1206}.pd-ap em.pd-ia-ok{background:#5BD39A;color:#06200f}
+.pd-ap.ereignis{border-radius:40px;border-left-width:1px;background:color-mix(in srgb,var(--amber) 7%,var(--glass-2))}
+.pd-ap.tor{border-style:dashed;border-left:1px dashed var(--line-hi,var(--line));box-shadow:none;background:var(--void);justify-content:center;text-align:center;min-height:36px}
+.pd-ic{width:26px!important;height:26px!important;border-radius:8px!important;flex:none}
+.pd-ic svg{width:14px!important;height:14px!important}
+@media (max-width:1599px){.pd-ic{display:none!important}.pd-ap{padding-left:8px;gap:6px}.pd-rt{width:20px;height:20px}}
+.pd-apt{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.pd-apt small{font:600 9px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd-apt b{font-size:12.5px;font-weight:700;line-height:1.2;overflow-wrap:break-word;hyphens:auto}
+.pd-ia{align-self:flex-start;margin-top:3px;font:700 10px/1 var(--mono);font-style:normal;padding:3px 6px;border-radius:6px;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text-2)}
+.pd-ia.pd-ia-offen{background:#E8697D;color:#fff}.pd-ia.pd-ia-teil{background:var(--amber);color:#1a1206}.pd-ia.pd-ia-ok{background:#2FB27A;color:#fff}
+.pd-rt{position:relative;flex:none;width:24px;height:24px;display:grid;place-items:center}
+.pd-rt i{position:absolute;inset:3px;transform:rotate(45deg);border:1.5px solid var(--text-3);border-radius:4px;background:var(--glass-2)}
+.pd-rt b{position:relative;font:700 8.5px var(--mono);color:var(--text-2)}
+.pd-rt.r-closed i{border-color:#5BD39A;background:color-mix(in srgb,#5BD39A 14%,var(--glass-2))}
+.pd-rt.r-started i{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,var(--glass-2))}
+.pd-rt.r-blocked i{border-color:#F07067;background:color-mix(in srgb,#F07067 14%,var(--glass-2))}
+.pd-rt.r-new i{border-style:dashed}
 .pd-st{position:relative;display:flex;flex-direction:column;gap:6px;border-radius:16px;padding:12px 10px 10px;min-height:150px;min-width:0;background:color-mix(in srgb,var(--text) 4%,transparent);border:1.5px solid transparent;transition:border-color .15s,background .15s}
 .pd-st:not(:last-child)::after{content:"";position:absolute;right:-17px;top:34px;width:12px;height:12px;border-top:2px solid var(--text-3);border-right:2px solid var(--text-3);transform:rotate(45deg);opacity:.55}
 .pd-st:not(:last-child)::before{content:"";position:absolute;right:-20px;top:40px;width:16px;height:2px;background:var(--text-3);opacity:.35}
@@ -3263,13 +3279,18 @@ function pdAblauf(d, ziel){
   const PD_GRUPPE = { ein:'EIN', ia:'EIN', aw:'EIN', s1:'SWE.1', s3:'SWE.1', s2:'SWE.2', s4:'SWE.2', s5:'SWE.3', code:'SWE.3', t4:'SWE.4', t5:'SWE.5', t6:'SWE.6', abs:'ABS' };
   const vfBy = Object.fromEntries(VF_SCHRITTE.map(x => [x.k, x]));
   const punkte = k => VF_KETTE.filter(v => PD_GRUPPE[v] === k && !vfWeg.has(v)).map(v => vfBy[v]);
+  /* Ablaufpunkte im Design des Ablaufs: Werkzeug-Symbol, Art in Kapitälchen, Ereignisse rund, C-Code als Tor, Review-Raute */
   const punkt = b => {
+    const w = b.id && vmApp(b.id), auf = b.k === 'ia' || (b.id && !vmZu(b.id)), form = b.form || '';
+    const st = b.key && a.schritte && a.schritte[b.key], rw = st && st.review, rv = (rw && rw.ma) || (st && st.reviewer) || '';
     let z = '';
-    if (b.k === 'ia') { const st = iaStand(a.id); z = `<em class="${st.fertig ? 'pd-ia-ok' : st.ok ? 'pd-ia-teil' : 'pd-ia-offen'}">${st.ok}/${st.n}</em>`; }
-    else if (b.konzept) z = '<em>offen</em>';
-    else if (b.form === 'tor') z = '<em>Stand</em>';
-    const auf = b.k === 'ia' || (b.id && byId[b.id] && !byId[b.id].gesperrt);
-    return `<button type="button" class="pd-ap" data-pd-vf="${b.k}"${auf ? '' : ' disabled'} title="${esc((b.titel ? b.titel + ' – ' : '') + (b.k === 'ia' ? 'Impact-Analyse bearbeiten' : auf ? b.name + ' im Werkzeug öffnen' : b.name))}"><span>${b.nr ? String(b.nr).padStart(2, '0') : '·'}</span><b>${esc(b.name)}</b>${z}</button>`; };
+    if (b.k === 'ia') { const x = iaStand(a.id); z = `<em class="pd-ia ${x.fertig ? 'pd-ia-ok' : x.ok ? 'pd-ia-teil' : 'pd-ia-offen'}">${x.ok}/${x.n}</em>`; }
+    else if (b.konzept) z = '<em class="pd-ia">Details offen</em>';
+    const rs = rw && rw.status ? rw.status : '';
+    const raute = b.rev ? `<span class="pd-rt${rs ? ' r-' + rs : ''}" title="${esc('Review' + (b.rev.name ? ' · ' + b.rev.name : '') + (rv ? ' · ' + rv : ' · Reviewer offen') + (rs ? ' · ' + ({ new:'wartet', started:'läuft', blocked:'blockiert', closed:'i.O.' })[rs] : ''))}"><i></i><b>${rv ? esc(pdKurz(rv)) : 'R'}</b></span>` : '';
+    const art = form === 'ereignis' ? 'Ereignis' : form === 'tor' ? 'Stand' : (b.nr ? String(b.nr).padStart(2, '0') + ' · ' : '') + (b.art || '');
+    return `<button type="button" class="pd-ap${form ? ' ' + form : ''}" style="--c:${(w && PV_FARBE[b.id]) || 'var(--text-3)'}" data-pd-vf="${b.k}"${auf ? '' : ' disabled'} title="${esc((b.titel ? b.titel + ' – ' : '') + (b.k === 'ia' ? 'Impact-Analyse bearbeiten' : auf ? b.name + ' im Werkzeug öffnen' : b.name))}">
+      ${form === 'tor' ? '' : `<span class="fa-ic pd-ic">${w ? (w.zeichen || PLUS) : PLUS}</span>`}<span class="pd-apt"><small>${esc(art)}</small><b>${esc(b.name)}</b>${z}</span>${raute}</button>`; };
   const schritt = s => {
     const key = s.k, pk = punkte(key), istWeg = weg.has(key) || !pk.length;
     const n = wis.filter(w => w.s === key && !w.vor), ok = n.filter(w => w.lcs === 'closed').length, v = wis.filter(w => w.s === key && w.vor);
