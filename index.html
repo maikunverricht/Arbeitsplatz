@@ -1649,6 +1649,55 @@ main{max-width:none}
 .pd-leer{margin:0;font-size:13px;color:var(--text-2)}
 .pd-klein{margin:0;font-size:13px;color:var(--text-2)}
 .pd-kap{display:grid;gap:7px;max-height:300px;overflow:auto;padding-right:4px}
+/* Auslastung diese Woche und BC Planung (seit 11.12.2026, Entwurf von Maik freigegeben) */
+.pdw-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pdw-kpi > div{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--text) 4%,transparent)}
+.pdw-kpi b{display:block;font-weight:800;font-size:24px;line-height:1;font-variant-numeric:tabular-nums}
+.pdw-kpi b span{font-size:13px;color:var(--text-2)}
+.pdw-kpi small{font:500 11px var(--mono);color:var(--text-2)}
+.pdw-kpi .rot{background:color-mix(in srgb,#F07067 13%,transparent)}.pdw-kpi .rot b{color:#F07067}
+.pdw-kpi .luft{background:color-mix(in srgb,var(--info) 13%,transparent)}.pdw-kpi .luft b{color:var(--info)}
+.pdw-filter{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2)}.pdw-filter b{color:var(--text)}
+.pdw-z{display:grid;grid-template-columns:minmax(0,1fr) repeat(5,34px) 70px;gap:4px;align-items:center}
+.pdw-kopf{padding:0 6px;font:500 10.5px var(--mono);color:var(--text-3)}.pdw-kopf span{text-align:center}.pdw-kopf .heute{color:var(--amber-text,var(--amber))}.pdw-kopf span:last-child{text-align:right}
+.pdw-liste{display:grid;gap:2px;max-height:430px;overflow:auto;padding-right:4px}
+button.pdw-z{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:10px;padding:4px 6px;cursor:pointer}
+button.pdw-z:hover,button.pdw-z[aria-expanded=true]{background:color-mix(in srgb,var(--text) 5%,transparent)}
+.pdw-n{display:flex;align-items:center;gap:8px;min-width:0}
+.pdw-n > span:last-child{min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.pdw-n .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.pdw-n small{font:500 10.5px var(--mono);color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdw-z.ich .n{font-weight:800}
+.pdw-c{height:26px;border-radius:7px;display:grid;place-items:center;font:600 10.5px var(--mono);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text-3)}
+.pdw-c.t1{background:color-mix(in srgb,var(--info) 22%,transparent);color:var(--text)}
+.pdw-c.t2{background:color-mix(in srgb,var(--teal) 32%,transparent);color:var(--text)}
+.pdw-c.t3{background:#F2B33D;color:#1A1206}.pdw-c.t4{background:#F07067;color:#1A0806}
+.pdw-c.heute{box-shadow:inset 0 0 0 1.5px var(--amber)}
+.pdw-s{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.pdw-s b{font:600 12px var(--mono)}.pdw-s .pd-spur{width:100%;height:5px}.pdw-s small{font:500 10px var(--mono);color:var(--text-3)}
+.pdw-wis{margin:2px 6px 8px 40px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--text) 4%,transparent);display:grid;gap:5px}
+.pdw-wi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:12.5px}
+.pdw-wi > span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdw-wi b{font:600 11.5px var(--mono);color:var(--amber-text,var(--amber))}.pdw-wi > span:last-child,.pdw-wis small{font:500 11px var(--mono);color:var(--text-2)}
+.pdw-leg{display:flex;gap:10px;flex-wrap:wrap;font:500 10.5px var(--mono);color:var(--text-2)}
+.pdw-leg i{display:inline-block;width:9px;height:9px;border-radius:3px;vertical-align:-1px;margin-right:3px}
+.pdb-l{display:grid;gap:8px}
+.pdb{border-radius:14px;background:color-mix(in srgb,var(--text) 3.5%,transparent);border:1px solid transparent}
+.pdb.auf{border-color:var(--glass-edge)}
+.pdb > button{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:14px;padding:9px 12px;display:grid;gap:6px;cursor:pointer}
+.pdb > button:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
+.pdb-k{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pdb-k i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.pdb-k > b{font:700 13.5px var(--mono)}
+.pdb-t{font:600 11px var(--mono);padding:2px 8px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.pdb-d{margin-left:auto;font:500 11.5px var(--mono);color:var(--text-2)}.pdb-d b{color:var(--c)}
+.pdb .pd-spur{height:6px}.pdb .pd-spur i{background:var(--c)}
+.pdb-i{display:flex;gap:12px;flex-wrap:wrap;font:500 11px var(--mono);color:var(--text-2)}.pdb-i em{font-style:normal;color:var(--text)}
+.pdb-fc{padding:0 12px 10px;display:grid;gap:6px}
+.pdb-f{display:grid;grid-template-columns:minmax(0,1fr) 64px 104px;gap:8px;align-items:center;font-size:12.5px}
+.pdb-f > span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 11.5px var(--mono)}
+.pdb-f .pd-spur{height:5px}.pdb-f > span:last-child{text-align:right;font:500 11px var(--mono);color:var(--text-2)}
+.pdb-fc > button{justify-self:start;border:0;background:none;padding:4px 0;font:600 12px var(--mono);color:var(--amber-text,var(--amber));cursor:pointer}
 .pd-kz{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}
 .pd-kz.ich{font-weight:700}
 .pd-kz .n{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1893,8 +1942,8 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
           <div class="pd-seite pd-l">
             <article class="pd-karte" style="--c:var(--amber)">
               <div class="pd-kk"><span class="pd-ic" data-pd-w="kapazitaetenplaner" role="button" tabindex="0" aria-label="KapazitätenPlaner öffnen"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg></span>
-                <button type="button" class="pd-nm" data-pd-w="kapazitaetenplaner"><small id="pdKapKw">Plan</small><b>Kapazität</b></button>
-                <div class="pd-r" role="group" aria-label="Kapazität zeigen"><button type="button" class="pd-chip an" data-pd-kap="auftrag">Auftrag</button><button type="button" class="pd-chip" data-pd-kap="team">Team</button></div></div>
+                <button type="button" class="pd-nm" data-pd-w="kapazitaetenplaner"><small id="pdKapKw">Plan</small><b>Auslastung diese Woche</b></button>
+                <div class="pd-r" role="group" aria-label="Auslastung zeigen"><button type="button" class="pd-chip an" data-pd-kap="person" aria-pressed="true">Personen</button><button type="button" class="pd-chip" data-pd-kap="team" aria-pressed="false">Teams</button></div></div>
               <div id="pdKap"></div>
             </article>
             <article class="pd-karte" style="--c:var(--info)">
@@ -1921,6 +1970,12 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
             </div>
           </div>
           <div class="pd-seite pd-rr">
+            <article class="pd-karte" style="--c:var(--violet,#B79CF2)">
+              <div class="pd-kk"><span class="pd-ic" data-pd-w="kapazitaetenplaner" role="button" tabindex="0" aria-label="KapazitätenPlaner öffnen"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="16" r="3"/></svg></span>
+                <button type="button" class="pd-nm" data-pd-w="kapazitaetenplaner"><small>Ziel gegen Prognose</small><b>BC Planung</b></button>
+                <div class="pd-r"><span class="pd-klein" id="pdBcSumme" style="font:500 11.5px var(--mono)"></span></div></div>
+              <div id="pdBc"></div>
+            </article>
             <article class="pd-karte" style="--c:var(--teal)">
               <div class="pd-kk"><span class="pd-ic" data-pd-w="notizbuch" role="button" tabindex="0" aria-label="Notizbuch öffnen"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg></span>
                 <button type="button" class="pd-nm" data-pd-w="notizbuch"><small id="pdNotizKw">Wissen</small><b>Notizen</b></button>
@@ -3099,8 +3154,8 @@ function pvWidgets(){
    WBZeit, Notiz über WBSchnell) und die eigene Vormerkung 'wb-produktiv-zuordnung'
    (Drag & Drop: {Issue:[{k,ma,am}]}). Der KapazitätenPlaner (ab v3.48.0) legt daraus
    Workitems an, sobald er offen ist, und nimmt sie aus der Vormerkung. */
-const PD = { kap:'auftrag', nf:'auftrag', rolle:'alle', gewaehlt:'', frisch:'', offen:false };
-try { const u = JSON.parse(localStorage.getItem('wb-produktiv-dash') || 'null') || {}; if (u.kap) PD.kap = u.kap; if (u.nf) PD.nf = u.nf; } catch (e) {}
+const PD = { kap:'person', nf:'auftrag', rolle:'alle', gewaehlt:'', frisch:'', offen:false, kz:'', kt:'', bc:null, bcAlle:false };
+try { const u = JSON.parse(localStorage.getItem('wb-produktiv-dash') || 'null') || {}; if (u.kap === 'person' || u.kap === 'team') PD.kap = u.kap; if (u.nf) PD.nf = u.nf; } catch (e) {}
 const pdMerken = () => { try { localStorage.setItem('wb-produktiv-dash', JSON.stringify({ kap:PD.kap, nf:PD.nf })); } catch (e) {} };
 const PD_ZUO = 'wb-produktiv-zuordnung', PD_ZIEL = 'wb-produktiv-zeitziel';
 const PD_NAME = { EIN:'Eingang & Bewertung', ABS:'Abgeschlossen' };
@@ -3170,6 +3225,7 @@ function pdBauen(){
   try { pdUhr(d, ziel); } catch (e) { console.warn('pdUhr', e); }
   try { pdMuenzen(d, ziel); } catch (e) { console.warn('pdMuenzen', e); }
   try { pdLinks(d, a); } catch (e) { console.warn('pdLinks', e); }
+  try { pdBcPlanung(); } catch (e) { console.warn('pdBcPlanung', e); }
   try { pdRechts(d, a); } catch (e) { console.warn('pdRechts', e); }
   try { pdAblauf(d, ziel); } catch (e) { console.warn('pdAblauf', e); }
   if (!pdBauen.gebunden) { pdBauen.gebunden = true; pdBinden(); }
@@ -3214,24 +3270,104 @@ function pdAlleBauen(d, ziel){
     || '<p class="pd-leer" style="padding:8px">Keine Aufträge.</p>';
 }
 
-function pdLinks(d, a){
-  $('#pdKapKw').textContent = 'Plan · KW ' + pdKw();
-  document.querySelectorAll('[data-pd-kap]').forEach(b => b.classList.toggle('an', b.dataset.pdKap === PD.kap));
-  const kb = $('#pdKap');
-  if (!d || !d.zeit || !(d.mitarbeiter || []).length) {
+/* ── Auslastung diese Woche (seit 11.12.2026) ──
+   Quelle: Lesekopie 'wb-kapa-woche' des KapazitätenPlaners (ab v3.50.0): je Person Kapazität,
+   Plan und Abwesenheit je Tag Mo–Fr plus Workitems der Woche. Fehlt sie oder ist sie von
+   einer anderen Woche, rechnet das Dashboard aus der Auftrags-Lesekopie (zeit.wis) grob nach. */
+function pdWochenDaten(d){
+  const [mo, fr] = pdWoche(), tage = pdWerktage(mo, fr), w = lsJson('wb-kapa-woche');
+  if (w && Array.isArray(w.leute) && Array.isArray(w.tage) && w.tage[0] === mo) return { tage:w.tage, leute:w.leute, quelle:'kp' };
+  if (!d || !d.zeit || !(d.mitarbeiter || []).length) return null;
+  const ft = new Set(d.zeit.ft || []), by = {};
+  const leute = d.mitarbeiter.filter(m => m && m.name).map(m => { const abw = (d.zeit.abw && d.zeit.abw[m.name]) || {};
+    const o = { name:m.name, team:m.team || '', rolle:(m.rollen || []).map(pdRolle).join(', '),
+      kap:tage.map(t => ft.has(t) || abw[t] ? 0 : (+m.std || 8)), plan:tage.map(() => 0),
+      abw:tage.map(t => abw[t] ? String(abw[t]) : ft.has(t) ? 'Feiertag' : ''), wis:[] }; by[m.name] = o; return o; });
+  (d.zeit.wis || []).forEach(w => { const o = by[w.ma]; if (!o || w.lcs === 'closed' || w.lcs === 'canceled' || !(+w.h > 0)) return;
+    const alle = pdWerktage(w.s || w.e, w.e || w.s); if (!alle.length) return; let h = 0;
+    tage.forEach((t, i) => { if (alle.includes(t)) { const x = +w.h / alle.length; o.plan[i] += x; h += x; } });
+    if (h > 0) o.wis.push({ id:w.id, titel:w.t || w.titel || '', h:Math.round(h * 10) / 10, bc:w.bc || '' }); });
+  return { tage, leute, quelle:'auftraege' };
+}
+const pdSum = a => (a || []).reduce((s, x) => s + (+x || 0), 0);
+const pdStufe = q => q > 1.15 ? 4 : q > 1 ? 3 : q >= .7 ? 2 : 1;
+const pdStufeFarbe = q => ['', 'var(--info)', 'var(--teal)', 'var(--amber)', '#F07067'][pdStufe(q)];
+function pdZellen(plan, kap, abw, heuteI){
+  return plan.map((h, i) => { const k = +kap[i] || 0, he = i === heuteI ? ' heute' : '';
+    if (!k) return `<span class="pdw-c${he}" title="${esc(abw && abw[i] ? abw[i] : 'keine Kapazität')}${h ? ' · ' + nf1.format(h) + ' h geplant' : ''}">${h ? nf1.format(Math.round(h)) + 'h' : 'U'}</span>`;
+    const q = h / k; return `<span class="pdw-c t${pdStufe(q)}${he}" title="${nf1.format(Math.round(h * 10) / 10)} von ${nf1.format(k)} h">${Math.round(q * 100)}</span>`; }).join('');
+}
+function pdAuslastung(d){
+  const kb = $('#pdKapKw'), box = $('#pdKap'), W = pdWochenDaten(d);
+  document.querySelectorAll('[data-pd-kap]').forEach(b => { const an = b.dataset.pdKap === PD.kap; b.classList.toggle('an', an); b.setAttribute('aria-pressed', an); });
+  kb.textContent = 'KW ' + pdKw() + ' · Plan'; kb.title = 'Geplante Stunden aus dem KapazitätenPlaner';
+  if (!W || !W.leute.length) {
     const l = LIVE.kapazitaetenplaner && LIVE.kapazitaetenplaner.w ? (() => { try { return LIVE.kapazitaetenplaner.w(); } catch (e) { return null; } })() : null;
-    kb.innerHTML = l ? `<div class="pd-gross">${esc(l.gross || '')}</div><p class="pd-klein">${esc(l.sub || '')}</p>` : '<p class="pd-leer">Noch keine Planung – den KapazitätenPlaner einmal öffnen.</p>';
-  } else {
-    const kap = pdKapazitaet(d), drin = new Set();
-    if (a) Object.values(a.schritte || {}).forEach(s => (s.wis || []).forEach(w => w.ma && drin.add(w.ma)));
-    (pdZuo()[a && a.id] || []).forEach(v => drin.add(v.ma));
-    const nurAuf = PD.kap === 'auftrag' && drin.size;
-    const l = Object.values(kap).filter(o => !nurAuf || drin.has(o.m.name)).sort((x, y) => (y.plan / (y.cap || 1)) - (x.plan / (x.cap || 1)));
-    const sp = l.reduce((s, o) => s + o.plan, 0), sc = l.reduce((s, o) => s + o.cap, 0), q = sc ? Math.round(sp / sc * 100) : 0;
-    kb.innerHTML = `<div class="pd-gross">${q} %<span>${nurAuf ? 'der ' + l.length + ' an ' + esc(a.id) : 'Team'} · ${nf1.format(Math.round(sp))} von ${nf1.format(sc)} h</span></div>
-      <div class="pd-kap">${l.map(o => { const r = o.cap ? o.plan / o.cap : (o.plan ? 2 : 0);
-        return `<div class="pd-kz${pdGleich(o.m.name, d.angemeldet) ? ' ich' : ''}">${pdAv(o.m.name, true)}<span class="b"><span class="n">${esc(o.m.name)}</span><span class="pd-spur${r > 1 ? ' rot' : r >= .85 ? ' warn' : ''}"><i style="width:${Math.min(100, r * 100).toFixed(0)}%"></i></span></span><span class="h">${nf1.format(Math.round(o.plan))}/${nf1.format(o.cap)} h</span></div>`; }).join('')}</div>`;
+    box.innerHTML = l ? `<div class="pd-gross">${esc(l.gross || '')}</div><p class="pd-klein">${esc(l.sub || '')}</p>` : '<p class="pd-leer">Noch keine Planung – den KapazitätenPlaner einmal öffnen.</p>';
+    return;
   }
+  const heuteI = W.tage.indexOf(kpHeute()), wt = ['So','Mo','Di','Mi','Do','Fr','Sa'], ich = d && d.angemeldet;
+  const tagTxt = t => wt[new Date(t + 'T12:00:00').getDay()] + ' ' + t.slice(8, 10);
+  const leute = W.leute.filter(l => !PD.kt || l.team === PD.kt);
+  const kapA = leute.reduce((s, l) => s + pdSum(l.kap), 0), planA = leute.reduce((s, l) => s + pdSum(l.plan), 0);
+  const ueber = leute.filter(l => pdSum(l.plan) > pdSum(l.kap) + .05).length, luft = leute.filter(l => pdSum(l.kap) && pdSum(l.plan) / pdSum(l.kap) < .7).length;
+  const summe = (plan, kap) => { const q = kap ? plan / kap : (plan ? 2 : 0), f = pdStufeFarbe(q);
+    return `<span class="pdw-s"><b style="color:${f}">${Math.round(q * 100)} %</b><span class="pd-spur"><i style="width:${Math.min(100, q * 100).toFixed(0)}%;background:${f}"></i></span><small>${nf1.format(Math.round(plan))} / ${nf1.format(Math.round(kap))} h</small></span>`; };
+  let zeilen;
+  if (PD.kap === 'team') {
+    const teams = [...new Set(W.leute.map(l => l.team || 'Ohne Team'))].sort((a, b) => a.localeCompare(b, 'de'));
+    zeilen = teams.map(t => { const m = W.leute.filter(l => (l.team || 'Ohne Team') === t), kap = [0,0,0,0,0], plan = [0,0,0,0,0];
+      m.forEach(l => { for (let i = 0; i < 5; i++) { kap[i] += +l.kap[i] || 0; plan[i] += +l.plan[i] || 0; } });
+      const u = m.filter(l => pdSum(l.plan) > pdSum(l.kap) + .05).length;
+      return `<button type="button" class="pdw-z" data-pd-kt="${esc(t)}" title="Personen von ${esc(t)} zeigen"><span class="pdw-n">${pdAv(t, true)}<span><span class="n"><b>${esc(t)}</b></span><small>${m.length} Personen${u ? ' · ' + u + ' über 100 %' : ''}</small></span></span>${pdZellen(plan, kap, null, heuteI)}${summe(pdSum(plan), pdSum(kap))}</button>`; }).join('');
+  } else {
+    const sortiert = leute.slice().sort((x, y) => (pdGleich(y.name, ich) - pdGleich(x.name, ich)) || (pdSum(y.plan) / (pdSum(y.kap) || 1)) - (pdSum(x.plan) / (pdSum(x.kap) || 1)));
+    zeilen = sortiert.map(l => { const kap = pdSum(l.kap), plan = pdSum(l.plan), offen = PD.kz === l.name;
+      const abwT = l.abw ? l.abw.map((a, i) => a ? tagTxt(W.tage[i]).slice(0, 2) : '').filter(Boolean) : [];
+      const wis = (l.wis || []).slice(0, 8).map(w => `<div class="pdw-wi"><span><b>${esc(w.id)}</b> ${esc(w.titel || '')}</span><span>${nf1.format(w.h)} h${w.bc ? ' · ' + esc(w.bc) : ''}</span></div>`).join('');
+      const fuss = (abwT.length ? 'abwesend ' + abwT.join(', ') + ' · ' : '') + (plan > kap + .05 ? nf1.format(Math.round(plan - kap)) + ' h zu viel geplant – im KapazitätenPlaner umplanen' : nf1.format(Math.round(kap - plan)) + ' h frei diese Woche');
+      return `<div><button type="button" class="pdw-z${pdGleich(l.name, ich) ? ' ich' : ''}" data-pd-kz="${esc(l.name)}" aria-expanded="${offen}"><span class="pdw-n">${pdAv(l.name, true)}<span><span class="n">${esc(l.name)}${pdGleich(l.name, ich) ? ' (ich)' : ''}</span><small>${esc([l.team, l.rolle].filter(Boolean).join(' · '))}</small></span></span>${pdZellen(l.plan, l.kap, l.abw, heuteI)}${summe(plan, kap)}</button>`
+        + (offen ? `<div class="pdw-wis">${wis || '<small>Keine Workitems mit Plan in dieser Woche.</small>'}<small>${esc(fuss)}</small></div>` : '') + '</div>'; }).join('');
+  }
+  box.innerHTML = `<div class="pdw-kpi"><div><b>${kapA ? Math.round(planA / kapA * 100) : 0}<span> %</span></b><small>${nf1.format(Math.round(planA))} von ${nf1.format(Math.round(kapA))} h geplant</small></div><div class="rot"><b>${ueber}</b><small>über 100 %</small></div><div class="luft"><b>${luft}</b><small>mit Luft (&lt; 70 %)</small></div></div>`
+    + (PD.kt && PD.kap === 'person' ? `<div class="pdw-filter">Gefiltert: <b>${esc(PD.kt)}</b><button type="button" class="pd-chip" data-pd-kt="">alle Teams</button></div>` : '')
+    + `<div class="pdw-z pdw-kopf"><span style="text-align:left">${PD.kap === 'team' ? 'Team' : 'Person'}</span>${W.tage.map((t, i) => `<span class="${i === heuteI ? 'heute' : ''}">${i === heuteI ? 'heute' : tagTxt(t)}</span>`).join('')}<span>Woche</span></div>`
+    + `<div class="pdw-liste">${zeilen}</div>`
+    + `<div class="pdw-leg"><span><i style="background:color-mix(in srgb,var(--info) 30%,transparent)"></i>&lt; 70 %</span><span><i style="background:color-mix(in srgb,var(--teal) 45%,transparent)"></i>70–100 %</span><span><i style="background:#F2B33D"></i>bis 115 %</span><span><i style="background:#F07067"></i>darüber</span><span>U = abwesend</span>${W.quelle === 'kp' ? '' : '<span>· grob aus den Aufträgen</span>'}</div>`;
+}
+/* ── BC Planung (seit 11.12.2026) ──
+   Quelle: Lesekopie 'wb-kapa-bc' (BC-Releases mit Ziel, Prognose, Ampel; ab v3.50.0 je FC
+   Fortschritt und Rest). Offene BCs nach Ziel, die nächsten vier, auf Wunsch alle. */
+const PD_AMPEL = { red:['#F07067','rot'], amber:['var(--amber)','gelb'], green:['#5BD39A','grün'], grey:['var(--text-3)','offen'] };
+function pdAT(a, b){ if (!a || !b) return null; const s = a <= b ? 1 : -1, t = pdWerktage(s > 0 ? a : b, s > 0 ? b : a).length - 1; return s * Math.max(0, t); }
+function pdBcPlanung(){
+  const box = $('#pdBc'), sum = $('#pdBcSumme'), k = lsJson('wb-kapa-bc'), heute = kpHeute();
+  const bcs = (k && Array.isArray(k.bcs) ? k.bcs : []).filter(b => b && b.name && !/^(closed|canceled)$/i.test(b.lcs || '') && (b.offen > 0 || (b.ziel && b.ziel >= heute)))
+    .sort((x, y) => (x.ziel || '9999').localeCompare(y.ziel || '9999'));
+  if (!bcs.length) { sum.textContent = ''; box.innerHTML = '<p class="pd-leer">Keine offenen BCs – den KapazitätenPlaner einmal öffnen.</p>'; return; }
+  const n = { red:0, amber:0, green:0 }; bcs.forEach(b => { if (n[b.ampel] != null) n[b.ampel]++; });
+  sum.textContent = `${n.green} grün · ${n.amber} gelb · ${n.red} rot`;
+  if (PD.bc === null) { const r = bcs.find(b => b.ampel === 'red'); PD.bc = r ? r.name : ''; }
+  const W = pdWochenDaten(kpLesen()), eng = {};
+  if (W) W.leute.forEach(l => { const kap = pdSum(l.kap), plan = pdSum(l.plan); if (kap && plan > kap * 1.0 + .05) (l.wis || []).forEach(w => { if (w.bc) { const q = Math.round(plan / kap * 100); if (!eng[w.bc] || eng[w.bc].q < q) eng[w.bc] = { n:l.name, q }; } }); });
+  const zeig = PD.bcAlle ? bcs : bcs.slice(0, 4), dm = t => t ? t.slice(8, 10) + '.' + t.slice(5, 7) + '.' : '–';
+  box.innerHTML = '<div class="pdb-l">' + zeig.map(b => {
+    const [c] = PD_AMPEL[b.ampel] || PD_AMPEL.grey, d = pdAT(b.prognose, b.ziel), offen = PD.bc === b.name;
+    const tag = d == null ? 'ohne Prognose' : d < 0 ? '+' + (-d) + ' AT Verzug' : d + ' AT Puffer';
+    const alle = (+b.offen || 0) + (+b.geschlossen || 0), q = alle ? (+b.geschlossen || 0) / alle : 0;
+    const hin = b.ampel === 'red' && eng[b.name] ? `Engpass: ${eng[b.name].n} ${eng[b.name].q} %` : b.wocheEnde ? `${b.wocheEnde} Workitem${b.wocheEnde > 1 ? 's' : ''} enden diese Woche` : '';
+    const fc = (b.fcListe || []).map(f => { const a = (+f.offen || 0) + (+f.zu || 0), fq = a ? (+f.zu || 0) / a : 0;
+      return `<div class="pdb-f"><span title="${esc(f.name)}">${esc(f.name)}</span><span class="pd-spur"><i style="width:${(fq * 100).toFixed(0)}%"></i></span><span>${f.zu || 0} von ${a}${f.offen ? ' · ' + nf1.format(f.rest || 0) + ' h' : ' · fertig'}</span></div>`; }).join('');
+    return `<div class="pdb${offen ? ' auf' : ''}" style="--c:${c}"><button type="button" data-pd-bc="${esc(b.name)}" aria-expanded="${offen}">
+      <span class="pdb-k"><i aria-hidden="true"></i><b>${esc(b.name)}</b><span class="pdb-t">${tag}</span><span class="pdb-d">Ziel ${dm(b.ziel)} · Prognose <b>${dm(b.prognose)}</b></span></span>
+      <span class="pd-spur"><i style="width:${(q * 100).toFixed(0)}%"></i></span>
+      <span class="pdb-i"><span>${b.geschlossen || 0} von ${alle} Workitems erledigt</span><span>${b.fcs || 0} FCs</span>${hin ? `<em>${esc(hin)}</em>` : ''}</span></button>`
+      + (offen ? `<div class="pdb-fc">${fc || '<p class="pd-leer">Keine FCs in der Lesekopie – KapazitätenPlaner ab v3.50.0 öffnen.</p>'}<button type="button" data-pd-w="kapazitaetenplaner">In der BC-Planung öffnen</button></div>` : '') + '</div>'; }).join('')
+    + '</div>' + (bcs.length > 4 ? `<button type="button" class="pd-chip" data-pd-bcmehr style="justify-self:start">${PD.bcAlle ? 'nur die nächsten 4' : 'alle ' + bcs.length + ' BCs'}</button>` : '');
+}
+
+function pdLinks(d, a){
+  try { pdAuslastung(d); } catch (e) { console.warn('pdAuslastung', e); }
   /* Auswertung: Ist/Plan des Auftrags, darunter meine letzten zehn Arbeitstage */
   const z = pvZeit(), ab = $('#pdAusw'), ich = d && d.angemeldet;
   let kopf;
@@ -3458,7 +3594,11 @@ function pdBinden(){
   /* Karten: Kopf öffnet das Werkzeug, Umschalter */
   box.addEventListener('click', e => {
     const w = e.target.closest('[data-pd-w]'); if (w) { pdAuf(w.dataset.pdW, w); return; }
-    const k = e.target.closest('[data-pd-kap]'); if (k) { PD.kap = k.dataset.pdKap; pdMerken(); pdBauen(); return; }
+    const k = e.target.closest('[data-pd-kap]'); if (k) { PD.kap = k.dataset.pdKap; if (PD.kap === 'team') PD.kt = ''; pdMerken(); pdBauen(); return; }
+    const kz = e.target.closest('[data-pd-kz]'); if (kz) { PD.kz = PD.kz === kz.dataset.pdKz ? '' : kz.dataset.pdKz; pdBauen(); return; }
+    const kt = e.target.closest('[data-pd-kt]'); if (kt) { PD.kt = kt.dataset.pdKt; PD.kap = 'person'; PD.kz = ''; pdBauen(); return; }
+    const bc = e.target.closest('[data-pd-bc]'); if (bc) { const nm = bc.dataset.pdBc; PD.bc = PD.bc === nm ? '' : nm; pdBauen(); return; }
+    if (e.target.closest('[data-pd-bcmehr]')) { PD.bcAlle = !PD.bcAlle; pdBauen(); return; }
     const n = e.target.closest('[data-pd-nf]'); if (n) { PD.nf = n.dataset.pdNf; pdMerken(); pdBauen(); return; }
     const li = e.target.closest('[data-pd-lin]'); if (li) { const aus = vfAus(), i = aus.indexOf(li.dataset.pdLin); i >= 0 ? aus.splice(i, 1) : aus.push(li.dataset.pdLin);
       try { localStorage.setItem('wb-produktiv-ablauf-aus', JSON.stringify(aus)); } catch (er) {} pdLinien(); return; }
@@ -3501,7 +3641,7 @@ function pdBinden(){
   addEventListener('resize', neuLinien); if (window.ResizeObserver) new ResizeObserver(neuLinien).observe($('#pdRaster'));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(neuLinien);
   /* frisch halten */
-  const neu = ev => { if (!ev || !ev.key || /^(wb-kapazitaetenplaner-auftraege|wb-aktiver-auftrag|ptool_time_|ptool_accounts|wb-zeit-eingang|wb-schnellnotizen|wb-noteos-stand|ideahub:cores|wb-produktiv-|wb-impact-analyse)/.test(ev.key)) { if (!current) pdBauen(); } };
+  const neu = ev => { if (!ev || !ev.key || /^(wb-kapazitaetenplaner-auftraege|wb-aktiver-auftrag|ptool_time_|ptool_accounts|wb-zeit-eingang|wb-schnellnotizen|wb-noteos-stand|ideahub:cores|wb-produktiv-|wb-impact-analyse|wb-kapa-woche|wb-kapa-bc)/.test(ev.key)) { if (!current) pdBauen(); } };
   addEventListener('storage', neu); addEventListener('wb-schnellnotiz', () => pdBauen());
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !current) pdBauen(); });
   try { const bc = new BroadcastChannel('werkbank'); bc.addEventListener('message', m => { if (m.data && (m.data.thema === 'zeit' || m.data.thema === 'schnellnotiz')) setTimeout(() => pdBauen(), 60); }); } catch (e) {}
