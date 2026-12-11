@@ -1743,7 +1743,39 @@ button.pd-e{cursor:pointer}
 .pd-z.zuo .pd-kz2{border-style:dashed;background:none;color:var(--text-2);font-size:13px}
 .pd-band{padding:16px;border-radius:14px;background:color-mix(in srgb,var(--amber) 9%,transparent);font-size:14px;line-height:1.5}
 .pd-band button{border:0;background:none;color:var(--amber-text,var(--amber));font:inherit;font-weight:600;cursor:pointer;padding:0}
-.pd-leute{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.pd-leute{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.pd-leute .pd-avs{max-height:112px;overflow-y:auto;padding:3px}
+/* Ablauf als Schrittkette: links nach rechts, Bearbeiter sitzen an der Ecke des Schritts */
+.pd-fluss{display:grid;grid-template-columns:repeat(8,minmax(126px,1fr));gap:24px;min-width:1180px;padding:22px 10px 8px}
+.pd-st{position:relative;display:flex;flex-direction:column;gap:6px;border-radius:16px;padding:12px 10px 10px;min-height:150px;min-width:0;background:color-mix(in srgb,var(--text) 4%,transparent);border:1.5px solid transparent;transition:border-color .15s,background .15s}
+.pd-st:not(:last-child)::after{content:"";position:absolute;right:-19px;top:34px;width:12px;height:12px;border-top:2px solid var(--text-3);border-right:2px solid var(--text-3);transform:rotate(45deg);opacity:.55}
+.pd-st:not(:last-child)::before{content:"";position:absolute;right:-22px;top:40px;width:18px;height:2px;background:var(--text-3);opacity:.35}
+.pd-st.stand{background:color-mix(in srgb,var(--amber) 12%,transparent);border-color:color-mix(in srgb,var(--amber) 60%,transparent)}
+.pd-st.leer{border:1.5px dashed color-mix(in srgb,var(--text) 18%,transparent);background:none}
+.pd-st.weg{opacity:.45}
+.pd-st.ziel{border:1.5px dashed var(--teal);background:color-mix(in srgb,var(--teal) 12%,transparent)}
+.pd-stk{border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0 40px 0 0;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.pd-stk .nr{font:600 11px var(--mono);color:var(--text-3)}
+.pd-stk b{font-size:14px;line-height:1.15;overflow-wrap:anywhere;hyphens:auto}
+.pd-stk .zl{font:500 11px var(--mono);color:var(--text-2)}
+.pd-st.stand .pd-stk .nr::after{content:" · Stand";color:var(--amber-text,var(--amber));font-weight:700}
+.pd-ecke{position:absolute;top:-15px;right:-8px;display:flex;flex-direction:row-reverse;z-index:2}
+.pd-ecke>*{margin-left:-9px;position:relative}
+.pd-ecke .pd-av{box-shadow:0 0 0 2px var(--glass-2),0 0 0 4px var(--c,transparent)}
+.pd-ecke button{border:0;padding:0;background:none;cursor:pointer;border-radius:50%}
+.pd-ecke .vor .pd-av{box-shadow:0 0 0 2px var(--glass-2),0 0 0 3.5px var(--teal);outline:2px dashed var(--teal);outline-offset:4px;opacity:.92}
+.pd-ecke .vor:hover .pd-av::after,.pd-ecke .vor:focus-visible .pd-av::after{content:"×";position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.55);font-size:18px}
+.pd-ecke .pd-av{position:relative}
+.pd-ecke .mehr{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 11px var(--mono);background:var(--glass-2);border:1px solid var(--glass-edge);color:var(--text-2)}
+.pd-ecke .frisch{animation:pdSetzen .55s cubic-bezier(.2,.9,.25,1.3)}
+@keyframes pdSetzen{from{transform:translate(-40px,40px) scale(.4);opacity:0}}
+.pd-wl{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pd-w2{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:6px;border:0;border-radius:8px;padding:4px 6px;background:var(--glass-2);color:inherit;font:inherit;font-size:12px;text-align:left;cursor:pointer;min-height:28px}
+.pd-w2 i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.pd-w2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd-w2 small{font:500 10.5px var(--mono);color:var(--text-2)}
+.pd-w2.vor{background:none;border:1px dashed color-mix(in srgb,var(--teal) 60%,transparent);cursor:default}
+.pd-st .pd-hl{margin:auto 0 4px}
 .pd-leute input{border:1px solid var(--glass-edge);background:var(--glass-2);color:inherit;border-radius:999px;padding:7px 14px;font:inherit;font-size:16px;width:200px;min-height:40px}
 .pd-tipp{font-size:12.5px;color:var(--text-2)}
 .pd-avs{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 100%}
@@ -1860,13 +1892,13 @@ button.pd-e{cursor:pointer}
         <section class="pd-ablauf" aria-label="Ablauf des gewählten Issues">
           <div class="pd-ak"><h2 id="pdATitel">Ablauf</h2>
             <div class="pd-leg"><span style="--c:#5BD39A"><i></i>erledigt</span><span style="--c:var(--amber)"><i></i>in Arbeit</span><span style="--c:#F07067"><i></i>offen / blockiert</span><span style="--c:var(--teal)"><i></i>vorgemerkt</span></div></div>
-          <div class="pd-raster" id="pdRaster"></div>
           <div class="pd-leute" id="pdLeute" hidden>
             <input id="pdSuche" type="search" placeholder="Mitarbeiter suchen …" aria-label="Mitarbeiter filtern">
             <div class="pd-r" id="pdRollen" role="group" aria-label="Rolle" style="margin-left:0"></div>
             <span class="pd-tipp" id="pdTipp"></span>
             <div class="pd-avs" id="pdAvs"></div>
           </div>
+          <div class="pd-raster" id="pdRaster"></div>
         </section>
       </section>
       <section class="fa-buehne pv-buehne" aria-label="Stand">
@@ -3210,28 +3242,28 @@ function pdAblauf(d, ziel){
     const t = zw[String(w.id)], rev = st.review && pdGleich(w.ma, st.review.ma) && !pdGleich(w.ma, st.entwickler);
     wis.push({ s:s.k, id:String(w.id), ma:w.ma || '–', lcs:w.lcs || 'new', titel:(t && t.t) || (rev ? 'Review' : PD_NAME[s.k] || s.n), plan:t ? +t.h || 0 : 0, rest:+w.rest || 0, ist:(ist[String(w.id)] || 0) / 3600 }); }); });
   vor.forEach(v => { if (!wis.some(w => w.s === v.k && pdGleich(w.ma, v.ma))) wis.push({ s:v.k, id:'vor:' + v.k + ':' + v.ma, ma:v.ma, vor:true }); });
-  const si = k => KP_SCHRITTE.findIndex(s => s.k === k), standK = a.stand && a.stand.k;
+  const standK = a.stand && a.stand.k;
   const leer = new Set(KP_SCHRITTE.filter(s => !wis.some(w => w.s === s.k && !w.vor)).map(s => s.k));
-  const mitR = n => { const m = (d.mitarbeiter || []).find(x => pdGleich(x.name, n)); return m && m.rollen && m.rollen.length ? m.rollen : []; };
-  const rang = n => { const r = mitR(n)[0]; const i = VF_ROLLEN.findIndex(x => x[0] === r); return i < 0 ? 9 : i; };
-  const namen = [...new Set(wis.map(w => w.ma))].map(n => ({ n, erst:Math.min(...wis.filter(w => w.ma === n).map(w => si(w.s))) }))
-    .sort((x, y) => x.erst - y.erst || rang(x.n) - rang(y.n) || x.n.localeCompare(y.n));
-  $('#pdATitel').innerHTML = `${esc(a.id)} · ${esc(a.titel || '')}<small>${a.stand && a.stand.text ? esc(a.stand.text) + ' · ' : ''}Eingang & Bewertung bis Abgeschlossen · eine Zeile je Bearbeiter</small>`;
-  const vorher = {}; r.querySelectorAll('.pd-z[data-ma]').forEach(x => { vorher[x.dataset.ma] = x.getBoundingClientRect().top; });
-  const kopf = `<div class="pd-z"><div class="pd-kz2" style="background:none;border-color:transparent"><span class="pd-klein" style="font-size:12.5px">Bearbeiter ↓ · Schritt →</span></div>${KP_SCHRITTE.map((s, j) => {
-    const n = wis.filter(w => w.s === s.k && !w.vor), ok = n.filter(w => w.lcs === 'closed').length;
-    return `<button type="button" class="pd-sk${s.k === standK ? ' stand' : ''}${weg.has(s.k) ? ' weg' : ''}" data-pd-drop="${s.k}" data-pd-sk="${s.k}" title="${esc(s.n)} im Werkzeug öffnen"><span class="nr">${s.k === 'EIN' ? 'Start' : s.k === 'ABS' ? 'Ende' : s.k}</span><b>${esc(PD_NAME[s.k] || s.n)}</b>
-      <span class="zl">${weg.has(s.k) ? 'entfällt' : n.length ? ok + '/' + n.length + ' erledigt' : 'keine Workitems'}</span>${j < KP_SCHRITTE.length - 1 ? '<span class="pf"></span>' : ''}</button>`; }).join('')}</div>`;
-  const karte = w => {
-    if (w.vor) return `<div class="pd-wi vor${w.id === PD.frisch ? ' frisch' : ''}" style="--c:var(--teal)"><span class="o"><span>vorgemerkt</span><button type="button" class="x" data-pd-weg="${esc(w.s)}|${esc(w.ma)}" aria-label="Vormerkung entfernen">×</button></span><span class="t">${esc(PD_NAME[w.s] || w.s)}</span><span class="h">wird im Planer angelegt</span></div>`;
-    const [c, txt] = PD_ST[w.lcs] || PD_ST.new;
-    return `<button type="button" class="pd-wi" style="--c:${c}" data-pd-wi="${esc(w.id)}" title="${esc(w.id + ' · ' + txt)}"><span class="o"><span>${esc(w.id)}</span><span>${txt}</span></span><span class="t">${esc(w.titel)}</span><span class="h">${nf1.format(w.ist)}${w.plan ? ' / ' + nf1.format(w.plan) : ''} h${w.lcs !== 'closed' && w.rest ? ' · Rest ' + nf1.format(w.rest) : ''}</span></button>`; };
-  const zeile = p => `<div class="pd-z${pdGleich(p.n, ich) ? ' ich' : ''}" data-ma="${esc(p.n)}"><div class="pd-kz2">${pdAv(p.n)}<span class="nm">${esc(p.n)}${pdGleich(p.n, ich) ? ' (du)' : ''}<small>${esc(mitR(p.n).map(pdRolle).join(' · ') || 'ohne Rolle')}</small></span></div>${KP_SCHRITTE.map(s =>
-    `<div class="pd-c${s.k === standK ? ' stand' : ''}${leer.has(s.k) && !weg.has(s.k) ? ' leer' : ''}" data-pd-drop="${s.k}">${wis.filter(w => w.ma === p.n && w.s === s.k).map(karte).join('')}</div>`).join('')}</div>`;
-  const fuss = `<div class="pd-z zuo"><div class="pd-kz2">＋ Bearbeiter zuordnen</div>${KP_SCHRITTE.map(s => `<div class="pd-c${leer.has(s.k) && !weg.has(s.k) ? ' leer' : ''}" data-pd-drop="${s.k}">${leer.has(s.k) && !weg.has(s.k) ? '<span class="pd-hl">noch keine Workitems<br>Avatar hierher</span>' : ''}</div>`).join('')}</div>`;
-  r.innerHTML = kopf + namen.map(zeile).join('') + fuss;
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) r.querySelectorAll('.pd-z[data-ma]').forEach(x => { const v = vorher[x.dataset.ma]; if (v == null) return;
-    const dy = v - x.getBoundingClientRect().top; if (Math.abs(dy) > 1) x.animate([{ transform:`translateY(${dy}px)` }, { transform:'none' }], { duration:420, easing:'cubic-bezier(.2,.8,.2,1)' }); });
+  $('#pdATitel').innerHTML = `${esc(a.id)} · ${esc(a.titel || '')}<small>${a.stand && a.stand.text ? esc(a.stand.text) + ' · ' : ''}Eingang & Bewertung bis Abgeschlossen · Bearbeiter an der Ecke ihres Schritts</small>`;
+  /* Ablauf als Schrittkette; die Bearbeiter sitzen als Avatare an der Ecke ihres Schritts */
+  const ST_RANG = { blocked:0, new:1, started:2, closed:4, canceled:5 };
+  const schritt = (s, j) => {
+    const n = wis.filter(w => w.s === s.k && !w.vor), ok = n.filter(w => w.lcs === 'closed').length, v = wis.filter(w => w.s === s.k && w.vor);
+    const leute = [...new Set(n.map(w => w.ma))].map(m => { const ws = n.filter(w => w.ma === m).sort((x, y) => (ST_RANG[x.lcs] ?? 1) - (ST_RANG[y.lcs] ?? 1));
+      const [c, txt] = PD_ST[ws[0].lcs] || PD_ST.new;
+      return `<span class="pd-eav" style="--c:${c}" title="${esc(m + (pdGleich(m, ich) ? ' (du)' : '') + ' · ' + ws.length + ' Workitem' + (ws.length > 1 ? 's' : '') + ' · ' + txt)}">${pdAv(m)}</span>`; });
+    const vorm = v.map(w => `<button type="button" class="vor${w.id === PD.frisch ? ' frisch' : ''}" data-pd-weg="${esc(s.k)}|${esc(w.ma)}" title="${esc(w.ma)} vorgemerkt – der KapazitätenPlaner legt das Workitem an. Klicken entfernt die Vormerkung." aria-label="Vormerkung ${esc(w.ma)} entfernen">${pdAv(w.ma)}</button>`);
+    const alle = leute.concat(vorm), zeig = alle.length > 5 ? alle.slice(0, 4).concat(`<span class="mehr" title="${alle.length - 4} weitere">+${alle.length - 4}</span>`) : alle;
+    const liste = n.slice(0, 4).map(w => { const [c, txt] = PD_ST[w.lcs] || PD_ST.new;
+      return `<button type="button" class="pd-w2" style="--c:${c}" data-pd-wi="${esc(w.id)}" title="${esc(w.id + ' · ' + w.titel + ' · ' + w.ma + ' · ' + txt)}"><i></i><span>${esc(pdKurz(w.ma))} · ${esc(w.titel)}</span><small>${nf1.format(w.ist)}${w.plan ? '/' + nf1.format(w.plan) : ''}h</small></button>`; }).join('')
+      + (n.length > 4 ? `<span class="pd-klein" style="font-size:11px">+${n.length - 4} weitere</span>` : '');
+    const istLeer = leer.has(s.k) && !weg.has(s.k);
+    return `<div class="pd-st${s.k === standK ? ' stand' : ''}${weg.has(s.k) ? ' weg' : ''}${istLeer ? ' leer' : ''}" data-pd-drop="${s.k}">
+      <div class="pd-ecke">${zeig.join('')}</div>
+      <button type="button" class="pd-stk" data-pd-sk="${s.k}" title="${esc(s.n)} im Werkzeug öffnen"><span class="nr">${s.k === 'EIN' ? 'Start' : s.k === 'ABS' ? 'Ende' : s.k}</span><b>${esc(PD_NAME[s.k] || s.n)}</b>
+      <span class="zl">${weg.has(s.k) ? 'entfällt' : n.length ? ok + '/' + n.length + ' erledigt' : v.length ? 'vorgemerkt' : 'keine Workitems'}</span></button>
+      <div class="pd-wl">${liste}</div>${istLeer && !v.length ? '<span class="pd-hl">Avatar hierher ziehen</span>' : ''}</div>`; };
+  r.innerHTML = `<div class="pd-fluss">${KP_SCHRITTE.map(schritt).join('')}</div>`;
   PD.frisch = '';
   pdAvatare(d);
 }
@@ -3243,7 +3275,7 @@ function pdAvatare(d){
   $('#pdAvs').innerHTML = l.map(m => { const k = kap[m.name], frei = k ? Math.round(k.cap - k.plan) : null;
     return `<div class="pd-avk${frei != null && frei <= 0 ? ' voll' : ''}${PD.gewaehlt === m.name ? ' an' : ''}" role="button" tabindex="0" data-pd-p="${esc(m.name)}" aria-pressed="${PD.gewaehlt === m.name}">${pdAv(m.name)}<span>${esc(m.name)}<small>${esc((m.rollen || []).map(pdRolle).join(' · ') || m.team || '')}${frei != null ? ' · ' + (frei > 0 ? frei + ' h frei' : 'ausgelastet') : ''}</small></span></div>`; }).join('')
     || `<span class="pd-klein">${(d.mitarbeiter || []).length ? 'Niemand passt zum Filter.' : 'Keine Mitarbeiter in der Lesekopie.'}</span>`;
-  $('#pdTipp').textContent = PD.gewaehlt ? PD.gewaehlt + ' gewählt – jetzt einen Schritt im Ablauf antippen (Esc bricht ab).' : 'Avatar auf einen Arbeitsschritt ziehen – oder antippen und dann die Spalte antippen.';
+  $('#pdTipp').textContent = PD.gewaehlt ? PD.gewaehlt + ' gewählt – jetzt einen Schritt im Ablauf antippen (Esc bricht ab).' : 'Avatar auf einen Schritt im Ablauf ziehen – er setzt sich an dessen Ecke. Oder antippen und dann den Schritt antippen.';
 }
 function pdVormerken(ma, k){
   const a = vmAuftrag(); if (!a || !ma || !k) return;
@@ -3312,14 +3344,14 @@ function pdBinden(){
   $('#pdSuche').addEventListener('input', () => { const d = kpLesen(); if (d) pdAvatare(d); });
   /* Avatare: ziehen (Maus, Stift, Finger) oder antippen und dann die Spalte antippen */
   const avs = $('#pdAvs'); let zug = null;
-  const ziele = () => document.querySelectorAll('#pdRaster .pd-c.ziel').forEach(x => x.classList.remove('ziel'));
+  const ziele = () => document.querySelectorAll('#pdRaster .pd-st.ziel').forEach(x => x.classList.remove('ziel'));
   avs.addEventListener('pointerdown', e => { const k = e.target.closest('.pd-avk'); if (!k || e.button > 0) return;
     zug = { n:k.dataset.pdP, x:e.clientX, y:e.clientY, el:k, g:null, k:'' }; try { k.setPointerCapture(e.pointerId); } catch (x) {} });
   avs.addEventListener('pointermove', e => { if (!zug) return;
     if (!zug.g && Math.hypot(e.clientX - zug.x, e.clientY - zug.y) > 6) { zug.g = zug.el.cloneNode(true); zug.g.classList.add('pd-geist'); document.body.appendChild(zug.g); }
     if (!zug.g) return; zug.g.style.left = e.clientX + 'px'; zug.g.style.top = e.clientY + 'px';
     const t = document.elementFromPoint(e.clientX, e.clientY), z = t && t.closest('#pdRaster [data-pd-drop]'), k = z ? z.dataset.pdDrop : '';
-    if (k !== zug.k) { ziele(); if (k) document.querySelectorAll(`#pdRaster .pd-c[data-pd-drop="${k}"]`).forEach(x => x.classList.add('ziel')); zug.k = k; }
+    if (k !== zug.k) { ziele(); if (k) document.querySelectorAll(`#pdRaster .pd-st[data-pd-drop="${k}"]`).forEach(x => x.classList.add('ziel')); zug.k = k; }
     const H = innerHeight; if (e.clientY > H - 60) scrollBy(0, 12); else if (e.clientY < 90) scrollBy(0, -12); });
   const ende = abbruch => { if (!zug) return; const z = zug; zug = null; ziele();
     if (z.g) { z.g.remove(); if (!abbruch && z.k) pdVormerken(z.n, z.k); } else if (!abbruch) pdWaehle(PD.gewaehlt === z.n ? '' : z.n); };
