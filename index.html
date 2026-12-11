@@ -3028,7 +3028,8 @@ function pvWidgets(){
    zeit.wis mit Plan-Stunden), Buchungen der Zeiterfassung, Schnellnotizen-Verlauf,
    Notizbuch- und IdeaHub-Lesekopie. Schreibt nur in gemeinsame Eingänge (Zeit über
    WBZeit, Notiz über WBSchnell) und die eigene Vormerkung 'wb-produktiv-zuordnung'
-   (Drag & Drop: {Issue:[{k,ma,am}]}) – angelegt werden Workitems im KapazitätenPlaner. */
+   (Drag & Drop: {Issue:[{k,ma,am}]}). Der KapazitätenPlaner (ab v3.48.0) legt daraus
+   Workitems an, sobald er offen ist, und nimmt sie aus der Vormerkung. */
 const PD = { kap:'auftrag', nf:'auftrag', rolle:'alle', gewaehlt:'', frisch:'', offen:false };
 try { const u = JSON.parse(localStorage.getItem('wb-produktiv-dash') || 'null') || {}; if (u.kap) PD.kap = u.kap; if (u.nf) PD.nf = u.nf; } catch (e) {}
 const pdMerken = () => { try { localStorage.setItem('wb-produktiv-dash', JSON.stringify({ kap:PD.kap, nf:PD.nf })); } catch (e) {} };
@@ -3233,7 +3234,7 @@ function pdAblauf(d, ziel){
     return `<button type="button" class="pd-sk${s.k === standK ? ' stand' : ''}${weg.has(s.k) ? ' weg' : ''}" data-pd-drop="${s.k}" data-pd-sk="${s.k}" title="${esc(s.n)} im Werkzeug öffnen"><span class="nr">${s.k === 'EIN' ? 'Start' : s.k === 'ABS' ? 'Ende' : s.k}</span><b>${esc(PD_NAME[s.k] || s.n)}</b>
       <span class="zl">${weg.has(s.k) ? 'entfällt' : n.length ? ok + '/' + n.length + ' erledigt' : 'keine Workitems'}</span>${j < KP_SCHRITTE.length - 1 ? '<span class="pf"></span>' : ''}</button>`; }).join('')}</div>`;
   const karte = w => {
-    if (w.vor) return `<div class="pd-wi vor${w.id === PD.frisch ? ' frisch' : ''}" style="--c:var(--teal)"><span class="o"><span>vorgemerkt</span><button type="button" class="x" data-pd-weg="${esc(w.s)}|${esc(w.ma)}" aria-label="Vormerkung entfernen">×</button></span><span class="t">${esc(PD_NAME[w.s] || w.s)}</span><span class="h">im Planer anlegen</span></div>`;
+    if (w.vor) return `<div class="pd-wi vor${w.id === PD.frisch ? ' frisch' : ''}" style="--c:var(--teal)"><span class="o"><span>vorgemerkt</span><button type="button" class="x" data-pd-weg="${esc(w.s)}|${esc(w.ma)}" aria-label="Vormerkung entfernen">×</button></span><span class="t">${esc(PD_NAME[w.s] || w.s)}</span><span class="h">wird im Planer angelegt</span></div>`;
     const [c, txt] = PD_ST[w.lcs] || PD_ST.new;
     return `<button type="button" class="pd-wi" style="--c:${c}" data-pd-wi="${esc(w.id)}" title="${esc(w.id + ' · ' + txt)}"><span class="o"><span>${esc(w.id)}</span><span>${txt}</span></span><span class="t">${esc(w.titel)}</span><span class="h">${nf1.format(w.ist)}${w.plan ? ' / ' + nf1.format(w.plan) : ''} h${w.lcs !== 'closed' && w.rest ? ' · Rest ' + nf1.format(w.rest) : ''}</span></button>`; };
   const zeile = p => `<div class="pd-z${pdGleich(p.n, ich) ? ' ich' : ''}" data-ma="${esc(p.n)}"><div class="pd-kz2">${pdAv(p.n)}<span class="nm">${esc(p.n)}${pdGleich(p.n, ich) ? ' (du)' : ''}<small>${esc(mitR(p.n).map(pdRolle).join(' · ') || 'ohne Rolle')}</small></span></div>${KP_SCHRITTE.map(s =>
@@ -3265,7 +3266,7 @@ function pdVormerken(ma, k){
   try { localStorage.setItem(PD_ZUO, JSON.stringify(z)); } catch (e) { pdOk('Speichern fehlgeschlagen'); return; }
   if (window.WBVerlauf) try { WBVerlauf.eintrag('kapazitaetenplaner', ma + ' für ' + a.id + ' ' + k + ' vorgemerkt'); } catch (e) {}
   PD.frisch = 'vor:' + k + ':' + ma; pdBauen();
-  pdOk(ma + ' → ' + (PD_NAME[k] || k) + ' vorgemerkt – im KapazitätenPlaner anlegen');
+  pdOk(ma + ' → ' + (PD_NAME[k] || k) + ' vorgemerkt – der KapazitätenPlaner legt das Workitem an');
 }
 function pdWaehle(n){ PD.gewaehlt = n || ''; const d = kpLesen(); if (d) pdAvatare(d); }
 
