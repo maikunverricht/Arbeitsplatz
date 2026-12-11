@@ -3250,7 +3250,7 @@ function pdAlleBauen(d, ziel){
 }
 
 /* ── Auslastung diese Woche (seit 11.12.2026) ──
-   Quelle: Lesekopie 'wb-kapa-woche' des KapazitätenPlaners (ab v3.49.0): je Person Kapazität,
+   Quelle: Lesekopie 'wb-kapa-woche' des KapazitätenPlaners (ab v3.50.0): je Person Kapazität,
    Plan und Abwesenheit je Tag Mo–Fr plus Workitems der Woche. Fehlt sie oder ist sie von
    einer anderen Woche, rechnet das Dashboard aus der Auftrags-Lesekopie (zeit.wis) grob nach. */
 function pdWochenDaten(d){
@@ -3315,7 +3315,7 @@ function pdAuslastung(d){
     + `<div class="pdw-leg"><span><i style="background:color-mix(in srgb,var(--info) 30%,transparent)"></i>&lt; 70 %</span><span><i style="background:color-mix(in srgb,var(--teal) 45%,transparent)"></i>70–100 %</span><span><i style="background:#F2B33D"></i>bis 115 %</span><span><i style="background:#F07067"></i>darüber</span><span>U = abwesend</span>${W.quelle === 'kp' ? '' : '<span>· grob aus den Aufträgen</span>'}</div>`;
 }
 /* ── BC Planung (seit 11.12.2026) ──
-   Quelle: Lesekopie 'wb-kapa-bc' (BC-Releases mit Ziel, Prognose, Ampel; ab v3.49.0 je FC
+   Quelle: Lesekopie 'wb-kapa-bc' (BC-Releases mit Ziel, Prognose, Ampel; ab v3.50.0 je FC
    Fortschritt und Rest). Offene BCs nach Ziel, die nächsten vier, auf Wunsch alle. */
 const PD_AMPEL = { red:['#F07067','rot'], amber:['var(--amber)','gelb'], green:['#5BD39A','grün'], grey:['var(--text-3)','offen'] };
 function pdAT(a, b){ if (!a || !b) return null; const s = a <= b ? 1 : -1, t = pdWerktage(s > 0 ? a : b, s > 0 ? b : a).length - 1; return s * Math.max(0, t); }
@@ -3341,7 +3341,7 @@ function pdBcPlanung(){
       <span class="pdb-k"><i aria-hidden="true"></i><b>${esc(b.name)}</b><span class="pdb-t">${tag}</span><span class="pdb-d">Ziel ${dm(b.ziel)} · Prognose <b>${dm(b.prognose)}</b></span></span>
       <span class="pd-spur"><i style="width:${(q * 100).toFixed(0)}%"></i></span>
       <span class="pdb-i"><span>${b.geschlossen || 0} von ${alle} Workitems erledigt</span><span>${b.fcs || 0} FCs</span>${hin ? `<em>${esc(hin)}</em>` : ''}</span></button>`
-      + (offen ? `<div class="pdb-fc">${fc || '<p class="pd-leer">Keine FCs in der Lesekopie – KapazitätenPlaner ab v3.49.0 öffnen.</p>'}<button type="button" data-pd-w="kapazitaetenplaner">In der BC-Planung öffnen</button></div>` : '') + '</div>'; }).join('')
+      + (offen ? `<div class="pdb-fc">${fc || '<p class="pd-leer">Keine FCs in der Lesekopie – KapazitätenPlaner ab v3.50.0 öffnen.</p>'}<button type="button" data-pd-w="kapazitaetenplaner">In der BC-Planung öffnen</button></div>` : '') + '</div>'; }).join('')
     + '</div>' + (bcs.length > 4 ? `<button type="button" class="pd-chip" data-pd-bcmehr style="justify-self:start">${PD.bcAlle ? 'nur die nächsten 4' : 'alle ' + bcs.length + ' BCs'}</button>` : '');
 }
 
