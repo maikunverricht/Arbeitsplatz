@@ -1797,19 +1797,41 @@ button.pd-e{cursor:pointer}
 .pd-leute{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .pd-leute .pd-avs{max-height:112px;overflow-y:auto;padding:3px}
 /* Ablauf als Schrittkette: links nach rechts, Bearbeiter sitzen an der Ecke des Schritts */
-.pd-fluss{display:grid;grid-template-columns:repeat(var(--n,8),minmax(132px,1fr));gap:22px;min-width:calc(var(--n,8) * 154px);padding:22px 10px 8px}
+.pd-fluss{position:relative;display:grid;grid-template-columns:repeat(var(--n,8),minmax(132px,1fr));gap:22px;min-width:calc(var(--n,8) * 154px);padding:22px 10px 8px}
 .pd-st.ohne{background:color-mix(in srgb,var(--text) 2.5%,transparent)}
 .pd-st.tor{border:1.5px dashed color-mix(in srgb,var(--text) 14%,transparent);background:none}
 .pd-stk[disabled]{cursor:default}
 .pd-aps{display:flex;flex-direction:column;gap:7px;padding:4px 0 2px;margin:2px 0;position:relative}
-.pd-aps::before{content:"";position:absolute;left:15px;top:14px;bottom:14px;width:2px;background:color-mix(in srgb,var(--amber) 55%,transparent);border-radius:2px}
 .pd-ap{position:relative;display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-left:3px solid var(--c);border-radius:11px;background:var(--glass-2);box-shadow:var(--shadow);color:var(--text);font:inherit;text-align:left;padding:6px 7px 6px 6px;cursor:pointer;min-height:44px;transition:transform .15s ease,border-color .15s ease}
-.pd-ap:hover:not([disabled]),.pd-ap:focus-visible{transform:translateY(-1px);border-color:var(--line-hi,var(--glass-edge));border-left-color:var(--c);outline:none}
-.pd-ap[disabled]{cursor:default}
+.pd-ap:hover:not(.aus),.pd-ap:focus-visible{transform:translateY(-1px);border-color:var(--line-hi,var(--glass-edge));border-left-color:var(--c);outline:none}
+.pd-ap.aus{cursor:default}
+.pd-ap.ziel,.pd-rt.ziel{outline:2px dashed var(--teal);outline-offset:2px;background:color-mix(in srgb,var(--teal) 14%,var(--glass-2))}
+.pd-pas{display:flex;flex-direction:row-reverse;flex:none}
+.pd-pa{margin-left:-6px;border-radius:50%;display:grid;place-items:center}
+.pd-pa .pd-av{width:22px;height:22px;font-size:9px;box-shadow:0 0 0 2px var(--glass-2),0 0 0 3.5px var(--c)}
+.pd-pa.vor{cursor:pointer}.pd-pa.vor .pd-av{outline:1.5px dashed var(--teal);outline-offset:3px}
+.pd-pa.vor.frisch,.pd-rt.vor.frisch{animation:pdSetzen .55s cubic-bezier(.2,.9,.25,1.3)}
+.pd-pa.mehr{font:700 9px var(--mono);color:var(--text-2);width:22px;height:22px;background:var(--glass-2);border:1px solid var(--glass-edge)}
+.pd-rt{cursor:copy}.pd-rt.vor{cursor:pointer}.pd-rt.vor i{border-style:dashed;border-color:var(--teal)}
+.pd-rt u{position:absolute;right:-8px;bottom:-6px;text-decoration:none;font:700 8px var(--mono);color:var(--text-2)}
 .pd-ap.ereignis{border-radius:40px;border-left-width:1px;background:color-mix(in srgb,var(--amber) 7%,var(--glass-2))}
 .pd-ap.tor{border-style:dashed;border-left:1px dashed var(--line-hi,var(--line));box-shadow:none;background:var(--void);justify-content:center;text-align:center;min-height:36px}
 .pd-ic{width:26px!important;height:26px!important;border-radius:8px!important;flex:none}
 .pd-ic svg{width:14px!important;height:14px!important}
+/* Ablauf-Linien über der Schrittkette (wie im früheren Ablauf) */
+svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overflow:visible}
+.pd-linien path{fill:none;stroke-width:2;stroke-linecap:round}
+.pd-linien path.fluss{stroke:var(--amber);opacity:.85}
+.pd-linien path.schleife{stroke:#F07067;stroke-dasharray:4 4;opacity:.8}
+.pd-linien path.rueck{stroke:var(--lila,#9b7bf0);stroke-dasharray:6 5;opacity:.85}
+.pd-linien text{font:500 10px var(--mono);paint-order:stroke;stroke:var(--void);stroke-width:3px}
+.pd-linien text.schleife{fill:#F07067}.pd-linien text.rueck{fill:var(--lila,#9b7bf0)}.pd-linien text.fluss{fill:var(--text-3)}
+.pd-ap,.pd-w2{z-index:2}
+.pd-lin{display:flex;gap:6px;flex-wrap:wrap}
+.pd-lin button{display:flex;align-items:center;gap:6px;border:1px solid var(--glass-edge);background:none;color:var(--text-2);border-radius:999px;padding:3px 10px;font:500 11.5px var(--mono);min-height:28px;cursor:pointer}
+.pd-lin button i{width:18px;height:0;border-top:2px solid var(--c)}
+.pd-lin button i.gestr{border-top-style:dashed}
+.pd-lin button[aria-pressed=false]{opacity:.45}
 @media (max-width:1599px){.pd-ic{display:none!important}.pd-ap{padding-left:8px;gap:6px}.pd-rt{width:20px;height:20px}}
 .pd-apt{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
 .pd-apt small{font:600 9px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1824,8 +1846,6 @@ button.pd-e{cursor:pointer}
 .pd-rt.r-blocked i{border-color:#F07067;background:color-mix(in srgb,#F07067 14%,var(--glass-2))}
 .pd-rt.r-new i{border-style:dashed}
 .pd-st{position:relative;display:flex;flex-direction:column;gap:6px;border-radius:16px;padding:12px 10px 10px;min-height:150px;min-width:0;background:color-mix(in srgb,var(--text) 4%,transparent);border:1.5px solid transparent;transition:border-color .15s,background .15s}
-.pd-st:not(:last-child)::after{content:"";position:absolute;right:-17px;top:34px;width:12px;height:12px;border-top:2px solid var(--text-3);border-right:2px solid var(--text-3);transform:rotate(45deg);opacity:.55}
-.pd-st:not(:last-child)::before{content:"";position:absolute;right:-20px;top:40px;width:16px;height:2px;background:var(--text-3);opacity:.35}
 .pd-st.stand{background:color-mix(in srgb,var(--amber) 12%,transparent);border-color:color-mix(in srgb,var(--amber) 60%,transparent)}
 .pd-st.leer{border:1.5px dashed color-mix(in srgb,var(--text) 18%,transparent);background:none}
 .pd-st.weg{opacity:.45}
@@ -1973,6 +1993,7 @@ button.pd-e{cursor:pointer}
         </div>
         <section class="pd-ablauf" aria-label="Ablauf des gewählten Issues">
           <div class="pd-ak"><h2 id="pdATitel">Ablauf</h2>
+            <div class="pd-lin" id="pdLin" role="group" aria-label="Linien"></div>
             <div class="pd-leg"><span style="--c:#5BD39A"><i></i>erledigt</span><span style="--c:var(--amber)"><i></i>in Arbeit</span><span style="--c:#F07067"><i></i>offen / blockiert</span><span style="--c:var(--teal)"><i></i>vorgemerkt</span></div></div>
           <div class="pd-leute" id="pdLeute" hidden>
             <input id="pdSuche" type="search" placeholder="Mitarbeiter suchen …" aria-label="Mitarbeiter filtern">
@@ -3387,7 +3408,7 @@ function pdRechts(d, a){
 function pdAblauf(d, ziel){
   const r = $('#pdRaster'), leute = $('#pdLeute'), a = ziel && ziel.art === 'issue' ? ziel.a : null;
   if (!a) {
-    leute.hidden = true;
+    leute.hidden = true; $('#pdLin').innerHTML = '';
     $('#pdATitel').innerHTML = ziel ? `${esc(ziel.k.label || ziel.k.number)}<small>Eigener Auftrag – nur Zeit, kein Ablauf</small>` : 'Ablauf<small>Issue an der Uhr wählen</small>';
     r.innerHTML = `<div class="pd-band">${!d ? 'Noch keine Aufträge. Den <button type="button" data-pd-w="kapazitaetenplaner">KapazitätenPlaner</button> einmal öffnen – dann stehen hier deine Issues.'
       : !d.angemeldet ? 'Im <button type="button" data-pd-w="kapazitaetenplaner">KapazitätenPlaner</button> mit deinem Namen anmelden – dann stehen hier deine Issues.'
@@ -3402,52 +3423,114 @@ function pdAblauf(d, ziel){
   /* Workitems je Schritt; Review aus der Lesekopie (Reviewer ≠ Entwickler) */
   const wis = [];
   KP_SCHRITTE.forEach(s => { const st = a.schritte && a.schritte[s.k]; (st && st.wis || []).forEach(w => {
-    const t = zw[String(w.id)], rev = st.review && pdGleich(w.ma, st.review.ma) && !pdGleich(w.ma, st.entwickler);
-    wis.push({ s:s.k, id:String(w.id), ma:w.ma || '–', lcs:w.lcs || 'new', titel:(t && t.t) || (rev ? 'Review' : PD_NAME[s.k] || s.n), plan:t ? +t.h || 0 : 0, rest:+w.rest || 0, ist:(ist[String(w.id)] || 0) / 3600 }); }); });
-  vor.forEach(v => { if (!wis.some(w => w.s === v.k && pdGleich(w.ma, v.ma))) wis.push({ s:v.k, id:'vor:' + v.k + ':' + v.ma, ma:v.ma, vor:true }); });
+    const t = zw[String(w.id)], rev = w.rolle ? w.rolle === 'review' : !!(st.review && pdGleich(w.ma, st.review.ma) && !pdGleich(w.ma, st.entwickler));
+    wis.push({ s:s.k, p:w.teil || '', rev, id:String(w.id), ma:w.ma || '–', lcs:w.lcs || 'new', titel:(t && t.t) || (rev ? 'Review' : PD_NAME[s.k] || s.n), plan:t ? +t.h || 0 : 0, rest:+w.rest || 0, ist:(ist[String(w.id)] || 0) / 3600 }); }); });
+  vor.forEach(v => { const p = v.p || '', rev = v.r === 'review';
+    if (!wis.some(w => w.s === v.k && pdGleich(w.ma, v.ma) && w.p === p && (!p || w.rev === rev))) wis.push({ s:v.k, p, rev, id:pdVorId(v.k, v.ma, p, rev), ma:v.ma, vor:true }); });
   const standK = a.stand && a.stand.k;
   $('#pdATitel').innerHTML = `${esc(a.id)} · ${esc(a.titel || '')}<small>${a.stand && a.stand.text ? esc(a.stand.text) + ' · ' : ''}Prozessschritte mit ihren Ablaufpunkten · Bearbeiter an der Ecke ihres Schritts</small>`;
   /* Ablauf als Schrittkette; die Bearbeiter sitzen als Avatare an der Ecke ihres Schritts */
   const ST_RANG = { blocked:0, new:1, started:2, closed:4, canceled:5 };
   /* Seit 11.12.2026: die acht Prozessschritte (Planer) als Kette; darin gruppiert die Ablaufpunkte des Issues
      (wie im Ablauf „Vom Auftrag zum Release“). Entfallene Punkte (Zuschnitt der Impact-Analyse) fehlen. */
-  const vfWeg = iaWeg(a.id);
-  const PD_GRUPPE = { ein:'EIN', ia:'EIN', aw:'EIN', s1:'SWE.1', s3:'SWE.1', s2:'SWE.2', s4:'SWE.2', s5:'SWE.3', code:'SWE.3', t4:'SWE.4', t5:'SWE.5', t6:'SWE.6', abs:'ABS' };
-  const vfBy = Object.fromEntries(VF_SCHRITTE.map(x => [x.k, x]));
-  const punkte = k => VF_KETTE.filter(v => PD_GRUPPE[v] === k && !vfWeg.has(v)).map(v => vfBy[v]);
-  /* Ablaufpunkte im Design des Ablaufs: Werkzeug-Symbol, Art in Kapitälchen, Ereignisse rund, C-Code als Tor, Review-Raute */
+  const vfWeg = iaWeg(a.id), alleP = pdPunkte(), punkte = k => alleP.filter(b => b.key === k && !vfWeg.has(b.vf || b.k));
+  /* Bearbeiter am Ablaufpunkt (Arbeit) bzw. an seiner Raute (Review) – Workitems mit Teil aus dem Planer und Vormerkungen */
+  const amPunkt = (key, pk, rev) => wis.filter(w => w.s === key && w.p === pk && !!w.rev === rev);
+  const pav = l => l.slice(0, 3).map(w => { const [c] = w.vor ? ['var(--teal)'] : PD_ST[w.lcs] || PD_ST.new;
+    return w.vor ? `<span class="pd-pa vor${w.id === PD.frisch ? ' frisch' : ''}" role="button" tabindex="0" data-pd-weg="${esc(w.s)}|${esc(w.ma)}|${esc(w.p)}|${w.rev ? 'review' : ''}" style="--c:${c}" title="${esc(w.ma)} vorgemerkt – klicken entfernt die Vormerkung">${pdAv(w.ma, 'k')}</span>`
+      : `<span class="pd-pa" style="--c:${c}" title="${esc(w.ma + ' · ' + w.id + ' · ' + (PD_ST[w.lcs] || PD_ST.new)[1])}">${pdAv(w.ma, 'k')}</span>`; }).join('') + (l.length > 3 ? `<span class="pd-pa mehr">+${l.length - 3}</span>` : '');
+  /* Ablaufpunkte im Design des Ablaufs: Werkzeug-Symbol, Art in Kapitälchen, Ereignisse rund, Review-Raute */
   const punkt = b => {
-    const w = b.id && vmApp(b.id), auf = b.k === 'ia' || (b.id && !vmZu(b.id)), form = b.form || '';
-    const st = b.key && a.schritte && a.schritte[b.key], rw = st && st.review, rv = (rw && rw.ma) || (st && st.reviewer) || '';
+    const w = b.id && vmApp(b.id), auf = b.k === 'ia' || (b.id && !vmZu(b.id)), form = b.form || '', ziel = b.key && form !== 'ereignis';
     let z = '';
     if (b.k === 'ia') { const x = iaStand(a.id); z = `<em class="pd-ia ${x.fertig ? 'pd-ia-ok' : x.ok ? 'pd-ia-teil' : 'pd-ia-offen'}">${x.ok}/${x.n}</em>`; }
     else if (b.konzept) z = '<em class="pd-ia">Details offen</em>';
-    const rs = rw && rw.status ? rw.status : '';
-    const raute = b.rev ? `<span class="pd-rt${rs ? ' r-' + rs : ''}" title="${esc('Review' + (b.rev.name ? ' · ' + b.rev.name : '') + (rv ? ' · ' + rv : ' · Reviewer offen') + (rs ? ' · ' + ({ new:'wartet', started:'läuft', blocked:'blockiert', closed:'i.O.' })[rs] : ''))}"><i></i><b>${rv ? esc(pdKurz(rv)) : 'R'}</b></span>` : '';
-    const art = form === 'ereignis' ? 'Ereignis' : form === 'tor' ? 'Stand' : (b.nr ? String(b.nr).padStart(2, '0') + ' · ' : '') + (b.art || '');
-    return `<button type="button" class="pd-ap${form ? ' ' + form : ''}" style="--c:${(w && PV_FARBE[b.id]) || 'var(--text-3)'}" data-pd-vf="${b.k}"${auf ? '' : ' disabled'} title="${esc((b.titel ? b.titel + ' – ' : '') + (b.k === 'ia' ? 'Impact-Analyse bearbeiten' : auf ? b.name + ' im Werkzeug öffnen' : b.name))}">
-      ${form === 'tor' ? '' : `<span class="fa-ic pd-ic">${w ? (w.zeichen || PLUS) : PLUS}</span>`}<span class="pd-apt"><small>${esc(art)}</small><b>${esc(b.name)}</b>${z}</span>${raute}</button>`; };
+    const arb = ziel ? amPunkt(b.key, b.k, false) : [], rvw = b.rev ? amPunkt(b.key, b.k, true) : [];
+    const rs = rvw.length ? (rvw.find(x => !x.vor) || {}).lcs || '' : '', r0 = rvw[0];
+    const raute = b.rev ? `<span class="pd-rt${rs ? ' r-' + rs : ''}${r0 && r0.vor ? ' vor' : ''}${r0 && r0.id === PD.frisch ? ' frisch' : ''}" data-pd-ziel="${b.key}|${b.k}|review" title="${esc('Review ' + b.name + (b.revW ? ' · ' + b.revW : '') + (rvw.length ? ' · ' + rvw.map(x => x.ma + (x.vor ? ' (vorgemerkt)' : '')).join(', ') : ' · Reviewer offen – Avatar auf die Raute ziehen'))}"${r0 && r0.vor ? ` data-pd-weg="${esc(b.key)}|${esc(r0.ma)}|${esc(b.k)}|review"` : ''}><i></i><b>${r0 ? esc(pdKurz(r0.ma)) : 'R'}</b>${rvw.length > 1 ? `<u>+${rvw.length - 1}</u>` : ''}</span>` : '';
+    const art = form === 'ereignis' ? 'Ereignis' : (b.nr ? String(b.nr).padStart(2, '0') + ' · ' : '') + (b.art || '');
+    return `<div class="pd-ap${form ? ' ' + form : ''}${auf ? '' : ' aus'}" role="button" tabindex="0" style="--c:${(w && PV_FARBE[b.id]) || 'var(--text-3)'}" data-pd-vf="${b.k}"${ziel ? ` data-pd-ziel="${b.key}|${b.k}|"` : ''} title="${esc((b.titel ? b.titel + ' – ' : '') + (b.k === 'ia' ? 'Impact-Analyse bearbeiten' : auf ? b.name + ' im Werkzeug öffnen' : b.name) + (ziel ? ' · Avatar hierher ziehen' : ''))}">
+      <span class="fa-ic pd-ic">${w ? (w.zeichen || PLUS) : PLUS}</span><span class="pd-apt"><small>${esc(art)}</small><b>${esc(b.name)}</b>${z}</span>${arb.length ? `<span class="pd-pas">${pav(arb)}</span>` : ''}${raute}</div>`; };
   const schritt = s => {
     const key = s.k, pk = punkte(key), istWeg = weg.has(key) || !pk.length;
-    const n = wis.filter(w => w.s === key && !w.vor), ok = n.filter(w => w.lcs === 'closed').length, v = wis.filter(w => w.s === key && w.vor);
+    const n = wis.filter(w => w.s === key && !w.vor), ok = n.filter(w => w.lcs === 'closed').length, v = wis.filter(w => w.s === key && w.vor && !w.p);
     const leute = [...new Set(n.map(w => w.ma))].map(m => { const ws = n.filter(w => w.ma === m).sort((x, y) => (ST_RANG[x.lcs] ?? 1) - (ST_RANG[y.lcs] ?? 1));
       const [c, txt] = PD_ST[ws[0].lcs] || PD_ST.new;
       return `<span class="pd-eav" style="--c:${c}" title="${esc(m + (pdGleich(m, ich) ? ' (du)' : '') + ' · ' + ws.length + ' Workitem' + (ws.length > 1 ? 's' : '') + ' · ' + txt)}">${pdAv(m)}</span>`; });
-    const vorm = v.map(w => `<button type="button" class="vor${w.id === PD.frisch ? ' frisch' : ''}" data-pd-weg="${esc(key)}|${esc(w.ma)}" title="${esc(w.ma)} vorgemerkt – der KapazitätenPlaner legt das Workitem an. Klicken entfernt die Vormerkung." aria-label="Vormerkung ${esc(w.ma)} entfernen">${pdAv(w.ma)}</button>`);
+    const vorm = v.map(w => `<button type="button" class="vor${w.id === PD.frisch ? ' frisch' : ''}" data-pd-weg="${esc(key)}|${esc(w.ma)}||" title="${esc(w.ma)} vorgemerkt – der KapazitätenPlaner legt das Workitem an. Klicken entfernt die Vormerkung." aria-label="Vormerkung ${esc(w.ma)} entfernen">${pdAv(w.ma)}</button>`);
     const alle = leute.concat(vorm), zeig = alle.length > 5 ? alle.slice(0, 4).concat(`<span class="mehr" title="${alle.length - 4} weitere">+${alle.length - 4}</span>`) : alle;
-    const liste = n.slice(0, 4).map(w => { const [c, txt] = PD_ST[w.lcs] || PD_ST.new;
+    const liste = n.filter(w => !w.p).slice(0, 4).map(w => { const [c, txt] = PD_ST[w.lcs] || PD_ST.new;
       return `<button type="button" class="pd-w2" style="--c:${c}" data-pd-wi="${esc(w.id)}" title="${esc(w.id + ' · ' + w.titel + ' · ' + w.ma + ' · ' + txt)}"><i></i><span>${esc(pdKurz(w.ma))} · ${esc(w.titel)}</span><small>${nf1.format(w.ist)}${w.plan ? '/' + nf1.format(w.plan) : ''}h</small></button>`; }).join('')
-      + (n.length > 4 ? `<span class="pd-klein" style="font-size:11px">+${n.length - 4} weitere</span>` : '');
+      + (n.filter(w => !w.p).length > 4 ? `<span class="pd-klein" style="font-size:11px">+${n.filter(w => !w.p).length - 4} weitere</span>` : '');
     const istLeer = !istWeg && !n.length;
     return `<div class="pd-st${key === standK ? ' stand' : ''}${istWeg ? ' weg' : ''}${istLeer ? ' leer' : ''}" data-pd-drop="${key}">
       <div class="pd-ecke">${zeig.join('')}</div>
       <button type="button" class="pd-stk" data-pd-sk="${key}" title="${esc(s.n)} im Werkzeug öffnen"><span class="nr">${key === 'EIN' ? 'Start' : key === 'ABS' ? 'Ende' : key}</span><b>${esc(PD_NAME[key] || s.n)}</b>
       <span class="zl">${istWeg ? 'entfällt' : n.length ? ok + '/' + n.length + ' erledigt' : v.length ? 'vorgemerkt' : 'keine Workitems'}</span></button>
       ${pk.length ? `<div class="pd-aps">${pk.map(punkt).join('')}</div>` : ''}
-      <div class="pd-wl">${liste}</div>${istLeer && !v.length ? '<span class="pd-hl">Avatar hierher ziehen</span>' : ''}</div>`; };
-  r.innerHTML = `<div class="pd-fluss" style="--n:${KP_SCHRITTE.length}">${KP_SCHRITTE.map(schritt).join('')}</div>`;
+      <div class="pd-wl">${liste}</div>${istLeer && !wis.some(w => w.s === key) ? '<span class="pd-hl">Avatar auf Schritt, Punkt oder Raute ziehen</span>' : ''}</div>`; };
+  r.innerHTML = `<div class="pd-fluss" style="--n:${KP_SCHRITTE.length}">${KP_SCHRITTE.map(schritt).join('')}<svg class="pd-linien" aria-hidden="true"></svg></div>`;
+  pdLinien();
   PD.frisch = '';
   pdAvatare(d);
+}
+/* Seit 11.12.2026 (Maik): Ablaufpunkte je Prozessschritt. SWE.3 = Modellieren, Codieren, Dokumentieren,
+   Testspec schreiben (je mit Review); SWE.5 = Integrationstest und BCI Check; SWE.6 = SwQT BC und SwQT FC
+   (Software-Qualifikationstest, je mit Review); Ende = Metric Check und Kommunikation zum Projekt.
+   vf = Ablaufpunkt im Kontor-Ablauf, dessen Zuschnitt (Impact-Analyse) mitgilt. Reihenfolge = Fluss der Arbeit. */
+function pdPunkte(){
+  if (pdPunkte.l) return pdPunkte.l;
+  const vf = Object.fromEntries(VF_SCHRITTE.map(x => [x.k, x])), g = (k, key, x) => Object.assign({}, vf[k], { key }, x || {});
+  const l = [
+    g('ein', 'EIN'), g('ia', 'EIN'), g('aw', 'EIN'),
+    g('s1', 'SWE.1', { revW:'Anforderungsbuch' }), g('s2', 'SWE.2', { revW:'Schaltplan' }), g('s3', 'SWE.1', { revW:'Anforderungsbuch' }), g('s4', 'SWE.2', { revW:'Schaltplan' }),
+    { k:'mod', vf:'s5', key:'SWE.3', id:'funktionsentwurf', name:'Modellieren', art:'Funktionsentwurf', rev:true },
+    { k:'cod', vf:'s5', key:'SWE.3', id:'codecompare', name:'Codieren', art:'C-Code', rev:true, revW:'CodeCompare' },
+    { k:'dok', vf:'s5', key:'SWE.3', id:'funktionsentwurf', name:'Dokumentieren', art:'Dokumentation', rev:true },
+    { k:'tsp', vf:'s5', key:'SWE.3', id:'testcasemanager', tab:'komponente', name:'Testspec schreiben', art:'TestcaseManager', rev:true },
+    g('t4', 'SWE.4'),
+    { k:'int', vf:'t5', key:'SWE.5', id:'testcasemanager', tab:'cluster', name:'Integrationstest', art:'TestcaseManager', rev:true },
+    { k:'bci', vf:'t5', key:'SWE.5', name:'BCI Check', art:'Prüfung' },
+    { k:'qbc', vf:'t6', key:'SWE.6', id:'testcasemanager', tab:'system', name:'SwQT BC', art:'Software-Qualifikationstest', rev:true, titel:'Software-Qualifikationstest BC' },
+    { k:'qfc', vf:'t6', key:'SWE.6', id:'testcasemanager', tab:'system', name:'SwQT FC', art:'Software-Qualifikationstest', rev:true, titel:'Software-Qualifikationstest FC' },
+    { k:'met', vf:'abs', key:'ABS', id:'auswertung', name:'Metric Check', art:'Abschluss' },
+    { k:'kom', vf:'abs', key:'ABS', name:'Kommunikation zum Projekt', art:'Abschluss' }];
+  let nr = 0; l.forEach(b => { b.rev = !!b.rev; if (b.form !== 'ereignis') b.nr = String(++nr); });
+  return (pdPunkte.l = l);
+}
+const pdVorId = (k, ma, p, rev) => 'vor:' + k + ':' + ma + ':' + (p || '') + ':' + (rev ? 'r' : '');
+/* Linien wie im früheren Ablauf: Fluss der Arbeit (über die entfallenen Punkte hinweg),
+   n.i.O.-Schleife an jeder Review-Raute, Fehler aus dem Integrationstest zurück in den Feinentwurf.
+   Ein-/Ausblenden teilt sich den Schalter mit dem Ablauf (wb-produktiv-ablauf-aus). */
+const PD_LIN = [['fluss', 'Fluss der Arbeit', 'var(--amber)', ''], ['review', 'Review · n.i.O.', '#F07067', 'gestr'], ['rueck', 'Fehler aus Test', 'var(--lila,#9b7bf0)', 'gestr']];
+function pdLinien(){
+  const f = document.querySelector('#pdRaster .pd-fluss'), svg = f && f.querySelector('svg.pd-linien'), aus = vfAus();
+  $('#pdLin').innerHTML = PD_LIN.map(([k, t, c, g]) => `<button type="button" data-pd-lin="${k}" aria-pressed="${!aus.includes(k)}" style="--c:${c}"><i class="${g}"></i>${t}</button>`).join('');
+  if (!svg) return;
+  svg.setAttribute('width', 0); svg.setAttribute('height', 0);
+  const o = f.getBoundingClientRect(), W = f.scrollWidth, H = f.scrollHeight;
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const box = k => { const el = f.querySelector(`.pd-ap[data-pd-vf="${k}"]`); if (!el) return null; const r = el.getBoundingClientRect(), st = el.closest('.pd-st');
+    const rt = el.querySelector('.pd-rt'), rr = rt && rt.getBoundingClientRect();
+    return { x:r.left - o.left, y:r.top - o.top, w:r.width, h:r.height, sp:[...f.children].indexOf(st), rt:rr ? { x:rr.left - o.left + rr.width / 2, y:rr.top - o.top } : null }; };
+  const kette = pdPunkte().map(b => [b.k, box(b.k)]).filter(x => x[1]);
+  const pf = [], tx = [];
+  const lin = (d, art, pfeil) => pf.push(`<path class="${art}" d="${d}"${pfeil ? ` marker-end="url(#pdPf-${art})"` : ''}/>`);
+  if (!aus.includes('fluss')) kette.forEach(([k, A], i) => { const n = kette[i + 1]; if (!n) return; const B = n[1];
+    if (B.sp === A.sp) { const x = A.x + 14; lin(`M${x},${A.y + A.h} L${x},${B.y - 2}`, 'fluss', true); }
+    else if (B.sp > A.sp) { const p = [A.x + A.w, A.y + A.h / 2], q = [B.x - 2, B.y + B.h / 2], m = Math.max(18, (q[0] - p[0]) / 2);
+      lin(`M${p} C${p[0] + m},${p[1]} ${q[0] - m},${q[1]} ${q}`, 'fluss', true); }
+    else { const p = [A.x + 14, A.y + A.h], q = [B.x + B.w - 14, B.y - 2];
+      lin(`M${p} C${p[0]},${p[1] + 40} ${q[0]},${q[1] - 40} ${q}`, 'fluss', true); } });
+  if (!aus.includes('review')) kette.forEach(([k, A]) => { if (!A.rt) return;
+    const p = [A.rt.x, A.rt.y], q = [A.rt.x - 34, A.y];
+    lin(`M${p} C${p[0]},${p[1] - 16} ${q[0]},${q[1] - 16} ${q}`, 'schleife', true); });
+  if (!aus.includes('rueck')) { const T = (kette.find(x => x[0] === 'int') || [])[1], S = (kette.find(x => x[0] === 'mod') || [])[1];
+    if (T && S) { let tief = 0; [...f.children].slice(S.sp, T.sp + 1).forEach(st => st.querySelectorAll && st.querySelectorAll('.pd-ap,.pd-w2').forEach(el => { tief = Math.max(tief, el.getBoundingClientRect().bottom - o.top); }));
+      const p = [T.x + 24, T.y + T.h], q = [S.x + S.w + 3, S.y + S.h - 10], u = tief + 40, m = .25 * Math.max(p[1], q[1]) + .75 * u;
+      lin(`M${p} C${p[0]},${u} ${q[0]},${u} ${q}`, 'rueck', true); tx.push(`<text class="rueck" x="${(p[0] + q[0]) / 2}" y="${m + 15}" text-anchor="middle">Fehler · zurück in den Feinentwurf</text>`); } }
+  const mk = (id, c) => `<marker id="pdPf-${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9z" fill="${c}" stroke="none"/></marker>`;
+  svg.innerHTML = `<defs>${mk('fluss', 'var(--amber)')}${mk('schleife', '#F07067')}${mk('rueck', 'var(--lila,#9b7bf0)')}</defs>${pf.join('')}${tx.join('')}`;
 }
 function pdAvatare(d){
   const rollen = [['alle', 'Alle']].concat(VF_ROLLEN);
@@ -3457,19 +3540,21 @@ function pdAvatare(d){
   $('#pdAvs').innerHTML = l.map(m => { const k = kap[m.name], frei = k ? Math.round(k.cap - k.plan) : null;
     return `<div class="pd-avk${frei != null && frei <= 0 ? ' voll' : ''}${PD.gewaehlt === m.name ? ' an' : ''}" role="button" tabindex="0" data-pd-p="${esc(m.name)}" aria-pressed="${PD.gewaehlt === m.name}">${pdAv(m.name)}<span>${esc(m.name)}<small>${esc((m.rollen || []).map(pdRolle).join(' · ') || m.team || '')}${frei != null ? ' · ' + (frei > 0 ? frei + ' h frei' : 'ausgelastet') : ''}</small></span></div>`; }).join('')
     || `<span class="pd-klein">${(d.mitarbeiter || []).length ? 'Niemand passt zum Filter.' : 'Keine Mitarbeiter in der Lesekopie.'}</span>`;
-  $('#pdTipp').textContent = PD.gewaehlt ? PD.gewaehlt + ' gewählt – jetzt einen Schritt im Ablauf antippen (Esc bricht ab).' : 'Avatar auf einen Schritt im Ablauf ziehen – er setzt sich an dessen Ecke. Oder antippen und dann den Schritt antippen.';
+  $('#pdTipp').textContent = PD.gewaehlt ? PD.gewaehlt + ' gewählt – jetzt einen Schritt im Ablauf antippen (Esc bricht ab).' : 'Avatar ziehen: auf einen Ablaufpunkt (Arbeit), auf seine Raute (Review) oder auf den Schritt. Oder antippen und dann das Ziel antippen.';
 }
-function pdVormerken(ma, k){
+function pdVormerken(ma, k, p, rolle){
   const a = vmAuftrag(); if (!a || !ma || !k) return;
-  const st = a.schritte && a.schritte[k];
-  if (st && (st.wis || []).some(w => pdGleich(w.ma, ma))) { pdOk(ma + ' hat in ' + k + ' schon ein Workitem'); return; }
+  p = p || ''; const rev = rolle === 'review', pt = p ? pdPunkte().find(x => x.k === p) : null, wo = pt ? pt.name + (rev ? ' · Review' : '') : (PD_NAME[k] || k);
+  const st = a.schritte && a.schritte[k], wl = (st && st.wis) || [];
+  if (p ? wl.some(w => pdGleich(w.ma, ma) && w.teil === p && (w.rolle === 'review') === rev) : wl.some(w => pdGleich(w.ma, ma))) { pdOk(ma + ' hat für ' + wo + ' schon ein Workitem'); return; }
   const z = pdZuo(), l = Array.isArray(z[a.id]) ? z[a.id] : [];
-  if (l.some(v => v.k === k && pdGleich(v.ma, ma))) { pdOk(ma + ' ist für ' + k + ' schon vorgemerkt'); return; }
-  l.push({ k, ma, am:new Date().toISOString() }); z[a.id] = l;
-  try { localStorage.setItem(PD_ZUO, JSON.stringify(z)); } catch (e) { pdOk('Speichern fehlgeschlagen'); return; }
-  if (window.WBVerlauf) try { WBVerlauf.eintrag('kapazitaetenplaner', ma + ' für ' + a.id + ' ' + k + ' vorgemerkt'); } catch (e) {}
-  PD.frisch = 'vor:' + k + ':' + ma; pdBauen();
-  pdOk(ma + ' → ' + (PD_NAME[k] || k) + ' vorgemerkt – der KapazitätenPlaner legt das Workitem an');
+  if (l.some(v => v.k === k && pdGleich(v.ma, ma) && (v.p || '') === p && (v.r === 'review') === rev)) { pdOk(ma + ' ist für ' + wo + ' schon vorgemerkt'); return; }
+  const e = { k, ma, am:new Date().toISOString() }; if (p) { e.p = p; e.pn = pt ? pt.name : p; } if (rev) e.r = 'review';
+  l.push(e); z[a.id] = l;
+  try { localStorage.setItem(PD_ZUO, JSON.stringify(z)); } catch (er) { pdOk('Speichern fehlgeschlagen'); return; }
+  if (window.WBVerlauf) try { WBVerlauf.eintrag('kapazitaetenplaner', ma + ' für ' + a.id + ' ' + k + (p ? ' ' + wo : '') + ' vorgemerkt'); } catch (er) {}
+  PD.frisch = pdVorId(k, ma, p, rev); pdBauen();
+  pdOk(ma + ' → ' + wo + ' vorgemerkt – der KapazitätenPlaner legt das Workitem an');
 }
 function pdWaehle(n){ PD.gewaehlt = n || ''; const d = kpLesen(); if (d) pdAvatare(d); }
 
@@ -3515,16 +3600,20 @@ function pdBinden(){
     const bc = e.target.closest('[data-pd-bc]'); if (bc) { const nm = bc.dataset.pdBc; PD.bc = PD.bc === nm ? '' : nm; pdBauen(); return; }
     if (e.target.closest('[data-pd-bcmehr]')) { PD.bcAlle = !PD.bcAlle; pdBauen(); return; }
     const n = e.target.closest('[data-pd-nf]'); if (n) { PD.nf = n.dataset.pdNf; pdMerken(); pdBauen(); return; }
+    const li = e.target.closest('[data-pd-lin]'); if (li) { const aus = vfAus(), i = aus.indexOf(li.dataset.pdLin); i >= 0 ? aus.splice(i, 1) : aus.push(li.dataset.pdLin);
+      try { localStorage.setItem('wb-produktiv-ablauf-aus', JSON.stringify(aus)); } catch (er) {} pdLinien(); return; }
     const ro = e.target.closest('[data-pd-rolle]'); if (ro) { PD.rolle = ro.dataset.pdRolle; const d = kpLesen(); if (d) pdAvatare(d); return; }
-    const x = e.target.closest('[data-pd-weg]'); if (x) { const [kk, ma] = x.dataset.pdWeg.split('|'), a = vmAuftrag(), z = pdZuo();
-      if (a && Array.isArray(z[a.id])) { z[a.id] = z[a.id].filter(v => !(v.k === kk && pdGleich(v.ma, ma))); if (!z[a.id].length) delete z[a.id];
+    if (PD.gewaehlt) { const zi = e.target.closest('#pdRaster [data-pd-ziel]'); if (zi) { const [kk, pp, rr] = zi.dataset.pdZiel.split('|'), ma = PD.gewaehlt; PD.gewaehlt = ''; pdVormerken(ma, kk, pp, rr); return; } }
+    const x = e.target.closest('[data-pd-weg]'); if (x) { const [kk, ma, pp = '', rr = ''] = x.dataset.pdWeg.split('|'), a = vmAuftrag(), z = pdZuo();
+      if (a && Array.isArray(z[a.id])) { z[a.id] = z[a.id].filter(v => !(v.k === kk && pdGleich(v.ma, ma) && (v.p || '') === pp && (v.r || '') === rr)); if (!z[a.id].length) delete z[a.id];
         try { localStorage.setItem(PD_ZUO, JSON.stringify(z)); } catch (er) {} } pdBauen(); return; }
     const drop = e.target.closest('[data-pd-drop]'); if (drop && PD.gewaehlt) { const ma = PD.gewaehlt; PD.gewaehlt = ''; pdVormerken(ma, drop.dataset.pdDrop); return; }
-    const vf = e.target.closest('[data-pd-vf]'); if (vf) { const b = VF_SCHRITTE.find(x => x.k === vf.dataset.pdVf), a = vmAuftrag();
+    const vf = e.target.closest('[data-pd-vf]'); if (vf) { if (vf.classList.contains('aus')) return; const b = pdPunkte().find(x => x.k === vf.dataset.pdVf), a = vmAuftrag();
       if (b && b.k === 'ia') { if (a) iaOeffnen(a); } else if (b && b.id && byId[b.id] && !byId[b.id].gesperrt) vmOeffnen(b.id, vf, b.tab); return; }
     const sk = e.target.closest('[data-pd-sk]'); if (sk) { const s = KP_SCHRITTE.find(x => x.k === sk.dataset.pdSk); if (s) { if (byId[s.id] && !byId[s.id].gesperrt) vmOeffnen(s.id, sk, s.tab); } return; }
     if (e.target.closest('[data-pd-wi]')) { pdAuf('kapazitaetenplaner', e.target.closest('[data-pd-wi]')); return; } });
-  box.addEventListener('keydown', e => { const t = e.target.closest('[data-pd-w][role=button]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pdAuf(t.dataset.pdW, t); } });
+  box.addEventListener('keydown', e => { const q = e.target.closest('[data-pd-vf][role=button],[data-pd-weg][role=button]'); if (q && e.target === q && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); q.click(); return; }
+    const t = e.target.closest('[data-pd-w][role=button]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pdAuf(t.dataset.pdW, t); } });
   $('#pdNotizForm').addEventListener('submit', e => { e.preventDefault(); const i = $('#pdNotizIn'), t = i.value.trim(); if (!t) return;
     const a = vmAuftrag(); let ok = false;
     try { ok = window.WBSchnell && WBSchnell.ablegen && WBSchnell.ablegen(t, { w:'Arbeitsplatz', auftrag:a ? { id:a.id, titel:a.titel } : null }); } catch (x) {}
@@ -3532,20 +3621,25 @@ function pdBinden(){
   $('#pdSuche').addEventListener('input', () => { const d = kpLesen(); if (d) pdAvatare(d); });
   /* Avatare: ziehen (Maus, Stift, Finger) oder antippen und dann die Spalte antippen */
   const avs = $('#pdAvs'); let zug = null;
-  const ziele = () => document.querySelectorAll('#pdRaster .pd-st.ziel').forEach(x => x.classList.remove('ziel'));
+  const ziele = () => document.querySelectorAll('#pdRaster .ziel').forEach(x => x.classList.remove('ziel'));
   avs.addEventListener('pointerdown', e => { const k = e.target.closest('.pd-avk'); if (!k || e.button > 0) return;
     zug = { n:k.dataset.pdP, x:e.clientX, y:e.clientY, el:k, g:null, k:'' }; try { k.setPointerCapture(e.pointerId); } catch (x) {} });
   avs.addEventListener('pointermove', e => { if (!zug) return;
     if (!zug.g && Math.hypot(e.clientX - zug.x, e.clientY - zug.y) > 6) { zug.g = zug.el.cloneNode(true); zug.g.classList.add('pd-geist'); document.body.appendChild(zug.g); }
     if (!zug.g) return; zug.g.style.left = e.clientX + 'px'; zug.g.style.top = e.clientY + 'px';
-    const t = document.elementFromPoint(e.clientX, e.clientY), z = t && t.closest('#pdRaster [data-pd-drop]'), k = z ? z.dataset.pdDrop : '';
-    if (k !== zug.k) { ziele(); if (k) document.querySelectorAll(`#pdRaster .pd-st[data-pd-drop="${k}"]`).forEach(x => x.classList.add('ziel')); zug.k = k; }
+    const t = document.elementFromPoint(e.clientX, e.clientY), zp = t && t.closest('#pdRaster [data-pd-ziel]'), z = zp || (t && t.closest('#pdRaster [data-pd-drop]'));
+    const k = zp ? zp.dataset.pdZiel : z ? z.dataset.pdDrop + '||' : '';
+    if (k !== zug.k) { ziele(); if (z) { z.classList.add('ziel'); if (zp) { const st = zp.closest('.pd-st'); if (st) st.classList.add('ziel'); } } zug.k = k; }
     const H = innerHeight; if (e.clientY > H - 60) scrollBy(0, 12); else if (e.clientY < 90) scrollBy(0, -12); });
   const ende = abbruch => { if (!zug) return; const z = zug; zug = null; ziele();
-    if (z.g) { z.g.remove(); if (!abbruch && z.k) pdVormerken(z.n, z.k); } else if (!abbruch) pdWaehle(PD.gewaehlt === z.n ? '' : z.n); };
+    if (z.g) { z.g.remove(); if (!abbruch && z.k) { const [kk, pp, rr] = z.k.split('|'); pdVormerken(z.n, kk, pp, rr); } } else if (!abbruch) pdWaehle(PD.gewaehlt === z.n ? '' : z.n); };
   avs.addEventListener('pointerup', () => ende(false));
   avs.addEventListener('pointercancel', () => ende(true));
   avs.addEventListener('keydown', e => { const k = e.target.closest('.pd-avk'); if (k && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pdWaehle(PD.gewaehlt === k.dataset.pdP ? '' : k.dataset.pdP); } });
+  /* Linien bei Größenänderung neu legen */
+  let rz = 0; const neuLinien = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { try { pdLinien(); } catch (e) {} }); };
+  addEventListener('resize', neuLinien); if (window.ResizeObserver) new ResizeObserver(neuLinien).observe($('#pdRaster'));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(neuLinien);
   /* frisch halten */
   const neu = ev => { if (!ev || !ev.key || /^(wb-kapazitaetenplaner-auftraege|wb-aktiver-auftrag|ptool_time_|ptool_accounts|wb-zeit-eingang|wb-schnellnotizen|wb-noteos-stand|ideahub:cores|wb-produktiv-|wb-impact-analyse|wb-kapa-woche|wb-kapa-bc)/.test(ev.key)) { if (!current) pdBauen(); } };
   addEventListener('storage', neu); addEventListener('wb-schnellnotiz', () => pdBauen());
