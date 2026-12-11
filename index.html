@@ -6171,12 +6171,12 @@ if (byId[startId]) {
     for (var k in (a.schritte || {})) { var x = a.schritte[k], w = Array.isArray(x.wis) ? x.wis.filter(f)[0] : null; if (w) return w.id; }
     return '';
   }
-  /* Bögen: rechts meine Issues (aktives zuerst), links eigene Aufträge */
+  /* Bögen: rechts meine Issues, links eigene Aufträge. Seit 11.12.2026 feste Reihenfolge (Maik: beim
+     Durchscrollen darf sich nichts umsortieren); das aktive Issue wird beim Öffnen nur angesteuert. */
   function issues(){
     var d = plan(), n = ich(); if (!d || !n) return [];
     var ak = lies('wb-aktiver-auftrag', null), akId = ak && ak.id ? String(ak.id) : '';
     return d.auftraege.filter(function(a){ return (a.beteiligt || []).some(function(b){ return gleich(b, n); }) || a.id === akId; })
-      .sort(function(a, b){ return (b.id === akId) - (a.id === akId); })
       .map(function(a){ var st = a.stand && (a.stand.text || a.stand.k);
         return { id:String(a.id), wi:wiFuer(a, n), titel:a.titel || a.id, sub:a.id + (st ? ' · ' + st : ''), c:'#63D9C4' }; });
   }
@@ -6296,7 +6296,7 @@ if (byId[startId]) {
     });
     lage(I);
   }
-  function lage(I, ziehen){
+  function lage(I, ziehen, waehlen){
     var feld = I.feld, S = I.S; if (!feld) return;
     var schmal = matchMedia('(max-width:720px)').matches, r = parseFloat(getComputedStyle(feld).getPropertyValue('--r')) || 132;
     ['l', 'r'].forEach(function(s){
@@ -6314,7 +6314,8 @@ if (byId[startId]) {
       });
     });
     stand(I);
-    if (ziehen && I.wahl) try { I.wahl(ziel(I)); } catch(e){}
+    /* Scrollen und Pfeiltasten blättern nur; übernommen wird erst per Klick oder Enter */
+    if (waehlen && I.wahl) try { I.wahl(ziel(I)); } catch(e){}
   }
   function drehen(I, s, d){ var n = I.B[s].length; if (!n) return; var neu = Math.max(0, Math.min(n - 1, I.S[s] + d)); if (neu === I.S[s] && I.S.seite === s) return; I.S[s] = neu; I.S.seite = s; lage(I, true); }
   /* Seit 11.12.2026 (Maik: Start, Stopp, Wechsel klar erkennbar): welcher Eintrag gerade läuft */
@@ -6374,7 +6375,7 @@ if (byId[startId]) {
   }
   function stoppen(w){ return laeuft() ? eintragen({ art:'Arbeit', stop:true }, 'Timer gestoppt', w) : false; }
   function markup(kopf){
-    return (kopf ? '<div class="wbz-kopfz"><b>Zeit buchen</b><small>Alt+Z · Mausrad wechselt den Auftrag</small><span class="sp"></span><a href="' + ZEIT_URL + '" target="_blank" rel="noopener">Zeiterfassung öffnen</a></div>' : '')
+    return (kopf ? '<div class="wbz-kopfz"><b>Zeit buchen</b><small>Alt+Z · Mausrad blättert, Klick wählt</small><span class="sp"></span><a href="' + ZEIT_URL + '" target="_blank" rel="noopener">Zeiterfassung öffnen</a></div>' : '')
       + '<div class="wbz-werk"><div class="wbz-bogen l" role="listbox" aria-label="Eigene Aufträge" tabindex="0"></div>'
       + '<div class="wbz-mitte"><div class="wbz-orb"><div class="wbz-ring"></div><div class="wbz-skala"></div><div class="wbz-kopf"><i></i></div><div class="wbz-scheibe"></div>'
       + '<div class="wbz-in"><div class="wbz-zu"><i></i><span></span></div><div class="wbz-zeit"></div><p class="wbz-seit"></p><div class="wbz-knoepfe"><button type="button" class="k voll" data-wechsel hidden></button><button type="button" class="k" data-los></button></div></div></div></div>'
@@ -6385,7 +6386,7 @@ if (byId[startId]) {
   function binden(I){
     var feld = I.feld;
     feld.addEventListener('click', function(e){
-      var p = e.target.closest('.wbz-pt'); if (p){ I.S[p.dataset.s] = +p.dataset.i; I.S.seite = p.dataset.s; lage(I, true); return; }
+      var p = e.target.closest('.wbz-pt'); if (p){ I.S[p.dataset.s] = +p.dataset.i; I.S.seite = p.dataset.s; lage(I, true, true); return; }
       var a = e.target.closest('[data-art]'); if (a){ I.S.art = I.S.art === a.dataset.art ? '' : a.dataset.art; stand(I); return; }
       var b = e.target.closest('button'); if (!b || b.disabled) return;
       var zi = ziel(I), x = { art:'Arbeit' };
@@ -6415,6 +6416,7 @@ if (byId[startId]) {
     }, { passive:false });
     feld.addEventListener('keydown', function(e){
       if (e.key === 'Escape' && !I.fest) { e.preventDefault(); e.stopPropagation(); zu(); }
+      else if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('wbz-bogen')) { e.preventDefault(); I.S.seite = e.target.classList.contains('r') ? 'r' : 'l'; lage(I, false, true); }
       else if (e.target.classList && e.target.classList.contains('wbz-bogen') && /Arrow/.test(e.key)) { e.preventDefault(); drehen(I, e.target.classList.contains('r') ? 'r' : 'l', /Down|Right/.test(e.key) ? 1 : -1); }
       else if (e.altKey && /Arrow(Up|Down)/.test(e.key)) { e.preventDefault(); drehen(I, I.S.seite, e.key === 'ArrowDown' ? 1 : -1); }
     });
@@ -6438,7 +6440,8 @@ if (byId[startId]) {
     var z = laeuft();
     ov.S.seite = 'r';
     boegen(ov);
-    if (z) waehle(ov, z.id);
+    var ak = lies('wb-aktiver-auftrag', null);
+    if (z) waehle(ov, z.id); else if (ak && ak.id) waehle(ov, String(ak.id));
     feld.querySelector('[data-los]').focus();
     ov.takt = setInterval(function(){ stand(ov); }, 1000);
     binden(ov);
