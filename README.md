@@ -2,7 +2,7 @@
 
 Werkzeugkasten für die eigentliche Arbeit – aus dem Kontor ausgelagert (10.12.2026).
 
-- **Produktiv**: Anforderungsbuch, Funktionsentwurf, Schaltplan, CodeCompare, KapazitätenPlaner, Zeiterfassung, Auswertung, Suche, Verlauf, IdeaHub, TestcaseManager, Notizbuch – mit Status- und Zeit-Uhr, Ablauf, Impact-Analyse und Zeit-Lasche (Alt+Z). Seit 11.12.2026 hat jedes Produktiv-Werkzeug einen eigenen Reiter im Dock (wie im Kontor); oben schaltet „Produktiv | Büro · Dashboard“ den Bereich um.
+- **Produktiv**: Anforderungsbuch, Funktionsentwurf, Schaltplan, CodeCompare, KapazitätenPlaner, Zeiterfassung, Auswertung, Suche, Verlauf, IdeaHub, TestcaseManager, Notizbuch – mit Status- und Zeit-Uhr, Ablauf, Impact-Analyse und Zeit-Lasche (Alt+Z). Seit 11.12.2026 hat jedes Produktiv-Werkzeug einen eigenen Reiter im Dock (wie im Kontor); oben schaltet „Produktiv | Büro · Dashboard“ den Bereich um. Ebenfalls seit 11.12.2026 ist die Startansicht Produktiv ein Dashboard über die volle Breite: in der Mitte eine Uhr (Zeiterfassung), um die sich beim Überfahren die Issues und eigenen Aufträge als Münzen legen; links Kapazität und Auswertung, rechts Notizen und IdeaHub; darunter der Ablauf des gewählten Issues (Schritte × Bearbeiter). Mitarbeiter lassen sich per Drag & Drop auf Schritte ohne Workitems vormerken (`wb-produktiv-zuordnung`), angelegt werden die Workitems im KapazitätenPlaner.
 - **Büro**: Belegungsplan, Contribution Dialog, Prozessbuch.
 - **Dashboard**: Rollen-Dashboard (Product Owner, Entwickler, Kodierer, Tester) und alle lizenzierten Werkzeuge.
 

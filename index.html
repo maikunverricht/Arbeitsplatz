@@ -1615,6 +1615,173 @@ dialog.bus-dlg.ia-dlg{max-width:min(780px,94vw)}
 .bereich-wahl button.an{background:#63D9C4;color:var(--ink,#12171F);font-weight:600}
 .bereich-wahl button[data-bereich=buero].an{background:#8FB8E8}
 @media (max-width:620px){.bereich-wahl{gap:2px;padding:2px}.nav-r .bereich-wahl button{padding:0 7px;font-size:12px}.nav-r{gap:4px!important}}
+/* ═══ Produktiv als Dashboard (seit 11.12.2026, Entwurf von Maik freigegeben) ═══
+   Volle Breite. Mitte: eine Uhr (Zeiterfassung); beim Überfahren legen sich Issues und
+   eigene Aufträge als Münzen um sie. Links Kapazität und Auswertung, rechts Notizen und
+   IdeaHub. Darunter der Ablauf des gewählten Issues: Spalten = Schritte von Eingang &
+   Bewertung bis Abgeschlossen, Zeilen = Bearbeiter, sortiert nach ihrem ersten Schritt.
+   Der große Lead-Text und die zweite Uhr entfallen. */
+main{max-width:none}
+.slide > *{max-width:calc(var(--max) - 2 * var(--pad));margin-left:auto;margin-right:auto}
+@media (min-width:1400px){ #s-mein > *{max-width:calc(1880px - 2 * var(--pad))} }
+#s-produktiv > .pd{max-width:none}
+#s-produktiv > .pv-buehne,#s-produktiv > #pvWidgets{display:none!important}
+.pd{--uhr:clamp(250px,21vw,430px);--g:clamp(14px,1.4vw,24px);padding-top:calc(78px + env(safe-area-inset-top))}
+.pd-buehne{display:grid;grid-template-columns:minmax(0,1fr) minmax(calc(var(--uhr) + 210px),1.15fr) minmax(0,1fr);gap:var(--g);align-items:start}
+.pd-seite{display:grid;gap:var(--g);align-content:start}
+.pd-karte{border:1px solid var(--glass-edge);border-radius:20px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:10px;--c:var(--amber)}
+.pd-kk{display:flex;align-items:center;gap:10px}
+.pd-ic{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;border:1px solid var(--glass-edge);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);cursor:pointer}
+.pd-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pd-nm{display:flex;flex-direction:column;line-height:1.15;border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.pd-nm small{font:500 11.5px var(--mono);color:var(--text-3)}
+.pd-nm b{font-size:16px}
+.pd-r{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.pd-chip{border:1px solid var(--glass-edge);background:none;color:var(--text-2);border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;min-height:28px;cursor:pointer}
+.pd-chip.an{background:var(--text);color:var(--void);border-color:var(--text)}
+.pd-gross{font-weight:800;font-size:clamp(26px,2.2vw,38px);line-height:1;font-variant-numeric:tabular-nums}
+.pd-gross span{font:500 12px var(--mono);color:var(--text-2);margin-left:8px}
+.pd-spur{height:7px;border-radius:9px;background:var(--line);overflow:hidden}
+.pd-spur i{display:block;height:100%;border-radius:9px;background:var(--teal)}
+.pd-spur.warn i{background:var(--amber)}.pd-spur.rot i{background:#F07067}
+.pd-leer{margin:0;font-size:13px;color:var(--text-2)}
+.pd-klein{margin:0;font-size:13px;color:var(--text-2)}
+.pd-kap{display:grid;gap:7px;max-height:300px;overflow:auto;padding-right:4px}
+.pd-kz{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}
+.pd-kz.ich{font-weight:700}
+.pd-kz .n{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd-kz .h{font:500 12px var(--mono);color:var(--text-2);white-space:nowrap}
+.pd-kz .b{display:grid;gap:3px}
+.pd-tage{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;align-items:end;height:74px}
+.pd-tag{display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end}
+.pd-tag i{width:100%;max-width:22px;border-radius:5px 5px 2px 2px;background:color-mix(in srgb,var(--info) 70%,transparent)}
+.pd-tag.heute i{background:var(--amber)}
+.pd-tag span{font:500 10.5px var(--mono);color:var(--text-3)}
+/* Uhr */
+.pd-feld{position:relative;display:grid;place-items:center;padding:84px 0 50px}
+.pd-uhr{position:relative;width:var(--uhr);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--text) 9%,transparent),transparent 62%),var(--glass-2);
+  border:1px solid var(--glass-edge);box-shadow:var(--shadow),inset 0 0 0 10px color-mix(in srgb,var(--text) 4%,transparent)}
+.pd-ring{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);transform:rotate(-90deg);pointer-events:none}
+.pd-ring .bahn{fill:none;stroke:var(--line);stroke-width:7}
+.pd-ring .wert{fill:none;stroke:var(--amber);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .6s}
+.pd-uhr.laeuft .pd-ring .wert{stroke:var(--teal)}
+.pd-in{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:0 13%;position:relative;z-index:2;max-width:100%}
+.pd-zu{display:flex;align-items:center;gap:7px;font:600 11.5px var(--mono);color:var(--text-2);letter-spacing:.06em;text-transform:uppercase}
+.pd-zu i{width:8px;height:8px;border-radius:50%;background:var(--text-3)}
+.pd-uhr.laeuft .pd-zu i{background:var(--teal);animation:pdPuls 1.4s infinite}
+@keyframes pdPuls{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--teal) 45%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
+.pd-zeit{font:600 clamp(40px,4.4vw,72px)/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.pd-zeit small{font-size:.32em;color:var(--text-2);margin-left:4px}
+.pd-auf{border:1px solid var(--glass-edge);background:var(--glass);color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;max-width:100%;display:flex;gap:6px;align-items:center;min-height:36px;cursor:pointer}
+.pd-auf b{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+.pd-auf span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-2)}
+.pd-start{border:0;border-radius:999px;padding:10px 26px;font:inherit;font-weight:700;font-size:15px;background:var(--amber);color:#1C1406;box-shadow:0 10px 24px -10px var(--amber);min-height:44px;cursor:pointer}
+.pd-uhr.laeuft .pd-start{background:var(--teal);color:#0B1A17;box-shadow:0 10px 24px -10px var(--teal)}
+.pd-start:disabled{opacity:.5;cursor:default}
+.pd-unter{position:absolute;bottom:6px;left:0;right:0;text-align:center;font:500 13px var(--mono);color:var(--text-2);transition:opacity .2s}
+.pd-unter b{color:var(--text)}
+.pd-unter button{border:0;background:none;color:var(--amber-text,var(--amber));font:inherit;cursor:pointer;padding:0 2px}
+.pd-feld.pd-offen .pd-unter{opacity:0;pointer-events:none}
+.pd-muenzen{position:absolute;left:50%;top:calc(84px + var(--uhr) / 2);width:0;height:0;z-index:3;pointer-events:none}
+.pd-mz{--r:calc(var(--uhr) / 2 + 62px);position:absolute;left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;padding:0;color:var(--text);font:inherit;cursor:pointer;
+  background:conic-gradient(var(--mc,var(--teal)) calc(var(--p,0) * 1turn),color-mix(in srgb,var(--text) 14%,transparent) 0);
+  transform:rotate(var(--a)) translate(0) rotate(calc(-1 * var(--a))) scale(.3);opacity:0;
+  transition:transform .42s cubic-bezier(.2,.9,.25,1.15),opacity .25s;transition-delay:calc(var(--i) * 18ms)}
+.pd-mz::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--glass-2);border:1px solid var(--glass-edge);box-shadow:var(--shadow)}
+.pd-mz > *{position:relative;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd-mz b{font:700 14px/1.1 var(--mono)}
+.pd-mz small{font:500 10px/1.2 var(--mono);color:var(--text-2)}
+.pd-mz.konto{--mc:var(--amber)}
+.pd-mz.akt::before{border:2px solid var(--amber);background:color-mix(in srgb,var(--amber) 16%,var(--glass-2))}
+.pd-mz.laeuft::after{content:"";position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--teal)}
+.pd-feld.pd-offen .pd-mz{opacity:1;pointer-events:auto;transform:rotate(var(--a)) translate(var(--r)) rotate(calc(-1 * var(--a))) scale(1)}
+.pd-feld.pd-offen .pd-mz:hover,.pd-feld.pd-offen .pd-mz:focus-visible{transform:rotate(var(--a)) translate(var(--r)) rotate(calc(-1 * var(--a))) scale(1.12);z-index:2}
+.pd-tip{position:absolute;z-index:6;pointer-events:none;background:var(--glass-2);border:1px solid var(--glass-edge);border-radius:12px;padding:8px 11px;font-size:13px;box-shadow:var(--shadow);width:250px;opacity:0;transition:opacity .15s}
+.pd-tip.an{opacity:1}
+.pd-tip b{display:block;font-family:var(--mono);font-size:12px;color:var(--amber-text,var(--amber))}
+.pd-tip span{color:var(--text-2)}
+/* Notizen, Ideen */
+.pd-liste{display:grid;gap:6px;max-height:260px;overflow:auto;padding-right:4px}
+.pd-e{display:block;width:100%;text-align:left;border:0;color:inherit;font:inherit;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--text) 4%,transparent);font-size:13.5px;line-height:1.4;overflow-wrap:anywhere}
+button.pd-e{cursor:pointer}
+.pd-e small{display:block;font:500 11px var(--mono);color:var(--text-3);margin-top:2px}
+.pd-e small em{font-style:normal;color:var(--teal-text,var(--teal))}
+.pd-e .pd-sp{display:block;height:4px;border-radius:4px;margin-top:6px;background:linear-gradient(90deg,var(--amber) var(--p,0%),var(--line) 0)}
+.pd-neu{display:flex;gap:6px}
+.pd-neu input{flex:1;min-width:0;border:1px solid var(--glass-edge);background:var(--glass-2);color:inherit;border-radius:12px;padding:8px 11px;font:inherit;font-size:16px;min-height:40px}
+.pd-neu button,.pd-plus{border:0;border-radius:12px;background:var(--text);color:var(--void);font:inherit;font-weight:700;padding:0 14px;min-height:40px;cursor:pointer}
+/* Ablauf */
+.pd-ablauf{margin-top:var(--g);border:1px solid var(--glass-edge);border-radius:22px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow);padding:16px 18px 18px}
+.pd-ak{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.pd-ak h2{margin:0;font-size:clamp(18px,1.5vw,22px);line-height:1.15}
+.pd-ak h2 small{display:block;font:500 12px var(--mono);color:var(--text-2);margin-top:4px}
+.pd-leg{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto;font-size:12px;color:var(--text-2)}
+.pd-leg span{display:flex;align-items:center;gap:5px}
+.pd-leg i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.pd-raster{overflow-x:auto;padding-bottom:6px;overscroll-behavior-x:contain}
+.pd-z{display:grid;grid-template-columns:minmax(170px,1.15fr) repeat(8,minmax(108px,1fr));gap:6px;min-width:1040px;margin-bottom:6px}
+.pd-kz2{position:sticky;left:0;z-index:2;display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;background:var(--glass-2);border:1px solid var(--glass-edge)}
+.pd-kz2 .nm{display:flex;flex-direction:column;line-height:1.2;font-size:13.5px;min-width:0}
+.pd-kz2 .nm small{font:500 11px var(--mono);color:var(--text-3)}
+.pd-z.ich .pd-kz2{border-color:var(--amber)}
+.pd-sk{border-radius:12px;padding:8px 9px;background:color-mix(in srgb,var(--text) 4%,transparent);display:flex;flex-direction:column;gap:2px;position:relative;border:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.pd-sk .nr{font:600 11px var(--mono);color:var(--text-3)}
+.pd-sk b{font-size:13.5px;line-height:1.15}
+.pd-sk .zl{font:500 11px var(--mono);color:var(--text-2)}
+.pd-sk.stand{background:color-mix(in srgb,var(--amber) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--amber) 60%,transparent)}
+.pd-sk.stand::after{content:"Stand";position:absolute;top:7px;right:8px;font:700 10px var(--mono);color:var(--amber-text,var(--amber))}
+.pd-sk.weg{opacity:.45}
+.pd-sk .pf{position:absolute;right:-7px;top:50%;width:8px;height:8px;border-top:2px solid var(--text-3);border-right:2px solid var(--text-3);transform:translateY(-50%) rotate(45deg);opacity:.5}
+.pd-c{border-radius:12px;min-height:58px;padding:5px;display:flex;flex-direction:column;gap:5px;background:color-mix(in srgb,var(--text) 2.5%,transparent)}
+.pd-c.stand{background:color-mix(in srgb,var(--amber) 6%,transparent)}
+.pd-c.leer{border:1.5px dashed color-mix(in srgb,var(--text) 18%,transparent);background:none}
+.pd-c.ziel{border:1.5px dashed var(--teal);background:color-mix(in srgb,var(--teal) 12%,transparent)}
+.pd-wi{border-radius:10px;padding:6px 8px 7px;background:var(--glass-2);border:1px solid var(--glass-edge);border-left:4px solid var(--c);font:inherit;font-size:12.5px;display:grid;gap:2px;text-align:left;color:inherit;cursor:pointer;width:100%}
+.pd-wi .o{display:flex;justify-content:space-between;gap:6px;font:600 11px var(--mono);color:var(--text-2)}
+.pd-wi .o span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pd-wi .o span:last-child{flex:none}
+.pd-c,.pd-sk,.pd-wi{min-width:0}.pd-wi{overflow:hidden;grid-template-columns:minmax(0,1fr)}
+.pd-leute[hidden],.pd-alle[hidden]{display:none}
+.pd-wi .t{font-weight:700;font-size:12.5px;line-height:1.25;overflow-wrap:anywhere}
+.pd-wi .h{font:500 11px var(--mono);color:var(--text-2)}
+.pd-wi.vor{border-style:dashed;border-left-style:solid;background:none;cursor:default}
+.pd-wi .x{border:0;background:none;color:var(--text-3);font-size:15px;line-height:1;padding:0 3px;cursor:pointer;min-height:20px;min-width:20px}
+.pd-wi.frisch{animation:pdRein .5s cubic-bezier(.2,.9,.25,1.2)}
+@keyframes pdRein{from{transform:scale(.6);opacity:0}}
+.pd-hl{font-size:11.5px;color:var(--text-3);text-align:center;margin:auto 0;line-height:1.3}
+.pd-z.zuo .pd-kz2{border-style:dashed;background:none;color:var(--text-2);font-size:13px}
+.pd-band{padding:16px;border-radius:14px;background:color-mix(in srgb,var(--amber) 9%,transparent);font-size:14px;line-height:1.5}
+.pd-band button{border:0;background:none;color:var(--amber-text,var(--amber));font:inherit;font-weight:600;cursor:pointer;padding:0}
+.pd-leute{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.pd-leute input{border:1px solid var(--glass-edge);background:var(--glass-2);color:inherit;border-radius:999px;padding:7px 14px;font:inherit;font-size:16px;width:200px;min-height:40px}
+.pd-tipp{font-size:12.5px;color:var(--text-2)}
+.pd-avs{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 100%}
+.pd-av{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font:700 12px var(--mono);color:#fff;
+  background:linear-gradient(145deg,hsl(var(--h) 55% 50%),hsl(calc(var(--h) + 30) 50% 36%));box-shadow:0 0 0 2px var(--glass-2)}
+.pd-av.k{width:26px;height:26px;font-size:10px}
+.pd-avk{display:flex;align-items:center;gap:7px;border:1px solid var(--glass-edge);background:var(--glass-2);border-radius:999px;padding:4px 12px 4px 4px;font-size:13px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;min-height:44px}
+.pd-avk small{display:block;font:500 10.5px var(--mono);color:var(--text-3);line-height:1.1}
+.pd-avk.an{border-color:var(--teal);box-shadow:0 0 0 2px color-mix(in srgb,var(--teal) 40%,transparent)}
+.pd-avk.voll small{color:#F07067}
+.pd-geist{position:fixed;z-index:2147483001;pointer-events:none;transform:translate(-50%,-50%) scale(1.15);opacity:.92}
+.pd-ok{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--void);padding:10px 16px;border-radius:12px;font-size:14px;z-index:2147483001;pointer-events:none}
+.pd-alle{position:absolute;z-index:7;left:50%;top:calc(84px + var(--uhr) + 20px);transform:translateX(-50%);width:min(380px,92vw);max-height:320px;overflow:auto;padding:8px;border-radius:16px;background:var(--glass-2);border:1px solid var(--glass-edge);box-shadow:var(--shadow-lg,var(--shadow))}
+.pd-alle button{display:flex;gap:8px;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;font-size:13px;padding:7px 8px;border-radius:10px;cursor:pointer}
+.pd-alle button:hover,.pd-alle button[aria-selected=true]{background:color-mix(in srgb,var(--text) 7%,transparent)}
+.pd-alle b{font-family:var(--mono);font-size:12px;flex:none}
+.pd-alle span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:1180px){
+  .pd-buehne{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"uhr uhr" "l r"}
+  .pd-mitte{grid-area:uhr}.pd-l{grid-area:l}.pd-rr{grid-area:r}
+  .pd{--uhr:clamp(240px,36vw,340px)}}
+@media (max-width:700px){
+  .pd-buehne{grid-template-columns:minmax(0,1fr);grid-template-areas:"uhr" "l" "r"}
+  .pd{--uhr:min(60vw,260px)}
+  .pd-mz{--r:calc(var(--uhr) / 2 + 42px);width:60px;height:60px;margin:-30px 0 0 -30px}
+  .pd-mz b{font-size:12px}.pd-mz > *{max-width:48px}}
+@media (prefers-reduced-motion:reduce){.pd *{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -1653,6 +1820,66 @@ dialog.bus-dlg.ia-dlg{max-width:min(780px,94vw)}
 <main>
   <div class="slides" id="slides">
     <div class="slide" id="s-produktiv" aria-label="Produktiv">
+      <section class="pd" id="pd" aria-label="Produktiv-Dashboard">
+        <div class="pd-buehne">
+          <div class="pd-seite pd-l">
+            <article class="pd-karte" style="--c:var(--amber)">
+              <div class="pd-kk"><span class="pd-ic" data-pd-w="kapazitaetenplaner" role="button" tabindex="0" aria-label="KapazitätenPlaner öffnen"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg></span>
+                <button type="button" class="pd-nm" data-pd-w="kapazitaetenplaner"><small id="pdKapKw">Plan</small><b>Kapazität</b></button>
+                <div class="pd-r" role="group" aria-label="Kapazität zeigen"><button type="button" class="pd-chip an" data-pd-kap="auftrag">Auftrag</button><button type="button" class="pd-chip" data-pd-kap="team">Team</button></div></div>
+              <div id="pdKap"></div>
+            </article>
+            <article class="pd-karte" style="--c:var(--info)">
+              <div class="pd-kk"><span class="pd-ic" data-pd-w="auswertung" role="button" tabindex="0" aria-label="Auswertung öffnen"><svg viewBox="0 0 24 24"><path d="M4 19l5-6 4 3 7-9"/><path d="M4 4v15h16"/></svg></span>
+                <button type="button" class="pd-nm" data-pd-w="auswertung"><small>Ist · Aufwand</small><b>Auswertung</b></button></div>
+              <div id="pdAusw"></div>
+            </article>
+          </div>
+          <div class="pd-mitte">
+            <div class="pd-feld" id="pdFeld">
+              <div class="pd-uhr" id="pdUhr">
+                <svg class="pd-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="bahn" cx="50" cy="50" r="46"/><circle class="wert" id="pdRing" cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
+                <div class="pd-in">
+                  <div class="pd-zu"><i></i><span id="pdZustand">Uhr steht</span></div>
+                  <div class="pd-zeit" id="pdZeit">0:00<small>h</small></div>
+                  <button type="button" class="pd-auf" id="pdAuf" aria-expanded="false" title="Auftrag wählen – oder mit der Maus über die Uhr fahren"><b id="pdAufId">–</b><span id="pdAufTxt">Auftrag wählen</span></button>
+                  <button type="button" class="pd-start" id="pdStart">Start</button>
+                </div>
+              </div>
+              <div class="pd-muenzen" id="pdMuenzen"></div>
+              <div class="pd-alle" id="pdAlle" role="listbox" aria-label="Alle Aufträge" hidden></div>
+              <div class="pd-unter" id="pdUnter"></div>
+              <div class="pd-tip" id="pdTip" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="pd-seite pd-rr">
+            <article class="pd-karte" style="--c:var(--teal)">
+              <div class="pd-kk"><span class="pd-ic" data-pd-w="notizbuch" role="button" tabindex="0" aria-label="Notizbuch öffnen"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg></span>
+                <button type="button" class="pd-nm" data-pd-w="notizbuch"><small id="pdNotizKw">Wissen</small><b>Notizen</b></button>
+                <div class="pd-r" role="group" aria-label="Notizen zeigen"><button type="button" class="pd-chip an" data-pd-nf="auftrag">Auftrag</button><button type="button" class="pd-chip" data-pd-nf="alle">Alle</button></div></div>
+              <div class="pd-liste" id="pdNotizen"></div>
+              <form class="pd-neu" id="pdNotizForm"><input id="pdNotizIn" placeholder="Notiz zum Auftrag …" aria-label="Neue Notiz" autocomplete="off"><button type="submit" aria-label="Notiz speichern">+</button></form>
+            </article>
+            <article class="pd-karte" style="--c:var(--amber)">
+              <div class="pd-kk"><span class="pd-ic" data-pd-w="ideahub" role="button" tabindex="0" aria-label="IdeaHub öffnen"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg></span>
+                <button type="button" class="pd-nm" data-pd-w="ideahub"><small id="pdIdeeKw">Ideen</small><b>IdeaHub</b></button>
+                <div class="pd-r"><button type="button" class="pd-chip" data-pd-w="ideahub">+ Idee</button></div></div>
+              <div class="pd-liste" id="pdIdeen"></div>
+            </article>
+          </div>
+        </div>
+        <section class="pd-ablauf" aria-label="Ablauf des gewählten Issues">
+          <div class="pd-ak"><h2 id="pdATitel">Ablauf</h2>
+            <div class="pd-leg"><span style="--c:#5BD39A"><i></i>erledigt</span><span style="--c:var(--amber)"><i></i>in Arbeit</span><span style="--c:#F07067"><i></i>offen / blockiert</span><span style="--c:var(--teal)"><i></i>vorgemerkt</span></div></div>
+          <div class="pd-raster" id="pdRaster"></div>
+          <div class="pd-leute" id="pdLeute" hidden>
+            <input id="pdSuche" type="search" placeholder="Mitarbeiter suchen …" aria-label="Mitarbeiter filtern">
+            <div class="pd-r" id="pdRollen" role="group" aria-label="Rolle" style="margin-left:0"></div>
+            <span class="pd-tipp" id="pdTipp"></span>
+            <div class="pd-avs" id="pdAvs"></div>
+          </div>
+        </section>
+      </section>
       <section class="fa-buehne pv-buehne" aria-label="Stand">
         <div>
           <div class="eyebrow" id="pvDatum"></div>
@@ -2580,6 +2807,7 @@ const PV_FARBE = { auswertung:'var(--info)', notizbuch:'var(--teal)', ideahub:'v
 let PV_ORB_WRAP = null;
 const pvOrbWrap = () => PV_ORB_WRAP || (PV_ORB_WRAP = document.getElementById('pvOrbWrap'));
 function pvBuehne(){
+  try { if (pdBauen.gebunden) pdBauen(); } catch (e) {}
   const dEl = $('#pvDatum'); if (!dEl) return;
   const jetzt = new Date();
   const kw = (() => { const t = new Date(Date.UTC(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate())), n = t.getUTCDay() || 7;
@@ -2794,6 +3022,329 @@ function pvWidgets(){
   const sn = box.querySelector('[data-pv-schnell]');
   if (sn) sn.addEventListener('click', ev => { ev.stopPropagation(); try { WBSchnell.auf({ w:'Arbeitsplatz' }); } catch (e) {} });
 }
+
+/* ───────── Produktiv als Dashboard (seit 11.12.2026) ─────────
+   Liest: Lesekopie des KapazitätenPlaners (Aufträge, Schritte, Workitems, Mitarbeiter,
+   zeit.wis mit Plan-Stunden), Buchungen der Zeiterfassung, Schnellnotizen-Verlauf,
+   Notizbuch- und IdeaHub-Lesekopie. Schreibt nur in gemeinsame Eingänge (Zeit über
+   WBZeit, Notiz über WBSchnell) und die eigene Vormerkung 'wb-produktiv-zuordnung'
+   (Drag & Drop: {Issue:[{k,ma,am}]}) – angelegt werden Workitems im KapazitätenPlaner. */
+const PD = { kap:'auftrag', nf:'auftrag', rolle:'alle', gewaehlt:'', frisch:'', offen:false };
+try { const u = JSON.parse(localStorage.getItem('wb-produktiv-dash') || 'null') || {}; if (u.kap) PD.kap = u.kap; if (u.nf) PD.nf = u.nf; } catch (e) {}
+const pdMerken = () => { try { localStorage.setItem('wb-produktiv-dash', JSON.stringify({ kap:PD.kap, nf:PD.nf })); } catch (e) {} };
+const PD_ZUO = 'wb-produktiv-zuordnung', PD_ZIEL = 'wb-produktiv-zeitziel';
+const PD_NAME = { EIN:'Eingang & Bewertung', ABS:'Abgeschlossen' };
+const PD_ST = { closed:['#5BD39A','erledigt'], started:['var(--amber)','in Arbeit'], blocked:['#F07067','blockiert'], new:['#F07067','offen'], canceled:['var(--text-3)','abgebrochen'] };
+const pdGleich = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+const pdHue = n => { let h = 0; for (const c of String(n || '')) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+const pdKurz = n => String(n || '').replace(/,/g, ' ').trim().split(/\s+/).filter(Boolean).map(w => w[0]).join('').toUpperCase().slice(0, 3) || '?';
+const pdAv = (n, k) => `<span class="pd-av${k ? ' k' : ''}" style="--h:${pdHue(n)}" aria-hidden="true">${esc(pdKurz(n))}</span>`;
+const pdRolle = k => (VF_ROLLEN.find(r => r[0] === k) || [k, k])[1];
+const pdZuo = () => { const v = lsJson(PD_ZUO); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
+const pdOk = t => { const e = document.createElement('div'); e.className = 'pd-ok'; e.setAttribute('role', 'status'); e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2200); };
+const pdAuf = (id, el) => { if (byId[id] && !byId[id].gesperrt) vmOeffnen(id, el); };
+/* Werktage Mo–Fr zwischen zwei ISO-Tagen (inklusive) */
+function pdWerktage(a, b){ if (!a || !b || b < a) return []; const out = [], d = new Date(a + 'T12:00:00'), e = new Date(b + 'T12:00:00');
+  for (let i = 0; d <= e && i < 400; i++, d.setDate(d.getDate() + 1)) if (d.getDay() % 6) out.push(isoTag(d)); return out; }
+function pdWoche(){ const d = new Date(); d.setHours(12); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const mo = isoTag(d); d.setDate(d.getDate() + 4); return [mo, isoTag(d)]; }
+function pdKw(){ const j = new Date(), t = new Date(Date.UTC(j.getFullYear(), j.getMonth(), j.getDate())), n = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - n); return Math.ceil(((t - new Date(Date.UTC(t.getUTCFullYear(), 0, 1))) / 864e5 + 1) / 7); }
+/* Kapazität dieser Woche je Person: Plan-Stunden offener Workitems anteilig nach Werktagen */
+function pdKapazitaet(d){
+  const [mo, fr] = pdWoche(), tage = pdWerktage(mo, fr), ft = new Set((d.zeit && d.zeit.ft) || []), out = {};
+  (d.mitarbeiter || []).forEach(m => { if (!m || !m.name) return; const abw = (d.zeit && d.zeit.abw && d.zeit.abw[m.name]) || {};
+    const frei = tage.filter(t => !ft.has(t) && !abw[t]).length; out[m.name] = { m, cap:(+m.std || 8) * frei, plan:0 }; });
+  ((d.zeit && d.zeit.wis) || []).forEach(w => { const o = out[w.ma]; if (!o || w.lcs === 'closed' || w.lcs === 'canceled' || !(+w.h > 0)) return;
+    const alle = pdWerktage(w.s || w.e, w.e || w.s); if (!alle.length) return;
+    o.plan += +w.h * alle.filter(t => t >= mo && t <= fr).length / alle.length; });
+  return out;
+}
+/* Ziele der Uhr: meine Issues (aus der Lesekopie) und eigene Aufträge der Zeiterfassung */
+function pdZiele(d){
+  const ich = d && d.angemeldet, akt = UI_VM.auftrag;
+  const iss = d ? d.auftraege.filter(a => (ich && (a.beteiligt || []).some(b => pdGleich(b, ich))) || a.id === akt) : [];
+  iss.sort((a, b) => (b.id === akt) - (a.id === akt) || (b.imV - a.imV) || String(a.id).localeCompare(String(b.id)));
+  let acc = []; try { acc = (JSON.parse(localStorage.getItem('ptool_accounts') || '[]') || []).filter(a => a && a.number && a.active !== false); } catch (e) {}
+  return iss.map(a => ({ art:'issue', id:a.id, a })).concat(acc.map(a => ({ art:'konto', id:'ACC:' + a.number, k:a })));
+}
+function pdFortschritt(a){
+  if (!a) return 0; if (a.stand && a.stand.phase === 'fertig') return 1;
+  let n = 0, ok = 0; const weg = iaWegKeys(a.id);
+  KP_SCHRITTE.forEach(s => { const z = a.schritte && a.schritte[s.k]; if (!z || weg.has(s.k)) return; n++;
+    if ((z.arbeit || z.status) === 'closed') ok += z.review ? .5 : 1; if (z.review && z.review.status === 'closed') ok += .5; });
+  return n ? ok / n : 0;
+}
+/* Mein Workitem im Issue: im aktuellen Schritt, sonst das nächste offene */
+function pdMeinWi(a, ich){
+  if (!a || !ich) return ''; const f = w => pdGleich(w.ma, ich) && w.lcs !== 'closed' && w.lcs !== 'canceled';
+  const z = a.stand && a.schritte && a.schritte[a.stand.k], w1 = z && (z.wis || []).find(f); if (w1) return w1.id;
+  for (const s of KP_SCHRITTE) { const x = a.schritte && a.schritte[s.k], w = x && (x.wis || []).find(f); if (w) return w.id; }
+  return '';
+}
+function pdZiel(d){
+  let k = ''; try { k = localStorage.getItem(PD_ZIEL) || ''; } catch (e) {}
+  const alle = pdZiele(d);
+  if (k.startsWith('ACC:')) { const x = alle.find(z => z.id === k); if (x) return x; }
+  const a = vmAuftrag() || (d && d.angemeldet ? kpMeine(d)[0] : null);
+  return a ? { art:'issue', id:a.id, a } : alle[0] || null;
+}
+function pdZielWaehlen(z){
+  try { z && z.art === 'konto' ? localStorage.setItem(PD_ZIEL, z.id) : localStorage.removeItem(PD_ZIEL); } catch (e) {}
+  if (z && z.art === 'issue') { if (UI_VM.auftrag !== z.id) vmAuftragWaehlen(z.id); }
+  pdBauen();
+}
+
+function pdBauen(){
+  const box = document.getElementById('pd'); if (!box) return;
+  const d = kpLesen(), ziel = pdZiel(d), a = ziel && ziel.art === 'issue' ? ziel.a : null;
+  try { pdUhr(d, ziel); } catch (e) { console.warn('pdUhr', e); }
+  try { pdMuenzen(d, ziel); } catch (e) { console.warn('pdMuenzen', e); }
+  try { pdLinks(d, a); } catch (e) { console.warn('pdLinks', e); }
+  try { pdRechts(d, a); } catch (e) { console.warn('pdRechts', e); }
+  try { pdAblauf(d, ziel); } catch (e) { console.warn('pdAblauf', e); }
+  if (!pdBauen.gebunden) { pdBauen.gebunden = true; pdBinden(); }
+}
+
+function pdUhr(d, ziel){
+  const W = window.WBZeit && WBZeit.starten ? WBZeit : null;
+  const z = pvZeit(), lauf = W ? W.laeuft() : null, sek = W ? W.heuteSek() : z.heuteSek, soll = W ? W.soll() / 3600 : pvSollH();
+  const uhr = $('#pdUhr'); uhr.classList.toggle('laeuft', !!lauf);
+  $('#pdZustand').textContent = lauf ? (lauf.vor ? 'läuft · vorgemerkt' : 'Uhr läuft') : 'Uhr steht';
+  $('#pdZeit').innerHTML = pvHM(sek) + '<small>h</small>';
+  $('#pdRing').style.strokeDashoffset = String(100 - Math.min(100, sek / 3600 / (soll || 8) * 100));
+  const a = ziel && ziel.art === 'issue' ? ziel.a : null;
+  $('#pdAufId').textContent = ziel ? (a ? a.id : ziel.k.number) : '–';
+  $('#pdAufTxt').textContent = !ziel ? (d ? (d.angemeldet ? 'Auftrag wählen' : 'Im Planer anmelden') : 'Planer einmal öffnen')
+    : a ? (a.stand && a.stand.text ? a.stand.text : a.titel || '') : (ziel.k.label || 'Eigener Auftrag');
+  const aufDiesem = lauf && ziel && (a ? lauf.auftrag === a.id || (a.stand && Object.values(a.schritte || {}).some(s => (s.workitems || []).map(String).includes(lauf.id))) : lauf.id === ziel.id);
+  const st = $('#pdStart');
+  st.textContent = !W ? 'Buchen' : lauf ? (aufDiesem || !ziel ? 'Stopp' : 'Wechseln') : 'Start';
+  st.disabled = !!W && !lauf && !ziel;
+  st.title = lauf && !aufDiesem && ziel ? 'Uhr läuft auf ' + (lauf.titel || lauf.id) + ' – auf ' + (a ? a.id : ziel.k.label) + ' wechseln' : '';
+  const ai = a ? pvAufIst(a, z) : null;
+  $('#pdUnter').innerHTML = (lauf ? `läuft auf <b>${esc(lauf.titel || lauf.id)}</b>` : `Heute <b>${pvHM(sek)} / ${nf1.format(soll)} h</b>`)
+    + (ai && ai.sek ? ` · ${esc(a.id)} <b>${pvHM(ai.sek)} h</b>` : '') + (byId.zeiterfassung ? ' · <button type="button" data-pd-lasche>Buchen …</button>' : '');
+}
+function pdMuenzen(d, ziel){
+  const alle = pdZiele(d), lauf = window.WBZeit && WBZeit.laeuft ? WBZeit.laeuft() : null, MAX = 14;
+  const zeig = alle.length > MAX ? alle.slice(0, MAX - 1) : alle, rest = alle.length - zeig.length, n = zeig.length + (rest ? 1 : 0);
+  const winkel = i => (i / Math.max(n, 1) * 360 - 90).toFixed(1);
+  $('#pdMuenzen').innerHTML = zeig.map((z, i) => {
+    const a = z.a, kurz = a ? String(a.id).replace(/^[A-Za-z]+[-_]?/, '') || a.id : z.k.number;
+    const unter = a ? (a.stand && a.stand.phase === 'fertig' ? '✓ fertig' : a.stand && a.stand.k ? (a.stand.k === 'EIN' ? 'Eingang' : a.stand.k === 'ABS' ? 'Abschluss' : a.stand.k) : 'ohne Stand') : 'Auftrag';
+    const laeuftHier = lauf && (a ? lauf.auftrag === a.id : lauf.id === z.id);
+    return `<button type="button" class="pd-mz${a ? '' : ' konto'}${ziel && ziel.id === z.id ? ' akt' : ''}${laeuftHier ? ' laeuft' : ''}" data-pd-z="${esc(z.id)}" style="--a:${winkel(i)}deg;--i:${i};--p:${a ? pdFortschritt(a).toFixed(2) : 1}" aria-label="${esc((a ? a.id + ' – ' + (a.titel || '') : (z.k.label || z.k.number) + ' – eigener Auftrag'))}"><b>${esc(kurz)}</b><small>${esc(unter)}</small></button>`; }).join('')
+    + (rest ? `<button type="button" class="pd-mz konto" data-pd-mehr style="--a:${winkel(n - 1)}deg;--i:${n - 1};--p:0" aria-label="Alle ${alle.length} Aufträge zeigen"><b>+${rest}</b><small>alle</small></button>` : '');
+  if (!alle.length) $('#pdMuenzen').innerHTML = '';
+  const l = $('#pdAlle'); if (!l.hidden) pdAlleBauen(d, ziel);
+}
+function pdAlleBauen(d, ziel){
+  const alle = pdZiele(d);
+  $('#pdAlle').innerHTML = alle.map(z => `<button type="button" role="option" data-pd-z="${esc(z.id)}" aria-selected="${!!ziel && ziel.id === z.id}"><b>${esc(z.a ? z.a.id : z.k.number)}</b><span>${esc(z.a ? z.a.titel || '' : z.k.label || '')}</span></button>`).join('')
+    || '<p class="pd-leer" style="padding:8px">Keine Aufträge.</p>';
+}
+
+function pdLinks(d, a){
+  $('#pdKapKw').textContent = 'Plan · KW ' + pdKw();
+  document.querySelectorAll('[data-pd-kap]').forEach(b => b.classList.toggle('an', b.dataset.pdKap === PD.kap));
+  const kb = $('#pdKap');
+  if (!d || !d.zeit || !(d.mitarbeiter || []).length) {
+    const l = LIVE.kapazitaetenplaner && LIVE.kapazitaetenplaner.w ? (() => { try { return LIVE.kapazitaetenplaner.w(); } catch (e) { return null; } })() : null;
+    kb.innerHTML = l ? `<div class="pd-gross">${esc(l.gross || '')}</div><p class="pd-klein">${esc(l.sub || '')}</p>` : '<p class="pd-leer">Noch keine Planung – den KapazitätenPlaner einmal öffnen.</p>';
+  } else {
+    const kap = pdKapazitaet(d), drin = new Set();
+    if (a) Object.values(a.schritte || {}).forEach(s => (s.wis || []).forEach(w => w.ma && drin.add(w.ma)));
+    (pdZuo()[a && a.id] || []).forEach(v => drin.add(v.ma));
+    const nurAuf = PD.kap === 'auftrag' && drin.size;
+    const l = Object.values(kap).filter(o => !nurAuf || drin.has(o.m.name)).sort((x, y) => (y.plan / (y.cap || 1)) - (x.plan / (x.cap || 1)));
+    const sp = l.reduce((s, o) => s + o.plan, 0), sc = l.reduce((s, o) => s + o.cap, 0), q = sc ? Math.round(sp / sc * 100) : 0;
+    kb.innerHTML = `<div class="pd-gross">${q} %<span>${nurAuf ? 'der ' + l.length + ' an ' + esc(a.id) : 'Team'} · ${nf1.format(Math.round(sp))} von ${nf1.format(sc)} h</span></div>
+      <div class="pd-kap">${l.map(o => { const r = o.cap ? o.plan / o.cap : (o.plan ? 2 : 0);
+        return `<div class="pd-kz${pdGleich(o.m.name, d.angemeldet) ? ' ich' : ''}">${pdAv(o.m.name, true)}<span class="b"><span class="n">${esc(o.m.name)}</span><span class="pd-spur${r > 1 ? ' rot' : r >= .85 ? ' warn' : ''}"><i style="width:${Math.min(100, r * 100).toFixed(0)}%"></i></span></span><span class="h">${nf1.format(Math.round(o.plan))}/${nf1.format(o.cap)} h</span></div>`; }).join('')}</div>`;
+  }
+  /* Auswertung: Ist/Plan des Auftrags, darunter meine letzten zehn Arbeitstage */
+  const z = pvZeit(), ab = $('#pdAusw'), ich = d && d.angemeldet;
+  let kopf;
+  if (a && +a.aufwand) { const ai = pvAufIst(a, z), ist = ai.sek / 3600, q = Math.round(ist / +a.aufwand * 100);
+    kopf = `<div class="pd-gross">${q} %<span>Ist / Plan</span></div><div class="pd-spur${q > 100 ? ' rot' : q >= 80 ? ' warn' : ''}"><i style="width:${Math.min(100, q)}%"></i></div>
+      <p class="pd-klein">${nf1.format(ist)} von ${nf1.format(+a.aufwand)} h auf ${esc(a.id)}${a.stand && a.stand.k ? ' · Stand ' + esc(a.stand.k) : ''}</p>`; }
+  else { let l = null; try { l = LIVE.auswertung.w(); } catch (e) {}
+    kopf = l ? `<div class="pd-gross">${esc(l.gross)}</div><p class="pd-klein">${esc(l.sub || '')}</p>` : '<p class="pd-leer">Noch keine Auswertung eingelesen.</p>'; }
+  const tage = [], t = new Date(); t.setHours(12);
+  while (tage.length < 10) { if (t.getDay() % 6) tage.unshift(isoTag(t)); t.setDate(t.getDate() - 1); }
+  const jeTag = {}; z.e.forEach(x => { if (x && x.date && (!ich || !x.employeeName || pdGleich(x.employeeName, ich))) jeTag[x.date] = (jeTag[x.date] || 0) + (+x.seconds || 0); });
+  const heute = kpHeute(); if (z.act) jeTag[heute] = (jeTag[heute] || 0) + z.lauf;
+  const max = Math.max(8 * 3600, ...tage.map(k => jeTag[k] || 0)), wt = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+  ab.innerHTML = kopf + `<div class="pd-tage" aria-label="Gebuchte Stunden der letzten zehn Arbeitstage">${tage.map(k => { const s = jeTag[k] || 0;
+    return `<div class="pd-tag${k === heute ? ' heute' : ''}" title="${k}: ${pvHM(s)} h"><i style="height:${Math.max(3, s / max * 100).toFixed(0)}%"></i><span>${k === heute ? 'heute' : wt[new Date(k + 'T12:00:00').getDay()]}</span></div>`; }).join('')}</div>`;
+}
+
+function pdRechts(d, a){
+  document.querySelectorAll('[data-pd-nf]').forEach(b => b.classList.toggle('an', b.dataset.pdNf === PD.nf));
+  let v = []; try { v = JSON.parse(localStorage.getItem('wb-schnellnotizen-verlauf') || '[]'); if (!Array.isArray(v)) v = []; } catch (e) {}
+  const nb = lsJson(WB_NOTES_LS), titel = nb && Array.isArray(nb.titel) ? nb.titel.filter(x => x && x.t) : [];
+  const nurAuf = PD.nf === 'auftrag' && a;
+  $('#pdNotizKw').textContent = 'Wissen · ' + (nurAuf ? a.id : 'alle');
+  const sn = v.filter(x => x && x.text && (!nurAuf || (x.auftrag && x.auftrag.id === a.id))).slice(-30).reverse();
+  const wann = t => { const x = new Date(t || 0); return isNaN(x) ? '' : String(x.getDate()).padStart(2, '0') + '.' + String(x.getMonth() + 1).padStart(2, '0') + '.'; };
+  let html = sn.map(x => `<div class="pd-e">${esc(x.text)}<small>${esc(x.art || 'Notiz')} · ${wann(x.t)}${!nurAuf && x.auftrag ? ' · <em>' + esc(x.auftrag.id) + '</em>' : ''}</small></div>`).join('');
+  if (!nurAuf) html += titel.slice(0, 20).map(x => `<button type="button" class="pd-e" data-pd-w="notizbuch">${esc(x.t)}<small>Notizbuch${x.s === 'arbeit' ? ' · in Arbeit' : ''}${x.p === 'hoch' ? ' · wichtig' : ''}</small></button>`).join('');
+  $('#pdNotizen').innerHTML = html || `<p class="pd-leer">${nurAuf ? 'Noch keine Notiz zu ' + esc(a.id) + '.' : 'Noch keine Notizen.'}</p>`;
+  $('#pdNotizIn').placeholder = a ? 'Notiz zu ' + a.id + ' …' : 'Notiz …';
+  const roh = lsJson('ideahub:cores'), kerne = (Array.isArray(roh) ? roh : []).filter(c => c && c.text && !c.composted);
+  $('#pdIdeeKw').textContent = kerne.length ? mz(kerne.length, 'Kernidee', 'Kernideen') : 'Ideen · Sammeln';
+  $('#pdIdeen').innerHTML = kerne.slice(0, 20).map(c => { const dt = Array.isArray(c.details) ? c.details : [], f = dt.filter(x => x && x.status === 'erledigt').length;
+    return `<button type="button" class="pd-e" data-pd-w="ideahub">${esc(c.text)}<small>${c.subtitle ? esc(c.subtitle) + ' · ' : ''}${dt.length ? f + ' von ' + dt.length + ' Details erledigt' : 'noch keine Details'}</small>${dt.length ? `<span class="pd-sp" style="--p:${Math.round(f / dt.length * 100)}%"></span>` : ''}</button>`; }).join('')
+    || '<p class="pd-leer">Noch keine Ideen im IdeaHub.</p>';
+}
+
+/* Ablauf: Spalten = Schritte, Zeilen = Bearbeiter (nach ihrem ersten Schritt sortiert) */
+function pdAblauf(d, ziel){
+  const r = $('#pdRaster'), leute = $('#pdLeute'), a = ziel && ziel.art === 'issue' ? ziel.a : null;
+  if (!a) {
+    leute.hidden = true;
+    $('#pdATitel').innerHTML = ziel ? `${esc(ziel.k.label || ziel.k.number)}<small>Eigener Auftrag – nur Zeit, kein Ablauf</small>` : 'Ablauf<small>Issue an der Uhr wählen</small>';
+    r.innerHTML = `<div class="pd-band">${!d ? 'Noch keine Aufträge. Den <button type="button" data-pd-w="kapazitaetenplaner">KapazitätenPlaner</button> einmal öffnen – dann stehen hier deine Issues.'
+      : !d.angemeldet ? 'Im <button type="button" data-pd-w="kapazitaetenplaner">KapazitätenPlaner</button> mit deinem Namen anmelden – dann stehen hier deine Issues.'
+      : ziel ? 'Auf eigene Aufträge wird nur Zeit gebucht. Wähle an der Uhr einen Issue, um seinen Ablauf zu sehen.' : 'Kein Issue, an dem du beteiligt bist.'}</div>`;
+    return;
+  }
+  leute.hidden = false;
+  const ich = d.angemeldet || '', weg = iaWegKeys(a.id), zw = {}; ((d.zeit && d.zeit.wis) || []).forEach(w => { zw[String(w.id)] = w; });
+  const z = pvZeit(), ist = {}; z.e.forEach(x => { if (x && x.wiId != null) ist[String(x.wiId)] = (ist[String(x.wiId)] || 0) + (+x.seconds || 0); });
+  if (z.act && z.act.wiId != null) ist[String(z.act.wiId)] = (ist[String(z.act.wiId)] || 0) + z.lauf;
+  const vor = pdZuo()[a.id] || [];
+  /* Workitems je Schritt; Review aus der Lesekopie (Reviewer ≠ Entwickler) */
+  const wis = [];
+  KP_SCHRITTE.forEach(s => { const st = a.schritte && a.schritte[s.k]; (st && st.wis || []).forEach(w => {
+    const t = zw[String(w.id)], rev = st.review && pdGleich(w.ma, st.review.ma) && !pdGleich(w.ma, st.entwickler);
+    wis.push({ s:s.k, id:String(w.id), ma:w.ma || '–', lcs:w.lcs || 'new', titel:(t && t.t) || (rev ? 'Review' : PD_NAME[s.k] || s.n), plan:t ? +t.h || 0 : 0, rest:+w.rest || 0, ist:(ist[String(w.id)] || 0) / 3600 }); }); });
+  vor.forEach(v => { if (!wis.some(w => w.s === v.k && pdGleich(w.ma, v.ma))) wis.push({ s:v.k, id:'vor:' + v.k + ':' + v.ma, ma:v.ma, vor:true }); });
+  const si = k => KP_SCHRITTE.findIndex(s => s.k === k), standK = a.stand && a.stand.k;
+  const leer = new Set(KP_SCHRITTE.filter(s => !wis.some(w => w.s === s.k && !w.vor)).map(s => s.k));
+  const mitR = n => { const m = (d.mitarbeiter || []).find(x => pdGleich(x.name, n)); return m && m.rollen && m.rollen.length ? m.rollen : []; };
+  const rang = n => { const r = mitR(n)[0]; const i = VF_ROLLEN.findIndex(x => x[0] === r); return i < 0 ? 9 : i; };
+  const namen = [...new Set(wis.map(w => w.ma))].map(n => ({ n, erst:Math.min(...wis.filter(w => w.ma === n).map(w => si(w.s))) }))
+    .sort((x, y) => x.erst - y.erst || rang(x.n) - rang(y.n) || x.n.localeCompare(y.n));
+  $('#pdATitel').innerHTML = `${esc(a.id)} · ${esc(a.titel || '')}<small>${a.stand && a.stand.text ? esc(a.stand.text) + ' · ' : ''}Eingang & Bewertung bis Abgeschlossen · eine Zeile je Bearbeiter</small>`;
+  const vorher = {}; r.querySelectorAll('.pd-z[data-ma]').forEach(x => { vorher[x.dataset.ma] = x.getBoundingClientRect().top; });
+  const kopf = `<div class="pd-z"><div class="pd-kz2" style="background:none;border-color:transparent"><span class="pd-klein" style="font-size:12.5px">Bearbeiter ↓ · Schritt →</span></div>${KP_SCHRITTE.map((s, j) => {
+    const n = wis.filter(w => w.s === s.k && !w.vor), ok = n.filter(w => w.lcs === 'closed').length;
+    return `<button type="button" class="pd-sk${s.k === standK ? ' stand' : ''}${weg.has(s.k) ? ' weg' : ''}" data-pd-drop="${s.k}" data-pd-sk="${s.k}" title="${esc(s.n)} im Werkzeug öffnen"><span class="nr">${s.k === 'EIN' ? 'Start' : s.k === 'ABS' ? 'Ende' : s.k}</span><b>${esc(PD_NAME[s.k] || s.n)}</b>
+      <span class="zl">${weg.has(s.k) ? 'entfällt' : n.length ? ok + '/' + n.length + ' erledigt' : 'keine Workitems'}</span>${j < KP_SCHRITTE.length - 1 ? '<span class="pf"></span>' : ''}</button>`; }).join('')}</div>`;
+  const karte = w => {
+    if (w.vor) return `<div class="pd-wi vor${w.id === PD.frisch ? ' frisch' : ''}" style="--c:var(--teal)"><span class="o"><span>vorgemerkt</span><button type="button" class="x" data-pd-weg="${esc(w.s)}|${esc(w.ma)}" aria-label="Vormerkung entfernen">×</button></span><span class="t">${esc(PD_NAME[w.s] || w.s)}</span><span class="h">im Planer anlegen</span></div>`;
+    const [c, txt] = PD_ST[w.lcs] || PD_ST.new;
+    return `<button type="button" class="pd-wi" style="--c:${c}" data-pd-wi="${esc(w.id)}" title="${esc(w.id + ' · ' + txt)}"><span class="o"><span>${esc(w.id)}</span><span>${txt}</span></span><span class="t">${esc(w.titel)}</span><span class="h">${nf1.format(w.ist)}${w.plan ? ' / ' + nf1.format(w.plan) : ''} h${w.lcs !== 'closed' && w.rest ? ' · Rest ' + nf1.format(w.rest) : ''}</span></button>`; };
+  const zeile = p => `<div class="pd-z${pdGleich(p.n, ich) ? ' ich' : ''}" data-ma="${esc(p.n)}"><div class="pd-kz2">${pdAv(p.n)}<span class="nm">${esc(p.n)}${pdGleich(p.n, ich) ? ' (du)' : ''}<small>${esc(mitR(p.n).map(pdRolle).join(' · ') || 'ohne Rolle')}</small></span></div>${KP_SCHRITTE.map(s =>
+    `<div class="pd-c${s.k === standK ? ' stand' : ''}${leer.has(s.k) && !weg.has(s.k) ? ' leer' : ''}" data-pd-drop="${s.k}">${wis.filter(w => w.ma === p.n && w.s === s.k).map(karte).join('')}</div>`).join('')}</div>`;
+  const fuss = `<div class="pd-z zuo"><div class="pd-kz2">＋ Bearbeiter zuordnen</div>${KP_SCHRITTE.map(s => `<div class="pd-c${leer.has(s.k) && !weg.has(s.k) ? ' leer' : ''}" data-pd-drop="${s.k}">${leer.has(s.k) && !weg.has(s.k) ? '<span class="pd-hl">noch keine Workitems<br>Avatar hierher</span>' : ''}</div>`).join('')}</div>`;
+  r.innerHTML = kopf + namen.map(zeile).join('') + fuss;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) r.querySelectorAll('.pd-z[data-ma]').forEach(x => { const v = vorher[x.dataset.ma]; if (v == null) return;
+    const dy = v - x.getBoundingClientRect().top; if (Math.abs(dy) > 1) x.animate([{ transform:`translateY(${dy}px)` }, { transform:'none' }], { duration:420, easing:'cubic-bezier(.2,.8,.2,1)' }); });
+  PD.frisch = '';
+  pdAvatare(d);
+}
+function pdAvatare(d){
+  const rollen = [['alle', 'Alle']].concat(VF_ROLLEN);
+  $('#pdRollen').innerHTML = rollen.map(([k, t]) => `<button type="button" class="pd-chip${PD.rolle === k ? ' an' : ''}" data-pd-rolle="${k}">${esc(t)}</button>`).join('');
+  const q = ($('#pdSuche').value || '').trim().toLowerCase(), kap = d.zeit ? pdKapazitaet(d) : {};
+  const l = (d.mitarbeiter || []).filter(m => m && m.name && (PD.rolle === 'alle' || (m.rollen || []).includes(PD.rolle)) && (!q || m.name.toLowerCase().includes(q) || String(m.team || '').toLowerCase().includes(q)));
+  $('#pdAvs').innerHTML = l.map(m => { const k = kap[m.name], frei = k ? Math.round(k.cap - k.plan) : null;
+    return `<div class="pd-avk${frei != null && frei <= 0 ? ' voll' : ''}${PD.gewaehlt === m.name ? ' an' : ''}" role="button" tabindex="0" data-pd-p="${esc(m.name)}" aria-pressed="${PD.gewaehlt === m.name}">${pdAv(m.name)}<span>${esc(m.name)}<small>${esc((m.rollen || []).map(pdRolle).join(' · ') || m.team || '')}${frei != null ? ' · ' + (frei > 0 ? frei + ' h frei' : 'ausgelastet') : ''}</small></span></div>`; }).join('')
+    || `<span class="pd-klein">${(d.mitarbeiter || []).length ? 'Niemand passt zum Filter.' : 'Keine Mitarbeiter in der Lesekopie.'}</span>`;
+  $('#pdTipp').textContent = PD.gewaehlt ? PD.gewaehlt + ' gewählt – jetzt einen Schritt im Ablauf antippen (Esc bricht ab).' : 'Avatar auf einen Arbeitsschritt ziehen – oder antippen und dann die Spalte antippen.';
+}
+function pdVormerken(ma, k){
+  const a = vmAuftrag(); if (!a || !ma || !k) return;
+  const st = a.schritte && a.schritte[k];
+  if (st && (st.wis || []).some(w => pdGleich(w.ma, ma))) { pdOk(ma + ' hat in ' + k + ' schon ein Workitem'); return; }
+  const z = pdZuo(), l = Array.isArray(z[a.id]) ? z[a.id] : [];
+  if (l.some(v => v.k === k && pdGleich(v.ma, ma))) { pdOk(ma + ' ist für ' + k + ' schon vorgemerkt'); return; }
+  l.push({ k, ma, am:new Date().toISOString() }); z[a.id] = l;
+  try { localStorage.setItem(PD_ZUO, JSON.stringify(z)); } catch (e) { pdOk('Speichern fehlgeschlagen'); return; }
+  if (window.WBVerlauf) try { WBVerlauf.eintrag('kapazitaetenplaner', ma + ' für ' + a.id + ' ' + k + ' vorgemerkt'); } catch (e) {}
+  PD.frisch = 'vor:' + k + ':' + ma; pdBauen();
+  pdOk(ma + ' → ' + (PD_NAME[k] || k) + ' vorgemerkt – im KapazitätenPlaner anlegen');
+}
+function pdWaehle(n){ PD.gewaehlt = n || ''; const d = kpLesen(); if (d) pdAvatare(d); }
+
+function pdBinden(){
+  const feld = $('#pdFeld'), box = $('#pd');
+  let zuZ = 0;
+  const oeffnen = an => { clearTimeout(zuZ); PD.offen = an; feld.classList.toggle('pd-offen', an); $('#pdAuf').setAttribute('aria-expanded', String(an));
+    if (!an) { $('#pdTip').classList.remove('an'); $('#pdAlle').hidden = true; } };
+  const fein = matchMedia('(hover:hover) and (pointer:fine)');
+  $('#pdUhr').addEventListener('mouseenter', () => { if (fein.matches) oeffnen(true); });
+  feld.addEventListener('mouseleave', () => { if (fein.matches && $('#pdAlle').hidden) zuZ = setTimeout(() => oeffnen(false), 350); });
+  feld.addEventListener('mouseenter', () => clearTimeout(zuZ));
+  $('#pdAuf').addEventListener('click', e => { e.stopPropagation(); oeffnen(!PD.offen); if (PD.offen) { const m = feld.querySelector('.pd-mz.akt') || feld.querySelector('.pd-mz'); if (m) setTimeout(() => m.focus(), 60); } });
+  document.addEventListener('click', e => { if (PD.offen && !feld.contains(e.target)) oeffnen(false); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (PD.offen) { oeffnen(false); $('#pdAuf').focus(); } if (PD.gewaehlt) pdWaehle(''); });
+  feld.addEventListener('click', e => {
+    if (e.target.closest('[data-pd-lasche]')) { try { WBZeit.auf({ w:'Arbeitsplatz' }); } catch (x) { pdAuf('zeiterfassung', e.target); } return; }
+    if (e.target.closest('[data-pd-mehr]')) { const l = $('#pdAlle'); l.hidden = !l.hidden; if (!l.hidden) { const d = kpLesen(); pdAlleBauen(d, pdZiel(d)); const f = l.querySelector('[aria-selected=true]') || l.querySelector('button'); if (f) f.focus(); } return; }
+    const m = e.target.closest('[data-pd-z]'); if (!m) return;
+    const d = kpLesen(), z = pdZiele(d).find(x => x.id === m.dataset.pdZ); oeffnen(false); if (z) pdZielWaehlen(z); $('#pdAuf').focus(); });
+  $('#pdMuenzen').addEventListener('mouseover', e => { const m = e.target.closest('[data-pd-z]'); if (!m) return;
+    const d = kpLesen(), z = pdZiele(d).find(x => x.id === m.dataset.pdZ); if (!z) return;
+    const tip = $('#pdTip'), r = m.getBoundingClientRect(), f = feld.getBoundingClientRect(), a = z.a;
+    tip.innerHTML = a ? `<b>${esc(a.id)}</b>${esc(a.titel || '')}<br><span>${esc(a.stand && a.stand.text || 'noch kein Stand')}${+a.aufwand ? ' · ' + nf1.format(+a.aufwand) + ' h Plan' : ''}</span>`
+      : `<b>${esc(z.k.number)}</b>${esc(z.k.label || '')}<br><span>Eigener Auftrag${z.k.group ? ' · ' + esc(z.k.group) : ''}</span>`;
+    tip.style.left = Math.max(0, Math.min(f.width - 250, r.left - f.left + r.width / 2 - 125)) + 'px';
+    tip.style.top = (r.top - f.top + (r.top - f.top > f.height / 2 ? -70 : r.height + 6)) + 'px'; tip.classList.add('an'); });
+  $('#pdMuenzen').addEventListener('mouseout', () => $('#pdTip').classList.remove('an'));
+  $('#pdStart').addEventListener('click', () => {
+    const W = window.WBZeit && WBZeit.starten ? WBZeit : null;
+    if (!W) { pdAuf('zeiterfassung', $('#pdUhr')); return; }
+    const d = kpLesen(), ziel = pdZiel(d), lauf = W.laeuft(), txt = $('#pdStart').textContent;
+    if (lauf && txt === 'Stopp') { W.stoppen('Arbeitsplatz'); pdOk('Timer gestoppt'); }
+    else if (ziel) { const zi = ziel.a ? { id:ziel.a.id, wi:pdMeinWi(ziel.a, d && d.angemeldet), titel:ziel.a.titel || ziel.a.id } : { id:'', wi:ziel.id, titel:ziel.k.label || ziel.k.number };
+      if (W.starten(zi, 'Arbeitsplatz')) pdOk('Uhr läuft auf ' + (ziel.a ? ziel.a.id : zi.titel)); }
+    pdBauen(); });
+  /* Karten: Kopf öffnet das Werkzeug, Umschalter */
+  box.addEventListener('click', e => {
+    const w = e.target.closest('[data-pd-w]'); if (w) { pdAuf(w.dataset.pdW, w); return; }
+    const k = e.target.closest('[data-pd-kap]'); if (k) { PD.kap = k.dataset.pdKap; pdMerken(); pdBauen(); return; }
+    const n = e.target.closest('[data-pd-nf]'); if (n) { PD.nf = n.dataset.pdNf; pdMerken(); pdBauen(); return; }
+    const ro = e.target.closest('[data-pd-rolle]'); if (ro) { PD.rolle = ro.dataset.pdRolle; const d = kpLesen(); if (d) pdAvatare(d); return; }
+    const x = e.target.closest('[data-pd-weg]'); if (x) { const [kk, ma] = x.dataset.pdWeg.split('|'), a = vmAuftrag(), z = pdZuo();
+      if (a && Array.isArray(z[a.id])) { z[a.id] = z[a.id].filter(v => !(v.k === kk && pdGleich(v.ma, ma))); if (!z[a.id].length) delete z[a.id];
+        try { localStorage.setItem(PD_ZUO, JSON.stringify(z)); } catch (er) {} } pdBauen(); return; }
+    const drop = e.target.closest('[data-pd-drop]'); if (drop && PD.gewaehlt) { const ma = PD.gewaehlt; PD.gewaehlt = ''; pdVormerken(ma, drop.dataset.pdDrop); return; }
+    const sk = e.target.closest('[data-pd-sk]'); if (sk) { const s = KP_SCHRITTE.find(x => x.k === sk.dataset.pdSk); if (s) { if (byId[s.id] && !byId[s.id].gesperrt) vmOeffnen(s.id, sk, s.tab); } return; }
+    if (e.target.closest('[data-pd-wi]')) { pdAuf('kapazitaetenplaner', e.target.closest('[data-pd-wi]')); return; } });
+  box.addEventListener('keydown', e => { const t = e.target.closest('[data-pd-w][role=button]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pdAuf(t.dataset.pdW, t); } });
+  $('#pdNotizForm').addEventListener('submit', e => { e.preventDefault(); const i = $('#pdNotizIn'), t = i.value.trim(); if (!t) return;
+    const a = vmAuftrag(); let ok = false;
+    try { ok = window.WBSchnell && WBSchnell.ablegen && WBSchnell.ablegen(t, { w:'Arbeitsplatz', auftrag:a ? { id:a.id, titel:a.titel } : null }); } catch (x) {}
+    if (ok) { i.value = ''; pdOk('Notiz' + (a ? ' zu ' + a.id : '') + ' gespeichert – landet im Notizbuch'); pdBauen(); } else pdOk('Notiz konnte nicht gespeichert werden'); });
+  $('#pdSuche').addEventListener('input', () => { const d = kpLesen(); if (d) pdAvatare(d); });
+  /* Avatare: ziehen (Maus, Stift, Finger) oder antippen und dann die Spalte antippen */
+  const avs = $('#pdAvs'); let zug = null;
+  const ziele = () => document.querySelectorAll('#pdRaster .pd-c.ziel').forEach(x => x.classList.remove('ziel'));
+  avs.addEventListener('pointerdown', e => { const k = e.target.closest('.pd-avk'); if (!k || e.button > 0) return;
+    zug = { n:k.dataset.pdP, x:e.clientX, y:e.clientY, el:k, g:null, k:'' }; try { k.setPointerCapture(e.pointerId); } catch (x) {} });
+  avs.addEventListener('pointermove', e => { if (!zug) return;
+    if (!zug.g && Math.hypot(e.clientX - zug.x, e.clientY - zug.y) > 6) { zug.g = zug.el.cloneNode(true); zug.g.classList.add('pd-geist'); document.body.appendChild(zug.g); }
+    if (!zug.g) return; zug.g.style.left = e.clientX + 'px'; zug.g.style.top = e.clientY + 'px';
+    const t = document.elementFromPoint(e.clientX, e.clientY), z = t && t.closest('#pdRaster [data-pd-drop]'), k = z ? z.dataset.pdDrop : '';
+    if (k !== zug.k) { ziele(); if (k) document.querySelectorAll(`#pdRaster .pd-c[data-pd-drop="${k}"]`).forEach(x => x.classList.add('ziel')); zug.k = k; }
+    const H = innerHeight; if (e.clientY > H - 60) scrollBy(0, 12); else if (e.clientY < 90) scrollBy(0, -12); });
+  const ende = abbruch => { if (!zug) return; const z = zug; zug = null; ziele();
+    if (z.g) { z.g.remove(); if (!abbruch && z.k) pdVormerken(z.n, z.k); } else if (!abbruch) pdWaehle(PD.gewaehlt === z.n ? '' : z.n); };
+  avs.addEventListener('pointerup', () => ende(false));
+  avs.addEventListener('pointercancel', () => ende(true));
+  avs.addEventListener('keydown', e => { const k = e.target.closest('.pd-avk'); if (k && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pdWaehle(PD.gewaehlt === k.dataset.pdP ? '' : k.dataset.pdP); } });
+  /* frisch halten */
+  const neu = ev => { if (!ev || !ev.key || /^(wb-kapazitaetenplaner-auftraege|wb-aktiver-auftrag|ptool_time_|ptool_accounts|wb-zeit-eingang|wb-schnellnotizen|wb-noteos-stand|ideahub:cores|wb-produktiv-|wb-impact-analyse)/.test(ev.key)) { if (!current) pdBauen(); } };
+  addEventListener('storage', neu); addEventListener('wb-schnellnotiz', () => pdBauen());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !current) pdBauen(); });
+  try { const bc = new BroadcastChannel('werkbank'); bc.addEventListener('message', m => { if (m.data && (m.data.thema === 'zeit' || m.data.thema === 'schnellnotiz')) setTimeout(() => pdBauen(), 60); }); } catch (e) {}
+  setInterval(() => { if (document.hidden || current) return; const W = window.WBZeit; if (W && W.laeuft && W.laeuft()) { try { pdUhr(kpLesen(), pdZiel(kpLesen())); } catch (e) {} } }, 1000);
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => pdBauen()); else setTimeout(() => pdBauen(), 0);
 
 /* ───────── Ablauf (seit 06.12.2026) ─────────
    Ersetzt das V. Wie der Ablauf im Prozessbuch: Bahnen, Blöcke und Verbindungen –
@@ -5239,6 +5790,20 @@ if (byId[startId]) {
     });
   }
 
+  /* Seit 11.12.2026: Notiz ohne Feld ablegen (Notizen-Karte im Produktiv-Dashboard) */
+  function ablegen(text, o){
+    text = String(text || '').trim(); if (!text) return false; o = o || {};
+    var e = { id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t:Date.now(), text:text.slice(0, 20000), w:o.w || werkzeug(), art:o.art || 'Info' };
+    if (o.auftrag && o.auftrag.id) e.auftrag = { id:String(o.auftrag.id), titel:String(o.auftrag.titel || '') };
+    var l = eingang(); l.push(e);
+    try { localStorage.setItem(LS, JSON.stringify(l)); } catch(err) { return false; }
+    try { var v = lies(VERLAUF, []); if (!Array.isArray(v)) v = []; v.push({ id:e.id, t:e.t, text:text.slice(0, 300), art:e.art, auftrag:e.auftrag }); localStorage.setItem(VERLAUF, JSON.stringify(v.slice(-60))); } catch(x){}
+    try { var bc = new BroadcastChannel('werkbank'); bc.postMessage({ thema:'schnellnotiz', von:'schnell', zeit:Date.now() }); bc.close(); } catch(x){}
+    if (window.WBVerlauf) try { WBVerlauf.eintrag('notiz', 'Schnellnotiz (' + e.art + '): ' + text.split(/\r?\n/)[0].slice(0, 80)); } catch(x){}
+    try { window.dispatchEvent(new Event('wb-schnellnotiz')); } catch(x){}
+    try { zahl(); } catch(x){}
+    return true;
+  }
   function sichern(){
     var ta = feld.querySelector('textarea'), text = ta.value.trim();
     if (!text) { ta.focus(); return; }
@@ -5286,7 +5851,7 @@ if (byId[startId]) {
     return;
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
-  window.WBSchnell = { auf:auf, eingang:eingang };
+  window.WBSchnell = { auf:auf, eingang:eingang, ablegen:ablegen };
 })();
 /* ═══ WBSchnell-Ende */</script>
 <script>/* ═══ WBZeit-Block */
@@ -5522,6 +6087,24 @@ if (byId[startId]) {
     var ok = document.createElement('div'); ok.className = 'wbz-ok'; ok.setAttribute('role', 'status'); ok.textContent = text;
     document.body.appendChild(ok); setTimeout(function(){ ok.remove(); }, 2200);
   }
+  /* Seit 11.12.2026: Start/Stopp ohne Lasche – für die Uhr im Produktiv-Dashboard.
+     Schreibt wie buchen() nur in den Eingang; die Zeiterfassung übernimmt. */
+  function eintragen(x, text, w){
+    w = w || werkzeug();
+    x.id = 'zl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); x.w = w; x.von = w; x.zeit = new Date().toISOString();
+    var all = eingang(); all.push(x);
+    try { localStorage.setItem(LS, JSON.stringify(all.slice(-80))); } catch(err) { return false; }
+    try { var bc = new BroadcastChannel('werkbank'); bc.postMessage({ thema:'zeit', von:'zeit', zeit:Date.now() }); bc.close(); } catch(y){}
+    if (window.WBVerlauf) try { WBVerlauf.eintrag('zeit', text); } catch(y){}
+    punkt(); stand(); return true;
+  }
+  function starten(zi, w){
+    if (!zi || !(zi.id || zi.wi)) return false;
+    var z = laeuft(); if (z && (z.id === String(zi.wi || zi.id) || (z.auftrag && z.auftrag === zi.id))) return true;
+    if (z) eintragen({ art:'Arbeit', stop:true }, 'Timer gestoppt', w);
+    return eintragen({ art:'Arbeit', auftrag:zi.id || '', wiId:zi.wi || '', start:true }, 'Timer läuft auf ' + (zi.titel || zi.id), w);
+  }
+  function stoppen(w){ return laeuft() ? eintragen({ art:'Arbeit', stop:true }, 'Timer gestoppt', w) : false; }
   function auf(opt){
     fuerW = (opt && opt.w) || (typeof window.WBSchnellKontext === 'function' && window.WBSchnellKontext()) || null;
     if (feld) { boegen(); feld.querySelector('[data-los]').focus(); return; }
@@ -5600,7 +6183,9 @@ if (byId[startId]) {
     return;
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
-  window.WBZeit = { auf:auf, zu:zu, laeuft:laeuft, offen:function(){ return !!feld; } };
+  window.WBZeit = { auf:auf, zu:zu, laeuft:laeuft, offen:function(){ return !!feld; },
+    /* seit 11.12.2026 fürs Produktiv-Dashboard */
+    ziele:function(){ return { issues:issues(), auftraege:auftraege() }; }, starten:starten, stoppen:stoppen, heuteSek:heuteSek, soll:soll };
 })();
 /* ═══ WBZeit-Ende */</script>
 </body>
