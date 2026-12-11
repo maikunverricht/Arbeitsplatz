@@ -1595,6 +1595,26 @@ dialog.bus-dlg.ia-dlg{max-width:min(780px,94vw)}
   .fa-k,.fa-orb::before,.fa-chip i,.fa-zustand i{animation:none!important}
   .fa-k{transform:none!important}
 }
+/* ═══ Reiter je Werkzeug (seit 11.12.2026, wie im Kontor) ═══
+   Jedes Produktiv-Werkzeug hat einen eigenen Reiter; das Dock zeigt nur den gewählten Bereich. */
+.slides{align-items:flex-start}
+.w-slide{padding-top:calc(76px + env(safe-area-inset-top))}
+.w-kopf{display:flex;align-items:center;gap:12px;height:44px;margin:4px auto 10px}
+.w-kopf .w-zeichen{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--glass);border:1px solid var(--line)}
+.w-kopf .w-zeichen svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.w-kopf .w-nm{display:flex;flex-direction:column;line-height:1.15;min-width:0;margin-right:auto}
+.w-kopf .w-nm small{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3)}
+.w-kopf .w-nm b{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frame.im-reiter{position:relative;left:auto;top:auto;width:100%;z-index:auto;opacity:1;visibility:visible;pointer-events:auto;
+  height:max(360px,calc(100dvh - var(--rOben,150px) - var(--rUnten,108px)));border:1px solid var(--line);box-shadow:var(--shadow-lg,none)}
+.frame.im-reiter .vp{position:absolute;inset:0;width:100%;height:100%;transform:none!important;pointer-events:auto}
+.bereich-wahl{display:inline-flex;gap:4px;padding:3px;border-radius:100px;border:1px solid var(--line);background:var(--glass)}
+.bereich-wahl[hidden]{display:none}
+.bereich-wahl button{height:28px;padding:0 12px;border:0;border-radius:100px;background:none;color:var(--text-2);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.bereich-wahl button:hover{color:var(--text)}
+.bereich-wahl button.an{background:#63D9C4;color:var(--ink,#12171F);font-weight:600}
+.bereich-wahl button[data-bereich=buero].an{background:#8FB8E8}
+@media (max-width:620px){.bereich-wahl{gap:2px;padding:2px}.nav-r .bereich-wahl button{padding:0 7px;font-size:12px}.nav-r{gap:4px!important}}
 </style>
 </head>
 <body>
@@ -1604,6 +1624,7 @@ dialog.bus-dlg.ia-dlg{max-width:min(780px,94vw)}
   <div class="nav-in">
     <a class="brand" href="#" id="home"><span class="mark" aria-hidden="true"><svg viewBox="15 5 90 102"><path d="M26,16 V62 A34,34 0 0 0 94,62 V16" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="64" r="18.5" fill="var(--amber,#F2B33D)"/></svg></span><b>Kontor</b></a>
     <div class="nav-r">
+      <div class="bereich-wahl" id="bereichWahl" role="group" aria-label="Bereich"><button type="button" data-bereich="produktiv" class="an" aria-pressed="true">Produktiv</button><button type="button" data-bereich="buero" aria-pressed="false" title="Büro und Dashboard">Büro · Dashboard</button></div>
       <span class="clock" id="clock"></span>
       <a class="pill hide-sm" href="https://maikunverricht.github.io/WerkbankUnverricht/">Werkbank ↗</a>
       <button class="pill" id="lizBtn" type="button" title="Lizenz: freigeschaltete Werkzeuge, Schlüssel eintragen">
@@ -1720,11 +1741,11 @@ dialog.bus-dlg.ia-dlg{max-width:min(780px,94vw)}
     <path class="dock-plate" id="plate" d=""/>
   </svg>
   <div class="dock-row" id="drow">
-    <button class="dock-btn is-active" type="button" data-label="Produktiv" data-acc="#63D9C4" data-acc-hell="#2FA894" aria-label="Produktiv">
+    <button class="dock-btn is-active" type="button" data-label="Produktiv" data-key="Produktiv" data-marke="Produktiv" data-acc="#63D9C4" data-acc-hell="#2FA894" aria-label="Produktiv">
       <svg viewBox="0 0 24 24"><path d="M14.7 6.3a3.7 3.7 0 0 0 4.9 4.9l-8 8a2.3 2.3 0 0 1-3.3-3.3z"/><path d="M14.7 6.3 17 4"/></svg></button>
-    <button class="dock-btn" type="button" data-label="Büro" data-acc="#8FB8E8" data-acc-hell="#3F6FCB" aria-label="Büro">
+    <button class="dock-btn" type="button" data-label="Büro" data-key="Büro" data-marke="Büro" data-acc="#8FB8E8" data-acc-hell="#3F6FCB" aria-label="Büro">
       <svg viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="11" rx="2"/><path d="M8.5 8.5V6.2a1.7 1.7 0 0 1 1.7-1.7h3.6a1.7 1.7 0 0 1 1.7 1.7v2.3M3.5 13h17"/></svg></button>
-    <button class="dock-btn" type="button" data-label="Dashboard" data-acc="#B79CF2" data-acc-hell="#7552C9" aria-label="Dashboard">
+    <button class="dock-btn" type="button" data-label="Dashboard" data-key="Dashboard" data-marke="Dashboard" data-acc="#B79CF2" data-acc-hell="#7552C9" aria-label="Dashboard">
       <svg viewBox="0 0 24 24"><path d="M3.5 10.5h17V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19z"/><path d="M3.5 10.5 6 7h12l2.5 3.5"/><path d="M9.5 7V5h5v2"/><path d="M3.5 14.2h17M11 14.2v1.8h2v-1.8"/></svg></button>
   </div>
   <div class="dock-name" id="dockName">Produktiv</div>
@@ -2053,7 +2074,18 @@ function focusApp(t, on){
   t.shot.setAttribute('aria-expanded', on ? 'true' : 'false');
 }
 
-function open(id, { push = true, animate = true } = {}){
+/* Seit 11.12.2026 führt jede Produktiv-Kachel auf den Reiter ihres Werkzeugs (wie im Kontor).
+   Das Überblenden bleibt nur für Werkzeuge ohne Reiter (Büro, Dashboard). */
+function open(id, opt){
+  const r = REITER.find(x => x.t && x.t.app.id === id);
+  if (!r) return openUeberlagert(id, opt);
+  if (r.t.gesperrt) return;
+  scrollTo({ top:0, behavior:'auto' });
+  if (r.bereich !== BEREICH) { bereichSetzen(r.bereich, r.key); return; }
+  const k = Dock.indexVon(r.key);
+  if (k >= 0) Dock.gehe(k);
+}
+function openUeberlagert(id, { push = true, animate = true } = {}){
   const t = byId[id];
   if (!t || t.gesperrt || busy) return;
   if (current === t) return;
@@ -2242,12 +2274,12 @@ LISTE.forEach((w, i) => {
   const t = { app:w, i:prodTiles.length, el, shot:$('.shot',el), frame:rahmen, vp:$('.vp',rahmen), veil:$('.veil',rahmen),
               state:$('.state',el), push:$('.push',el), loaded:false, liste:prodTiles };
   prodTiles.push(t); byId[w.id] = t;
-  el.addEventListener('click', () => { if (!t.frame.classList.contains('live')) open(w.id); });
+  el.addEventListener('click', () => { if (!current) open(w.id); });
   t.shot.addEventListener('keydown', e => { if ((e.key==='Enter'||e.key===' ') && !current) { e.preventDefault(); open(w.id); } });
 });
 return prodTiles;
 }
-ansichtBauen(PRODUKTIV, $('#gridProd'));
+const prodTiles = ansichtBauen(PRODUKTIV, $('#gridProd'));
 ansichtBauen(BUERO, $('#gridBuero'));
 
 /* ───────── Produktiv als V-Modell (17.11.2026) ─────────
@@ -4512,6 +4544,106 @@ addEventListener('storage', e => { if (!e.key || e.key === WB_NOTES_LS || e.key 
 addEventListener('visibilitychange', () => { if (!document.hidden) zahlenZeigen(); });
 
 const slidesEl = $('#slides');
+
+/* ───────── Reiter je Werkzeug ─────────
+   Seit 11.12.2026, wie im Kontor. Jedes Produktiv-Werkzeug hat einen eigenen Reiter
+   im Dock; „Produktiv“ ist die Übersicht davor. Das Dock zeigt immer nur einen Bereich,
+   umgeschaltet wird oben über „Produktiv | Büro · Dashboard“. Ein Werkzeug lädt erst,
+   wenn sein Reiter das erste Mal vorne steht. Büro und Dashboard öffnen wie bisher überblendet. */
+const BER_LS = 'wb-arbeitsplatz-bereich';
+const BEREICHE = { produktiv:{ slide:'s-produktiv', key:'Produktiv' }, buero:{ slide:'s-buero', key:'Büro' } };
+let BEREICH = store.get(BER_LS) === 'buero' ? 'buero' : 'produktiv';
+const REITER = [];
+function reiterHaupt(bereich, slideId){
+  const s = document.getElementById(slideId), btn = $('#drow [data-key="' + s.getAttribute('aria-label') + '"]');
+  REITER.push({ key:btn.dataset.key, bereich, ansicht:slideId, slide:s, btn, t:null });
+  return { s, btn };
+}
+function reiterBauen(bereich, liste){
+  const B = BEREICHE[bereich];
+  const { s:haupt, btn:hauptBtn } = reiterHaupt(bereich, B.slide);
+  let nachS = haupt, nachB = hauptBtn;
+  liste.forEach((t, n) => {
+    const w = t.app, key = 'w:' + w.id;
+    const zeichen = w.zeichen || PLUS, farbe = w.farbe || 'var(--teal)';
+    const s = document.createElement('div');
+    s.className = 'slide w-slide'; s.id = 's-w-' + w.id; s.setAttribute('aria-label', w.name);
+    s.innerHTML = '<div class="w-kopf"><span class="w-zeichen" style="color:' + farbe + '">' + zeichen + '</span>'
+      + '<span class="w-nm"><small>' + pad2(n + 1) + ' · ' + esc(w.tag || '') + '</small><b>' + esc(w.name) + '</b></span>'
+      + '<a class="pill" target="_blank" rel="noopener" title="Im eigenen Browser-Tab öffnen"><span class="hide-sm">Neuer Tab</span> ↗</a></div>';
+    const a = $('a', s); a.href = w.url;
+    a.addEventListener('click', () => { a.href = frisch(w.url); });
+    t.frame.classList.add('im-reiter');
+    s.appendChild(t.frame);
+    nachS.after(s); nachS = s;
+    const b = document.createElement('button');
+    b.className = 'dock-btn'; b.type = 'button';
+    b.dataset.label = w.name; b.dataset.key = key; b.dataset.marke = hauptBtn.dataset.marke;
+    b.dataset.acc = hauptBtn.dataset.acc; b.dataset.accHell = hauptBtn.dataset.accHell;
+    b.setAttribute('aria-label', w.name);
+    b.innerHTML = zeichen;
+    nachB.after(b); nachB = b;
+    REITER.push({ key, bereich, ansicht:B.slide, slide:s, btn:b, t });
+  });
+}
+reiterBauen('produktiv', prodTiles);
+reiterHaupt('buero', 's-buero');
+reiterHaupt('buero', 's-mein');
+
+/* Höhe des Werkzeugfensters: vom Reiterkopf bis über das Dock. */
+function reiterMasse(){
+  const ws = $('.w-slide'), pt = ws ? parseFloat(getComputedStyle(ws).paddingTop) || 0 : 0;
+  const oben = slidesEl.getBoundingClientRect().top + scrollY + pt + 58;
+  const d = $('#dock'), unten = (d ? d.offsetHeight : 90) + 30;
+  root.style.setProperty('--rOben', Math.round(oben) + 'px');
+  root.style.setProperty('--rUnten', Math.round(unten) + 'px');
+}
+/* Die Seite ist so hoch wie der Reiter vorne – nicht wie die längste Übersicht. */
+function hoeheAnpassen(){
+  const r = REITER.find(x => x.btn && x.btn.classList.contains('is-active'));
+  slidesEl.style.height = r && !r.slide.hidden ? r.slide.offsetHeight + 'px' : '';
+}
+const hoeheRO = new ResizeObserver(() => hoeheAnpassen());
+REITER.forEach(r => hoeheRO.observe(r.slide));
+addEventListener('resize', reiterMasse);
+let ladeT = null;
+function reiterGezeigt(btn){
+  const r = REITER.find(x => x.btn === btn);
+  if (!r) return;
+  requestAnimationFrame(hoeheAnpassen);
+  clearTimeout(ladeT);
+  if (!r.t) { document.title = 'Arbeitsplatz · Werkbank Unverricht'; return; }
+  document.title = r.t.app.name + ' · Arbeitsplatz';
+  /* Kurz warten: wer über mehrere Reiter wischt, lädt nicht jedes Werkzeug unterwegs. */
+  ladeT = setTimeout(() => {
+    if (!btn.classList.contains('is-active') || r.t.gesperrt) return;
+    reiterMasse(); ensureLoaded(r.t);
+    r.t.frame.classList.add('live');
+    if (r.t.iframe) r.t.iframe.tabIndex = 0;
+  }, 220);
+}
+function bereichSetzen(b, key){
+  BEREICH = b; store.set(BER_LS, b);
+  ansichtenAnwenden(key || BEREICHE[b].key);
+}
+const berWahl = $('#bereichWahl');
+berWahl.addEventListener('click', e => {
+  const b = e.target.closest('[data-bereich]');
+  if (b && b.dataset.bereich !== BEREICH) { scrollTo({ top:0, behavior:'auto' }); bereichSetzen(b.dataset.bereich); }
+});
+function bereichWahlZeigen(da){
+  berWahl.hidden = !(da.produktiv && da.buero);
+  berWahl.querySelectorAll('[data-bereich]').forEach(b => {
+    const an = b.dataset.bereich === BEREICH;
+    b.classList.toggle('an', an); b.setAttribute('aria-pressed', String(an));
+  });
+}
+/* Ein Tipp auf die Marke führt vom Werkzeug zurück zur Übersicht des Bereichs. */
+$('#home').addEventListener('click', () => {
+  if (current) return;
+  const k = Dock.indexVon(BEREICHE[BEREICH].key);
+  if (k >= 0 && k !== Dock.active) Dock.gehe(k);
+});
 const SLIDE_LS = 'wb-arbeitsplatz-ansicht';
 /* Vor dem Aufbau des Docks lesen – das Dock schreibt beim Start die erste Ansicht hinein. */
 const ansGemerkt = store.get(SLIDE_LS);
@@ -4555,6 +4687,9 @@ const Dock = (function(){
     G.xi=Math.sqrt(G.rs*G.rs-G.h*G.h);
     G.H=schmal?K.hoeheSchmal:K.hoehe; G.top=G.rb+G.h+9;
     G.reach=schmal?K.reichweiteSchmal:K.reichweite;
+    /* Seit 11.12.2026 viele Reiter: passt das Dock nicht in die Breite, rücken die Felder zusammen. */
+    const platz=innerWidth-16;
+    if (btns.length*G.item+2*G.pad>platz) { G.pad=Math.min(G.pad,18); G.item=Math.max(26, Math.floor((platz-2*G.pad)/Math.max(1,btns.length))); }
     G.W=btns.length*G.item+2*G.pad; G.Ht=G.H+G.top;
   }
   function aufbauen(){
@@ -4640,12 +4775,13 @@ const Dock = (function(){
     farbe();
     nameEl.textContent=btns[i].dataset.label;
     /* Seit 21.11.2026: die Marke nennt den Bereich, in dem man steht. */
-    const markeName=document.querySelector('#home b'); if (markeName) markeName.textContent=btns[i].getAttribute('aria-label');
+    const markeName=document.querySelector('#home b'); if (markeName) markeName.textContent=btns[i].dataset.marke||btns[i].getAttribute('aria-label');
     bead.setAttribute('aria-valuenow', i+1);
     bead.setAttribute('aria-valuetext', btns[i].dataset.label);
     if (anders) { bead.innerHTML=btns[i].querySelector('svg').outerHTML; if (!still) welle(); }
     if (hinfahren) { sperren(); zuSlide(i); }
-    try { localStorage.setItem(SLIDE_LS, btns[i].dataset.label); } catch (e) {}
+    try { localStorage.setItem(SLIDE_LS, btns[i].dataset.key||btns[i].dataset.label); } catch (e) {}
+    reiterGezeigt(btns[i]);
   }
   let getippt=false;
   function hinweisWeg(){ if (!getippt) { getippt=true; hint.style.opacity=0; } }
@@ -4695,7 +4831,8 @@ const Dock = (function(){
   new MutationObserver(farbe).observe(root, { attributes:true, attributeFilter:['data-theme'] });
   return { aufbauen, setzen, get active(){ return active; }, get anzahl(){ return btns.length; },
            get label(){ return btns[active] ? btns[active].dataset.label : ''; },
-           indexVon(label){ return btns.findIndex(b => b.dataset.label === label); },
+           get key(){ return btns[active] ? (btns[active].dataset.key || btns[active].dataset.label) : ''; },
+           indexVon(k){ return btns.findIndex(b => (b.dataset.key || b.dataset.label) === k); },
            gehe(i){ hinweisWeg(); ziel=centers[i]; setzen(i,true); feder(); } };
 })();
 Dock.aufbauen(); Dock.setzen(0,false,true);
@@ -4715,11 +4852,10 @@ addEventListener('keydown', e => {
    alle Werkzeuge derselben Herkunft, also auch diese. */
 const AUS_LS = 'wb-arbeitsplatz-ausgeblendet';
 const ANSICHTEN = [
-  { slide:'s-produktiv', label:'Produktiv',      name:'Produktiv',   liste:PRODUKTIV },
-  { slide:'s-buero',     label:'Büro',           name:'Büro',        liste:BUERO },
-  { slide:'s-mein',      label:'Dashboard',      name:'Dashboard',   fest:true }
+  { slide:'s-produktiv', label:'Produktiv',      name:'Produktiv',   liste:PRODUKTIV, bereich:'produktiv' },
+  { slide:'s-buero',     label:'Büro',           name:'Büro',        liste:BUERO,     bereich:'buero' },
+  { slide:'s-mein',      label:'Dashboard',      name:'Dashboard',   fest:true,       bereich:'buero' }
 ];
-const dockBtns = [...document.querySelectorAll('#drow .dock-btn')];
 function ausgeblendet(){
   try { const a = JSON.parse(store.get(AUS_LS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
 }
@@ -4742,25 +4878,31 @@ function kachelnSperren(frei){
   if (current && current.gesperrt) close({ animate:false });
   try { if ($('#s-produktiv').classList.contains('v-an')) vModellBauen(); } catch (e) {}
 }
-function ansichtenAnwenden(){
+function ansichtenAnwenden(ziel){
   const frei = lizenzIds(LIZ && LIZ.p), aus = ausgeblendet();
   kachelnSperren(frei);
-  /* Welche Ansicht soll danach vorne stehen? Beim Start die gemerkte,
-     sonst die aktuelle – fällt sie weg, die erste sichtbare. */
-  let wunsch = Dock.label;
-  if (ansErst) {
+  /* Welche Ansichten gibt es? Ohne Lizenz oder von Hand ausgeblendet fällt eine weg – das Dashboard bleibt immer. */
+  const an = {}, da = {};
+  ANSICHTEN.forEach(a => { an[a.slide] = !!(a.fest || (lizenziert(a, frei) && aus.indexOf(a.slide) < 0)); if (an[a.slide]) da[a.bereich] = true; });
+  /* Welcher Reiter soll danach vorne stehen? Beim Start der gemerkte,
+     sonst der aktuelle – fällt er weg, die erste Ansicht des Bereichs. */
+  let wunsch = typeof ziel === 'string' ? ziel : Dock.key;
+  if (ansErst && typeof ziel !== 'string') {
     const g = ansGemerkt;
     wunsch = /^\d+$/.test(g || '') ? (ANSICHTEN[+g] || {}).label : g;   /* alte Fassung merkte die Nummer */
+    const r = REITER.find(x => x.key === wunsch);
+    if (r) BEREICH = r.bereich;
   }
-  ANSICHTEN.forEach((a, i) => {
-    const zeigen = a.fest || (lizenziert(a, frei) && aus.indexOf(a.slide) < 0);
-    document.getElementById(a.slide).hidden = !zeigen;
-    if (dockBtns[i]) dockBtns[i].hidden = !zeigen;
+  if (!da[BEREICH]) BEREICH = da.produktiv ? 'produktiv' : 'buero';
+  REITER.forEach(r => {
+    const zeigen = r.bereich === BEREICH && an[r.ansicht] && !(r.t && r.t.gesperrt);
+    r.slide.hidden = !zeigen; r.btn.hidden = !zeigen;
   });
+  bereichWahlZeigen(da);
   Dock.aufbauen();
-  let k = Dock.indexVon(wunsch); if (k < 0) k = 0;
+  let k = Dock.indexVon(wunsch); if (k < 0) k = Dock.indexVon(BEREICHE[BEREICH].key); if (k < 0) k = 0;
   Dock.setzen(k, false, true); Dock.aufbauen();
-  requestAnimationFrame(() => zuSlide(k, false));
+  requestAnimationFrame(() => { zuSlide(k, false); reiterMasse(); hoeheAnpassen(); });
   ansWahlZeigen(frei, aus);
   if (ansErst) { ansErst = false; root.classList.remove('wb-vorab'); }
 }
