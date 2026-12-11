@@ -1803,7 +1803,7 @@ button.pd-e{cursor:pointer}
 .pd-st.ohne{background:color-mix(in srgb,var(--text) 2.5%,transparent)}
 .pd-st.tor{border:1.5px dashed color-mix(in srgb,var(--text) 14%,transparent);background:none}
 .pd-stk[disabled]{cursor:default}
-.pd-aps{display:flex;flex-direction:column;gap:7px;padding:4px 0 2px;margin:2px 0;position:relative}
+.pd-aps{display:flex;flex-direction:column;gap:14px;padding:10px 0 2px;margin:2px 0;position:relative}
 .pd-ap{position:relative;display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-left:3px solid var(--c);border-radius:11px;background:var(--glass-2);box-shadow:var(--shadow);color:var(--text);font:inherit;text-align:left;padding:6px 7px 6px 6px;cursor:pointer;min-height:44px;transition:transform .15s ease,border-color .15s ease}
 .pd-ap:hover:not(.aus),.pd-ap:focus-visible{transform:translateY(-1px);border-color:var(--line-hi,var(--glass-edge));border-left-color:var(--c);outline:none}
 .pd-ap.aus{cursor:default}
@@ -1815,6 +1815,11 @@ button.pd-e{cursor:pointer}
 .pd-pa .pd-av{width:22px;height:22px;font-size:9px;box-shadow:0 0 0 2px var(--glass-2),0 0 0 3.5px var(--c)}
 .pd-pa.vor{cursor:pointer}.pd-pa.vor .pd-av{outline:1.5px dashed var(--teal);outline-offset:3px}
 .pd-pa.vor.frisch,.pd-rt.vor.frisch{animation:pdSetzen .55s cubic-bezier(.2,.9,.25,1.3)}
+/* Seit 11.12.2026 (Maik): Avatare an der Ecke des Unterpunkts bzw. seiner Review-Raute */
+.pd-pe{position:absolute;top:-12px;right:-6px;z-index:3;pointer-events:auto}
+.pd-pe.mr{right:46px}
+.pd-rt .pd-pe{top:-13px;right:-12px}
+.pd-rt .pd-pe .pd-pa .pd-av{width:20px;height:20px;font-size:8.5px}
 .pd-pa.mehr{font:700 9px var(--mono);color:var(--text-2);width:22px;height:22px;background:var(--glass-2);border:1px solid var(--glass-edge)}
 .pd-rt{cursor:copy}.pd-rt.vor{cursor:pointer}.pd-rt.vor i{border-style:dashed;border-color:var(--teal)}
 .pd-rt u{position:absolute;right:-8px;bottom:-6px;text-decoration:none;font:700 8px var(--mono);color:var(--text-2)}
@@ -3393,8 +3398,8 @@ function pdAblauf(d, ziel){
   vor.forEach(v => { const p = v.p || '', rev = v.r === 'review';
     if (!wis.some(w => w.s === v.k && pdGleich(w.ma, v.ma) && w.p === p && (!p || w.rev === rev))) wis.push({ s:v.k, p, rev, id:pdVorId(v.k, v.ma, p, rev), ma:v.ma, vor:true }); });
   const standK = a.stand && a.stand.k;
-  $('#pdATitel').innerHTML = `${esc(a.id)} · ${esc(a.titel || '')}<small>${a.stand && a.stand.text ? esc(a.stand.text) + ' · ' : ''}Prozessschritte mit ihren Ablaufpunkten · Bearbeiter an der Ecke ihres Schritts</small>`;
-  /* Ablauf als Schrittkette; die Bearbeiter sitzen als Avatare an der Ecke ihres Schritts */
+  $('#pdATitel').innerHTML = `${esc(a.id)} · ${esc(a.titel || '')}<small>${a.stand && a.stand.text ? esc(a.stand.text) + ' · ' : ''}Prozessschritte mit ihren Ablaufpunkten · Bearbeiter an der Ecke ihres Schritts bzw. Unterpunkts</small>`;
+  /* Ablauf als Schrittkette; die Bearbeiter sitzen als Avatare an der Ecke ihres Schritts; mit Teil (Unterpunkt) an der Ecke des Unterpunkts bzw. seiner Raute */
   const ST_RANG = { blocked:0, new:1, started:2, closed:4, canceled:5 };
   /* Seit 11.12.2026: die acht Prozessschritte (Planer) als Kette; darin gruppiert die Ablaufpunkte des Issues
      (wie im Ablauf „Vom Auftrag zum Release“). Entfallene Punkte (Zuschnitt der Impact-Analyse) fehlen. */
@@ -3412,14 +3417,14 @@ function pdAblauf(d, ziel){
     else if (b.konzept) z = '<em class="pd-ia">Details offen</em>';
     const arb = ziel ? amPunkt(b.key, b.k, false) : [], rvw = b.rev ? amPunkt(b.key, b.k, true) : [];
     const rs = rvw.length ? (rvw.find(x => !x.vor) || {}).lcs || '' : '', r0 = rvw[0];
-    const raute = b.rev ? `<span class="pd-rt${rs ? ' r-' + rs : ''}${r0 && r0.vor ? ' vor' : ''}${r0 && r0.id === PD.frisch ? ' frisch' : ''}" data-pd-ziel="${b.key}|${b.k}|review" title="${esc('Review ' + b.name + (b.revW ? ' · ' + b.revW : '') + (rvw.length ? ' · ' + rvw.map(x => x.ma + (x.vor ? ' (vorgemerkt)' : '')).join(', ') : ' · Reviewer offen – Avatar auf die Raute ziehen'))}"${r0 && r0.vor ? ` data-pd-weg="${esc(b.key)}|${esc(r0.ma)}|${esc(b.k)}|review"` : ''}><i></i><b>${r0 ? esc(pdKurz(r0.ma)) : 'R'}</b>${rvw.length > 1 ? `<u>+${rvw.length - 1}</u>` : ''}</span>` : '';
+    const raute = b.rev ? `<span class="pd-rt${rs ? ' r-' + rs : ''}${r0 && r0.vor ? ' vor' : ''}${r0 && r0.id === PD.frisch ? ' frisch' : ''}" data-pd-ziel="${b.key}|${b.k}|review" title="${esc('Review ' + b.name + (b.revW ? ' · ' + b.revW : '') + (rvw.length ? ' · ' + rvw.map(x => x.ma + (x.vor ? ' (vorgemerkt)' : '')).join(', ') : ' · Reviewer offen – Avatar auf die Raute ziehen'))}"${r0 && r0.vor ? ` data-pd-weg="${esc(b.key)}|${esc(r0.ma)}|${esc(b.k)}|review"` : ''}><i></i><b>R</b>${rvw.length ? `<span class="pd-pas pd-pe">${pav(rvw)}</span>` : ''}</span>` : '';
     const art = form === 'ereignis' ? 'Ereignis' : (b.nr ? String(b.nr).padStart(2, '0') + ' · ' : '') + (b.art || '');
     return `<div class="pd-ap${form ? ' ' + form : ''}${auf ? '' : ' aus'}" role="button" tabindex="0" style="--c:${(w && PV_FARBE[b.id]) || 'var(--text-3)'}" data-pd-vf="${b.k}"${ziel ? ` data-pd-ziel="${b.key}|${b.k}|"` : ''} title="${esc((b.titel ? b.titel + ' – ' : '') + (b.k === 'ia' ? 'Impact-Analyse bearbeiten' : auf ? b.name + ' im Werkzeug öffnen' : b.name) + (ziel ? ' · Avatar hierher ziehen' : ''))}">
-      <span class="fa-ic pd-ic">${w ? (w.zeichen || PLUS) : PLUS}</span><span class="pd-apt"><small>${esc(art)}</small><b>${esc(b.name)}</b>${z}</span>${arb.length ? `<span class="pd-pas">${pav(arb)}</span>` : ''}${raute}</div>`; };
+      <span class="fa-ic pd-ic">${w ? (w.zeichen || PLUS) : PLUS}</span><span class="pd-apt"><small>${esc(art)}</small><b>${esc(b.name)}</b>${z}</span>${arb.length ? `<span class="pd-pas pd-pe${b.rev ? ' mr' : ''}">${pav(arb)}</span>` : ''}${raute}</div>`; };
   const schritt = s => {
     const key = s.k, pk = punkte(key), istWeg = weg.has(key) || !pk.length;
     const n = wis.filter(w => w.s === key && !w.vor), ok = n.filter(w => w.lcs === 'closed').length, v = wis.filter(w => w.s === key && w.vor && !w.p);
-    const leute = [...new Set(n.map(w => w.ma))].map(m => { const ws = n.filter(w => w.ma === m).sort((x, y) => (ST_RANG[x.lcs] ?? 1) - (ST_RANG[y.lcs] ?? 1));
+    const leute = [...new Set(n.filter(w => !w.p).map(w => w.ma))].map(m => { const ws = n.filter(w => w.ma === m && !w.p).sort((x, y) => (ST_RANG[x.lcs] ?? 1) - (ST_RANG[y.lcs] ?? 1));
       const [c, txt] = PD_ST[ws[0].lcs] || PD_ST.new;
       return `<span class="pd-eav" style="--c:${c}" title="${esc(m + (pdGleich(m, ich) ? ' (du)' : '') + ' · ' + ws.length + ' Workitem' + (ws.length > 1 ? 's' : '') + ' · ' + txt)}">${pdAv(m)}</span>`; });
     const vorm = v.map(w => `<button type="button" class="vor${w.id === PD.frisch ? ' frisch' : ''}" data-pd-weg="${esc(key)}|${esc(w.ma)}||" title="${esc(w.ma)} vorgemerkt – der KapazitätenPlaner legt das Workitem an. Klicken entfernt die Vormerkung." aria-label="Vormerkung ${esc(w.ma)} entfernen">${pdAv(w.ma)}</button>`);
