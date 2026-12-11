@@ -6232,10 +6232,15 @@ if (byId[startId]) {
     + '.wbz-zu{display:inline-flex;align-items:center;gap:6px;font:500 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#8E99A6}'
     + '.wbz-zu i{width:7px;height:7px;border-radius:50%;background:#8E99A6}.wbz-orb.an .wbz-zu{color:#63D9C4}.wbz-orb.an .wbz-zu i{background:#E8646E;box-shadow:0 0 10px #E8646E}'
     + '.wbz-zeit{font:500 34px/1.1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:-.03em;margin:4px 0 2px;font-variant-numeric:tabular-nums}.wbz-zeit small{font-size:.45em;color:#A7B1BC}'
-    + '.wbz-seit{margin:0 auto 10px;max-width:180px;font-size:12px;color:#A7B1BC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.wbz-seit{margin:0 auto 10px;max-width:190px;font-size:12px;line-height:1.3;color:#A7B1BC;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}'
     + '.wbz-feld button.k{min-height:34px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:transparent;color:inherit;padding:5px 14px;font:600 13px "Archivo",Arial,sans-serif;cursor:pointer}'
     + '.wbz-feld button.k.voll{background:#F2B33D;border-color:#F2B33D;color:#12171F}.wbz-feld button.k.stopp{background:#E8646E;border-color:#E8646E;color:#fff}'
     + '.wbz-feld button.k:disabled{opacity:.45;cursor:default}'
+    + '.wbz-knoepfe{display:flex;gap:5px;justify-content:center;align-items:center;flex-wrap:nowrap;white-space:nowrap}.wbz-feld button.k.klein{min-height:30px;padding:4px 11px;font-size:12px}'
+    + '.wbz-pt.lauf i{background:#E8646E;border-color:#E8646E;box-shadow:0 0 0 4px rgba(232,100,110,.25),0 0 14px #E8646E;animation:wbzLauf 1.6s ease-in-out infinite}'
+    + '.wbz-pt.lauf small::before{content:"● läuft · ";color:#E8646E;font-weight:700}'
+    + '@keyframes wbzLauf{50%{box-shadow:0 0 0 7px rgba(232,100,110,.08),0 0 6px #E8646E}}'
+    + '@media (prefers-reduced-motion:reduce){.wbz-pt.lauf i{animation:none}}'
     + '.wbz-unten{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:6px}.wbz-zeile{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}'
     + '.wbz-unten button.k{min-height:32px}.wbz-unten [data-art][aria-pressed="true"]{background:rgba(242,179,61,.2);border-color:#F2B33D}'
     + '.wbz-unten [data-min]{font-family:"JetBrains Mono",ui-monospace,monospace;min-width:46px}.wbz-unten [data-min]:hover:not(:disabled){background:#63D9C4;border-color:#63D9C4;color:#12171F}'
@@ -6303,8 +6308,8 @@ if (byId[startId]) {
         var w = d * 26 * Math.PI / 180, R = r + 20, x = R * Math.cos(w) - R, y = R * Math.sin(w);
         if (s === 'l') x = -x;
         p.style.transform = 'translate(' + x.toFixed(1) + 'px,calc(-50% + ' + y.toFixed(1) + 'px)) scale(' + (1 - ad * .08).toFixed(2) + ')';
-        p.style.filter = ad ? 'blur(' + (ad * 1.5) + 'px)' : 'none';
-        p.style.opacity = sicht ? String(1 - ad * .3) : '0';
+        p.style.filter = ad > 1 ? 'blur(' + ((ad - 1) * .8) + 'px)' : 'none';
+        p.style.opacity = sicht ? String(1 - ad * .22) : '0';
         p.style.pointerEvents = sicht ? 'auto' : 'none'; p.style.zIndex = String(10 - ad);
       });
     });
@@ -6312,20 +6317,29 @@ if (byId[startId]) {
     if (ziehen && I.wahl) try { I.wahl(ziel(I)); } catch(e){}
   }
   function drehen(I, s, d){ var n = I.B[s].length; if (!n) return; var neu = Math.max(0, Math.min(n - 1, I.S[s] + d)); if (neu === I.S[s] && I.S.seite === s) return; I.S[s] = neu; I.S.seite = s; lage(I, true); }
+  /* Seit 11.12.2026 (Maik: Start, Stopp, Wechsel klar erkennbar): welcher Eintrag gerade läuft */
+  function istLauf(z, x){ return !!(z && x && (z.id === String(x.wi || x.id) || (z.auftrag && z.auftrag === x.id) || (x.wi && z.id === String(x.id)))); }
+  function laufEintrag(I, z){ var t = null; if (z) ['r', 'l'].forEach(function(s){ I.B[s].forEach(function(x){ if (!t && istLauf(z, x)) t = x; }); }); return t; }
   function stand(I){
     if (!I || !I.feld) return;
     var feld = I.feld, S = I.S, z = laeuft(), orb = feld.querySelector('.wbz-orb'), sek = heuteSek(), zi = ziel(I);
     orb.className = 'wbz-orb' + (z ? ' an' : ''); orb.style.setProperty('--p', Math.min(1, sek / soll()).toFixed(3));
     orb.querySelector('.wbz-zu span').textContent = z ? (z.vor ? 'läuft · vorgemerkt' : 'läuft') : 'Uhr steht';
     orb.querySelector('.wbz-zeit').innerHTML = z ? hms(z.sek) : hm(sek) + '<small> h</small>';
-    orb.querySelector('.wbz-seit').textContent = z ? (z.titel || z.id) : zi ? '▶ ' + zi.titel : 'heute gebucht';
-    var b = feld.querySelector('[data-los]');
-    b.className = 'k ' + (z ? 'stopp' : 'voll'); b.textContent = z ? '■ Stoppen' : '▶ Starten'; b.disabled = !z && !zi;
+    var le = laufEintrag(I, z), anders = !!(z && zi && !istLauf(z, zi)), wt = z ? (le ? (le.id && le.id !== le.titel ? le.id + ' · ' : '') + le.titel : (z.auftrag ? z.auftrag + ' · ' : '') + (z.titel || z.id)) : '';
+    orb.querySelector('.wbz-seit').textContent = z ? wt : zi ? '▶ ' + zi.titel : 'heute gebucht';
+    orb.querySelector('.wbz-seit').title = z ? 'Läuft auf ' + wt : '';
+    [].slice.call(feld.querySelectorAll('.wbz-pt')).forEach(function(p){ var x = I.B[p.dataset.s][+p.dataset.i]; p.classList.toggle('lauf', istLauf(z, x)); });
+    var b = feld.querySelector('[data-los]'), wb = feld.querySelector('[data-wechsel]');
+    b.className = 'k ' + (z ? 'stopp' : 'voll') + (anders ? ' klein' : ''); b.textContent = z ? '■ Stoppen' : '▶ Starten'; b.disabled = !z && !zi;
+    b.title = z ? 'Zeit auf ' + wt + ' stoppen' : zi ? 'Zeit auf ' + zi.titel + ' starten' : '';
+    wb.hidden = !anders; wb.className = 'k voll klein'; if (anders) { wb.textContent = '⇄ Wechseln'; wb.title = 'Stoppt ' + wt + ' und startet ' + zi.titel; }
     [].slice.call(feld.querySelectorAll('[data-art]')).forEach(function(x){ x.setAttribute('aria-pressed', String(x.getAttribute('data-art') === S.art)); });
     [].slice.call(feld.querySelectorAll('[data-min]')).forEach(function(x){ x.disabled = !zi; });
     var n = offen().length;
     feld.querySelector('.wbz-fuss').innerHTML = zi ? (S.art ? '<b>' + esc(S.art) + '</b> auf ' : 'Kurz buchen auf ') + '<b>' + esc(zi.titel) + '</b> – Minuten wählen'
       + ' · heute ' + hm(sek) + ' / ' + hm(soll()) + ' h' + (n ? ' · ' + n + ' vorgemerkt' : '') : 'Links oder rechts einen Auftrag wählen.';
+    if (anders) feld.querySelector('.wbz-fuss').innerHTML = 'Uhr läuft auf <b>' + esc(wt) + '</b> · <b>⇄ Wechseln</b> stoppt sie und startet <b>' + esc(zi.titel) + '</b>';
   }
   function alle(){ stand(ov); if (fest) stand(fest); }
   function buchen(I, x, text){
@@ -6363,7 +6377,7 @@ if (byId[startId]) {
     return (kopf ? '<div class="wbz-kopfz"><b>Zeit buchen</b><small>Alt+Z · Mausrad wechselt den Auftrag</small><span class="sp"></span><a href="' + ZEIT_URL + '" target="_blank" rel="noopener">Zeiterfassung öffnen</a></div>' : '')
       + '<div class="wbz-werk"><div class="wbz-bogen l" role="listbox" aria-label="Eigene Aufträge" tabindex="0"></div>'
       + '<div class="wbz-mitte"><div class="wbz-orb"><div class="wbz-ring"></div><div class="wbz-skala"></div><div class="wbz-kopf"><i></i></div><div class="wbz-scheibe"></div>'
-      + '<div class="wbz-in"><div class="wbz-zu"><i></i><span></span></div><div class="wbz-zeit"></div><p class="wbz-seit"></p><button type="button" class="k" data-los></button></div></div></div>'
+      + '<div class="wbz-in"><div class="wbz-zu"><i></i><span></span></div><div class="wbz-zeit"></div><p class="wbz-seit"></p><div class="wbz-knoepfe"><button type="button" class="k voll" data-wechsel hidden></button><button type="button" class="k" data-los></button></div></div></div></div>'
       + '<div class="wbz-bogen r" role="listbox" aria-label="Meine Issues" tabindex="0"></div></div>'
       + '<div class="wbz-unten"><div class="wbz-zeile">' + ARTEN.map(function(a){ return '<button type="button" class="k" data-art="' + a + '" aria-pressed="false">' + a + '</button>'; }).join('') + '</div>'
       + '<div class="wbz-zeile">' + [5, 15, 30].map(function(m){ return '<button type="button" class="k" data-min="' + m + '">' + m + '</button>'; }).join('') + '</div><p class="wbz-fuss"></p></div>';
@@ -6375,7 +6389,11 @@ if (byId[startId]) {
       var a = e.target.closest('[data-art]'); if (a){ I.S.art = I.S.art === a.dataset.art ? '' : a.dataset.art; stand(I); return; }
       var b = e.target.closest('button'); if (!b || b.disabled) return;
       var zi = ziel(I), x = { art:'Arbeit' };
-      if (b.hasAttribute('data-los')) {
+      if (b.hasAttribute('data-wechsel')) {
+        if (!zi) return;
+        if (laeuft()) eintragen({ art:'Arbeit', stop:true }, 'Timer gestoppt', I.fest ? (I.w || werkzeug()) : (fuerW || werkzeug()));
+        x.auftrag = zi.id; x.wiId = zi.wi; x.start = true; buchen(I, x, 'Gewechselt – Timer läuft auf ' + zi.titel);
+      } else if (b.hasAttribute('data-los')) {
         if (laeuft()) { x.stop = true; buchen(I, x, 'Timer gestoppt'); return; }
         if (!zi) return;
         x.auftrag = zi.id; x.wiId = zi.wi; x.start = true; buchen(I, x, 'Timer läuft auf ' + zi.titel);
