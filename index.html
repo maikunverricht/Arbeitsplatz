@@ -1855,6 +1855,7 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
 .pd-rt.r-blocked i{border-color:#F07067;background:color-mix(in srgb,#F07067 14%,var(--glass-2))}
 .pd-rt.r-new i{border-style:dashed}
 /* Seit 14.12.2026 (Maik): Status des Unterpunkts aus seinen Workitems – new · started · closed */
+.pd-w2[data-pd-wk]{cursor:grab;touch-action:none}
 .pd-sx{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;margin-top:2px;font:600 9.5px/1 var(--mono);letter-spacing:.04em;color:var(--text-3)}
 .pd-sx::before{content:"";width:8px;height:8px;border-radius:50%;box-sizing:border-box;border:1.5px solid currentColor;flex:none}
 .pd-sx.s-started{color:var(--amber)}.pd-sx.s-started::before{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
@@ -3412,6 +3413,9 @@ function pdAblauf(d, ziel){
     const t = zw[String(w.id)], rev = w.rolle ? w.rolle === 'review' : !!(st.review && pdGleich(w.ma, st.review.ma) && !pdGleich(w.ma, st.entwickler));
     wis.push({ s:s.k, p:w.teil || '', rev, id:String(w.id), ma:w.ma || '–', lcs:w.lcs || 'new', titel:(t && t.t) || (rev ? 'Review' : PD_NAME[s.k] || s.n), plan:t ? +t.h || 0 : 0, rest:+w.rest || 0, ist:(ist[String(w.id)] || 0) / 3600 }); }); });
   vor.forEach(v => { const p = v.p || '', rev = v.r === 'review';
+    /* Seit 14.12.2026 (Maik): bestehendes Workitem ohne Unterpunkt auf einen Unterpunkt gezogen (wi) –
+       bis der KapazitätenPlaner es übernimmt, steht es schon dort (gestrichelt) */
+    if (v.wi != null) { const w = wis.find(x => x.id === String(v.wi) && x.s === v.k); if (w) { w.p = p; w.rev = rev; w.um = true; } return; }
     if (!wis.some(w => w.s === v.k && pdGleich(w.ma, v.ma) && w.p === p && (!p || w.rev === rev))) wis.push({ s:v.k, p, rev, id:pdVorId(v.k, v.ma, p, rev), ma:v.ma, vor:true }); });
   const standK = a.stand && a.stand.k;
   $('#pdATitel').innerHTML = `${esc(a.id)} · ${esc(a.titel || '')}<small>${a.stand && a.stand.text ? esc(a.stand.text) + ' · ' : ''}Prozessschritte mit ihren Ablaufpunkten · Bearbeiter an der Ecke ihres Schritts bzw. Unterpunkts</small>`;
@@ -3428,6 +3432,7 @@ function pdAblauf(d, ziel){
     if (x.every(w => w.lcs === 'closed')) return 'closed'; if (x.some(w => w.lcs === 'blocked')) return 'blocked';
     return x.some(w => w.lcs === 'started' || w.lcs === 'closed') ? 'started' : 'new'; };
   const pav = l => l.slice(0, 3).map(w => { const [c] = w.vor ? ['var(--teal)'] : PD_ST[w.lcs] || PD_ST.new;
+    if (w.um) return `<span class="pd-pa vor${w.id === PD.frisch ? ' frisch' : ''}" role="button" tabindex="0" data-pd-weg="${esc(w.s)}|${esc(w.ma)}|${esc(w.p)}|${w.rev ? 'review' : ''}" style="--c:${c}" title="${esc(w.ma + ' · ' + w.id + ' · ' + (PD_ST[w.lcs] || PD_ST.new)[1] + ' – hierher gezogen, der KapazitätenPlaner übernimmt es. Klicken nimmt es zurück.')}">${pdAv(w.ma, 'k')}</span>`;
     return w.vor ? `<span class="pd-pa vor${w.id === PD.frisch ? ' frisch' : ''}" role="button" tabindex="0" data-pd-weg="${esc(w.s)}|${esc(w.ma)}|${esc(w.p)}|${w.rev ? 'review' : ''}" style="--c:${c}" title="${esc(w.ma)} vorgemerkt – klicken entfernt die Vormerkung">${pdAv(w.ma, 'k')}</span>`
       : `<span class="pd-pa" style="--c:${c}" title="${esc(w.ma + ' · ' + w.id + ' · ' + (PD_ST[w.lcs] || PD_ST.new)[1])}">${pdAv(w.ma, 'k')}</span>`; }).join('') + (l.length > 3 ? `<span class="pd-pa mehr">+${l.length - 3}</span>` : '');
   /* Ablaufpunkte im Design des Ablaufs: Werkzeug-Symbol, Art in Kapitälchen, Ereignisse rund, Review-Raute */
@@ -3452,7 +3457,7 @@ function pdAblauf(d, ziel){
     const vorm = v.map(w => `<button type="button" class="vor${w.id === PD.frisch ? ' frisch' : ''}" data-pd-weg="${esc(key)}|${esc(w.ma)}||" title="${esc(w.ma)} vorgemerkt – der KapazitätenPlaner legt das Workitem an. Klicken entfernt die Vormerkung." aria-label="Vormerkung ${esc(w.ma)} entfernen">${pdAv(w.ma)}</button>`);
     const alle = leute.concat(vorm), zeig = alle.length > 5 ? alle.slice(0, 4).concat(`<span class="mehr" title="${alle.length - 4} weitere">+${alle.length - 4}</span>`) : alle;
     const liste = n.filter(w => !w.p).slice(0, 4).map(w => { const [c, txt] = PD_ST[w.lcs] || PD_ST.new;
-      return `<button type="button" class="pd-w2" style="--c:${c}" data-pd-wi="${esc(w.id)}" title="${esc(w.id + ' · ' + w.titel + ' · ' + w.ma + ' · ' + txt)}"><i></i><span>${esc(pdKurz(w.ma))} · ${esc(w.titel)}</span><small>${nf1.format(w.ist)}${w.plan ? '/' + nf1.format(w.plan) : ''}h</small></button>`; }).join('')
+      return `<button type="button" class="pd-w2" style="--c:${c}" data-pd-wi="${esc(w.id)}" data-pd-wk="${esc(key)}|${esc(w.ma)}" title="${esc(w.id + ' · ' + w.titel + ' · ' + w.ma + ' · ' + txt + ' – auf einen Unterpunkt oder seine Raute ziehen, um es dort einzuordnen')}"><i></i><span>${esc(pdKurz(w.ma))} · ${esc(w.titel)}</span><small>${nf1.format(w.ist)}${w.plan ? '/' + nf1.format(w.plan) : ''}h</small></button>`; }).join('')
       + (n.filter(w => !w.p).length > 4 ? `<span class="pd-klein" style="font-size:11px">+${n.filter(w => !w.p).length - 4} weitere</span>` : '');
     const istLeer = !istWeg && !n.length;
     return `<div class="pd-st${key === standK ? ' stand' : ''}${istWeg ? ' weg' : ''}${istLeer ? ' leer' : ''}" data-pd-drop="${key}">
@@ -3551,6 +3556,18 @@ function pdVormerken(ma, k, p, rolle){
   PD.frisch = pdVorId(k, ma, p, rev); pdBauen();
   pdOk(ma + ' → ' + wo + ' vorgemerkt – der KapazitätenPlaner legt das Workitem an');
 }
+/* Seit 14.12.2026 (Maik): Workitem ohne Unterpunkt einem Unterpunkt (bzw. seiner Raute) zuordnen.
+   Merkt vor ({k,ma,am,p,pn,r?,wi}); der KapazitätenPlaner (ab v3.52.0) setzt den Teil am Workitem. */
+function pdUmhaengen(wi, ma, k, p, rolle){
+  const a = vmAuftrag(); if (!a || wi == null || !k || !p) return;
+  const rev = rolle === 'review', pt = pdPunkte().find(x => x.k === p), wo = (pt ? pt.name : p) + (rev ? ' · Review' : '');
+  const z = pdZuo(), l = (Array.isArray(z[a.id]) ? z[a.id] : []).filter(v => String(v.wi) !== String(wi));
+  const e = { k, ma, am:new Date().toISOString(), p, pn:pt ? pt.name : p, wi:String(wi) }; if (rev) e.r = 'review';
+  l.push(e); z[a.id] = l;
+  try { localStorage.setItem(PD_ZUO, JSON.stringify(z)); } catch (er) { pdOk('Speichern fehlgeschlagen'); return; }
+  PD.frisch = String(wi); pdBauen();
+  pdOk(wi + ' → ' + wo + ' – der KapazitätenPlaner übernimmt die Zuordnung');
+}
 function pdWaehle(n){ PD.gewaehlt = n || ''; const d = kpLesen(); if (d) pdAvatare(d); }
 
 function pdBinden(){
@@ -3576,7 +3593,7 @@ function pdBinden(){
     const vf = e.target.closest('[data-pd-vf]'); if (vf) { if (vf.classList.contains('aus')) return; const b = pdPunkte().find(x => x.k === vf.dataset.pdVf), a = vmAuftrag();
       if (b && b.k === 'ia') { if (a) iaOeffnen(a); } else if (b && b.id && byId[b.id] && !byId[b.id].gesperrt) vmOeffnen(b.id, vf, b.tab); return; }
     const sk = e.target.closest('[data-pd-sk]'); if (sk) { const s = KP_SCHRITTE.find(x => x.k === sk.dataset.pdSk); if (s) { if (byId[s.id] && !byId[s.id].gesperrt) vmOeffnen(s.id, sk, s.tab); } return; }
-    if (e.target.closest('[data-pd-wi]')) { pdAuf('kapazitaetenplaner', e.target.closest('[data-pd-wi]')); return; } });
+    if (e.target.closest('[data-pd-wi]')) { if (pdBinden.gezogen) { pdBinden.gezogen = false; return; } pdAuf('kapazitaetenplaner', e.target.closest('[data-pd-wi]')); return; } });
   box.addEventListener('keydown', e => { const q = e.target.closest('[data-pd-vf][role=button],[data-pd-weg][role=button]'); if (q && e.target === q && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); q.click(); return; }
     const t = e.target.closest('[data-pd-w][role=button]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pdAuf(t.dataset.pdW, t); } });
   $('#pdNotizForm').addEventListener('submit', e => { e.preventDefault(); const i = $('#pdNotizIn'), t = i.value.trim(); if (!t) return;
@@ -3601,6 +3618,21 @@ function pdBinden(){
   avs.addEventListener('pointerup', () => ende(false));
   avs.addEventListener('pointercancel', () => ende(true));
   avs.addEventListener('keydown', e => { const k = e.target.closest('.pd-avk'); if (k && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pdWaehle(PD.gewaehlt === k.dataset.pdP ? '' : k.dataset.pdP); } });
+  /* Workitem-Zeilen ohne Unterpunkt auf einen Unterpunkt bzw. seine Raute im selben Schritt ziehen */
+  const ras = $('#pdRaster'); let wz = null;
+  ras.addEventListener('pointerdown', e => { const r = e.target.closest('.pd-w2[data-pd-wk]'); if (!r || e.button > 0) return;
+    const [k, ma] = r.dataset.pdWk.split('|'); wz = { wi:r.dataset.pdWi, k, ma, x:e.clientX, y:e.clientY, el:r, g:null, z:'' }; pdBinden.gezogen = false; });
+  addEventListener('pointermove', e => { if (!wz) return;
+    if (!wz.g && Math.hypot(e.clientX - wz.x, e.clientY - wz.y) > 6) { wz.g = wz.el.cloneNode(true); wz.g.classList.add('pd-geist'); document.body.appendChild(wz.g); }
+    if (!wz.g) return; e.preventDefault(); wz.g.style.left = e.clientX + 'px'; wz.g.style.top = e.clientY + 'px';
+    const t = document.elementFromPoint(e.clientX, e.clientY), zp = t && t.closest('#pdRaster [data-pd-ziel]'), st = zp && zp.closest('.pd-st');
+    const ok = zp && st && st.dataset.pdDrop === wz.k && zp.dataset.pdZiel.split('|')[1], k = ok ? zp.dataset.pdZiel : '';
+    if (k !== wz.z) { ziele(); if (ok) zp.classList.add('ziel'); wz.z = k; } });
+  const wEnde = abbruch => { if (!wz) return; const z = wz; wz = null; ziele(); if (!z.g) return;
+    z.g.remove(); pdBinden.gezogen = true; setTimeout(() => { pdBinden.gezogen = false; }, 400);
+    if (abbruch) return; if (z.z) { const [kk, pp, rr] = z.z.split('|'); pdUmhaengen(z.wi, z.ma, kk, pp, rr); } else pdOk('Nur auf einen Unterpunkt oder eine Raute im selben Schritt ziehen'); };
+  addEventListener('pointerup', () => wEnde(false));
+  addEventListener('pointercancel', () => wEnde(true));
   /* Linien bei Größenänderung neu legen */
   let rz = 0; const neuLinien = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { try { pdLinien(); } catch (e) {} }); };
   addEventListener('resize', neuLinien); if (window.ResizeObserver) new ResizeObserver(neuLinien).observe($('#pdRaster'));
