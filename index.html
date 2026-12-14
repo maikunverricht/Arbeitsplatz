@@ -1856,6 +1856,10 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
 .pd-rt.r-new i{border-style:dashed}
 /* Seit 14.12.2026 (Maik): Status des Unterpunkts aus seinen Workitems – new · started · closed */
 .pd-w2[data-pd-wk]{cursor:grab;touch-action:none}
+.pd-w2.um{outline:1.5px dashed var(--teal);outline-offset:1px}
+.pd-cqa{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 10px 4px;padding:8px 10px;border:1.5px dashed color-mix(in srgb,var(--text) 18%,transparent);border-radius:12px}
+.pd-cqk{font:600 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);margin-right:4px}
+.pd-cq{max-width:280px;box-shadow:var(--shadow)}
 .pd-sx{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;margin-top:2px;font:600 9.5px/1 var(--mono);letter-spacing:.04em;color:var(--text-3)}
 .pd-sx::before{content:"";width:8px;height:8px;border-radius:50%;box-sizing:border-box;border:1.5px solid currentColor;flex:none}
 .pd-sx.s-started{color:var(--amber)}.pd-sx.s-started::before{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
@@ -3406,7 +3410,7 @@ function pdAblauf(d, ziel){
   const ich = d.angemeldet || '', weg = iaWegKeys(a.id), zw = {}; ((d.zeit && d.zeit.wis) || []).forEach(w => { zw[String(w.id)] = w; });
   const z = pvZeit(), ist = {}; z.e.forEach(x => { if (x && x.wiId != null) ist[String(x.wiId)] = (ist[String(x.wiId)] || 0) + (+x.seconds || 0); });
   if (z.act && z.act.wiId != null) ist[String(z.act.wiId)] = (ist[String(z.act.wiId)] || 0) + z.lauf;
-  const vor = pdZuo()[a.id] || [];
+  const vor = pdZuo()[a.id] || [], cqFrei = (a.cq && Array.isArray(a.cq.frei)) ? a.cq.frei : [];
   /* Workitems je Schritt; Review aus der Lesekopie (Reviewer ≠ Entwickler) */
   const wis = [];
   KP_SCHRITTE.forEach(s => { const st = a.schritte && a.schritte[s.k]; (st && st.wis || []).forEach(w => {
@@ -3415,7 +3419,10 @@ function pdAblauf(d, ziel){
   vor.forEach(v => { const p = v.p || '', rev = v.r === 'review';
     /* Seit 14.12.2026 (Maik): bestehendes Workitem ohne Unterpunkt auf einen Unterpunkt gezogen (wi) –
        bis der KapazitätenPlaner es übernimmt, steht es schon dort (gestrichelt) */
-    if (v.wi != null) { const w = wis.find(x => x.id === String(v.wi) && x.s === v.k); if (w) { w.p = p; w.rev = rev; w.um = true; } return; }
+    if (v.wi != null) { const w = wis.find(x => x.id === String(v.wi) && x.s === v.k); if (w) { w.p = p; w.rev = rev; w.um = true; return; }
+      /* Seit 14.12.2026: CQ-Workitem aus der Ablage „Nicht zugeordnet“ – steht bis zur Übernahme schon im Ziel */
+      const f = cqFrei.find(x => String(x.id) === String(v.wi)); if (f) wis.push({ s:v.k, p, rev, id:String(f.id), ma:f.ma || '–', lcs:f.lcs || 'new', titel:f.titel || String(f.id), plan:+f.h || 0, rest:+f.rest || 0, ist:(ist[String(f.id)] || 0) / 3600, um:true, cq:true });
+      return; }
     if (!wis.some(w => w.s === v.k && pdGleich(w.ma, v.ma) && w.p === p && (!p || w.rev === rev))) wis.push({ s:v.k, p, rev, id:pdVorId(v.k, v.ma, p, rev), ma:v.ma, vor:true }); });
   const standK = a.stand && a.stand.k;
   $('#pdATitel').innerHTML = `${esc(a.id)} · ${esc(a.titel || '')}<small>${a.stand && a.stand.text ? esc(a.stand.text) + ' · ' : ''}Prozessschritte mit ihren Ablaufpunkten · Bearbeiter an der Ecke ihres Schritts bzw. Unterpunkts</small>`;
@@ -3457,7 +3464,7 @@ function pdAblauf(d, ziel){
     const vorm = v.map(w => `<button type="button" class="vor${w.id === PD.frisch ? ' frisch' : ''}" data-pd-weg="${esc(key)}|${esc(w.ma)}||" title="${esc(w.ma)} vorgemerkt – der KapazitätenPlaner legt das Workitem an. Klicken entfernt die Vormerkung." aria-label="Vormerkung ${esc(w.ma)} entfernen">${pdAv(w.ma)}</button>`);
     const alle = leute.concat(vorm), zeig = alle.length > 5 ? alle.slice(0, 4).concat(`<span class="mehr" title="${alle.length - 4} weitere">+${alle.length - 4}</span>`) : alle;
     const liste = n.filter(w => !w.p).slice(0, 4).map(w => { const [c, txt] = PD_ST[w.lcs] || PD_ST.new;
-      return `<button type="button" class="pd-w2" style="--c:${c}" data-pd-wi="${esc(w.id)}" data-pd-wk="${esc(key)}|${esc(w.ma)}" title="${esc(w.id + ' · ' + w.titel + ' · ' + w.ma + ' · ' + txt + ' – auf einen Unterpunkt oder seine Raute ziehen, um es dort einzuordnen')}"><i></i><span>${esc(pdKurz(w.ma))} · ${esc(w.titel)}</span><small>${nf1.format(w.ist)}${w.plan ? '/' + nf1.format(w.plan) : ''}h</small></button>`; }).join('')
+      return `<button type="button" class="pd-w2${w.um ? ' um' : ''}" style="--c:${c}" data-pd-wi="${esc(w.id)}" data-pd-wk="${esc(key)}|${esc(w.ma)}" title="${esc(w.id + ' · ' + w.titel + ' · ' + w.ma + ' · ' + txt + (w.um ? ' – hierher gezogen, der KapazitätenPlaner übernimmt es' : ' – auf einen Unterpunkt oder seine Raute ziehen, um es dort einzuordnen'))}"><i></i><span>${esc(pdKurz(w.ma))} · ${esc(w.titel)}</span><small>${nf1.format(w.ist)}${w.plan ? '/' + nf1.format(w.plan) : ''}h</small></button>`; }).join('')
       + (n.filter(w => !w.p).length > 4 ? `<span class="pd-klein" style="font-size:11px">+${n.filter(w => !w.p).length - 4} weitere</span>` : '');
     const istLeer = !istWeg && !n.length;
     return `<div class="pd-st${key === standK ? ' stand' : ''}${istWeg ? ' weg' : ''}${istLeer ? ' leer' : ''}" data-pd-drop="${key}">
@@ -3466,7 +3473,11 @@ function pdAblauf(d, ziel){
       <span class="zl">${istWeg ? 'entfällt' : n.length ? ok + '/' + n.length + ' erledigt' : v.length ? 'vorgemerkt' : 'keine Workitems'}</span></button>
       ${pk.length ? `<div class="pd-aps">${pk.map((b, i) => (b.grp && (!i || pk[i - 1].grp !== b.grp) ? `<span class="pd-grp">${esc(b.grp)}</span>` : '') + punkt(b)).join('')}</div>` : ''}
       <div class="pd-wl">${liste}</div>${istLeer && !wis.some(w => w.s === key) ? '<span class="pd-hl">Avatar auf Schritt, Punkt oder Raute ziehen</span>' : ''}</div>`; };
-  r.innerHTML = `<div class="pd-fluss" style="--n:${KP_SCHRITTE.length}">${KP_SCHRITTE.map(schritt).join('')}<svg class="pd-linien" aria-hidden="true"></svg></div>`;
+  /* Seit 14.12.2026 (Maik): CQ-Workitems ohne Schritt (Lesekopie ab KP v3.53.0: cq.frei) als Ablage über der Kette */
+  const vorWi = new Set(vor.filter(v => v.wi != null).map(v => String(v.wi))), frei = cqFrei.filter(f => !vorWi.has(String(f.id)));
+  const ablage = frei.length ? `<div class="pd-cqa"><span class="pd-cqk" title="ClearQuest-Workitems dieses Issues, die noch keinem Schritt zugeordnet sind – auf einen Schritt, Unterpunkt oder eine Raute ziehen">Nicht zugeordnet (CQ) · ${frei.length}</span>${frei.map(f => { const [c, txt] = PD_ST[f.lcs] || PD_ST.new;
+    return `<button type="button" class="pd-w2 pd-cq" style="--c:${c}" data-pd-wi="${esc(f.id)}" data-pd-wk="*|${esc(f.ma || '–')}" title="${esc(f.id + ' · ' + (f.titel || '') + ' · ' + (f.ma || 'ohne Bearbeiter') + ' · ' + txt + ' – auf einen Schritt, Unterpunkt oder eine Raute ziehen')}"><i></i><span>${esc(f.ma ? pdKurz(f.ma) : '–')} · ${esc(f.titel || f.id)}</span><small>${f.h ? nf1.format(+f.h) + 'h' : esc(f.id)}</small></button>`; }).join('')}</div>` : '';
+  r.innerHTML = ablage + `<div class="pd-fluss" style="--n:${KP_SCHRITTE.length}">${KP_SCHRITTE.map(schritt).join('')}<svg class="pd-linien" aria-hidden="true"></svg></div>`;
   pdLinien();
   PD.frisch = '';
   pdAvatare(d);
@@ -3559,10 +3570,10 @@ function pdVormerken(ma, k, p, rolle){
 /* Seit 14.12.2026 (Maik): Workitem ohne Unterpunkt einem Unterpunkt (bzw. seiner Raute) zuordnen.
    Merkt vor ({k,ma,am,p,pn,r?,wi}); der KapazitätenPlaner (ab v3.52.0) setzt den Teil am Workitem. */
 function pdUmhaengen(wi, ma, k, p, rolle){
-  const a = vmAuftrag(); if (!a || wi == null || !k || !p) return;
-  const rev = rolle === 'review', pt = pdPunkte().find(x => x.k === p), wo = (pt ? pt.name : p) + (rev ? ' · Review' : '');
+  const a = vmAuftrag(); if (!a || wi == null || !k) return; p = p || '';
+  const rev = rolle === 'review', pt = p ? pdPunkte().find(x => x.k === p) : null, wo = (pt ? pt.name : p || PD_NAME[k] || k) + (rev ? ' · Review' : '');
   const z = pdZuo(), l = (Array.isArray(z[a.id]) ? z[a.id] : []).filter(v => String(v.wi) !== String(wi));
-  const e = { k, ma, am:new Date().toISOString(), p, pn:pt ? pt.name : p, wi:String(wi) }; if (rev) e.r = 'review';
+  const e = { k, ma:ma || '–', am:new Date().toISOString(), wi:String(wi) }; if (p) { e.p = p; e.pn = pt ? pt.name : p; } if (rev) e.r = 'review';
   l.push(e); z[a.id] = l;
   try { localStorage.setItem(PD_ZUO, JSON.stringify(z)); } catch (er) { pdOk('Speichern fehlgeschlagen'); return; }
   PD.frisch = String(wi); pdBauen();
@@ -3625,12 +3636,14 @@ function pdBinden(){
   addEventListener('pointermove', e => { if (!wz) return;
     if (!wz.g && Math.hypot(e.clientX - wz.x, e.clientY - wz.y) > 6) { wz.g = wz.el.cloneNode(true); wz.g.classList.add('pd-geist'); document.body.appendChild(wz.g); }
     if (!wz.g) return; e.preventDefault(); wz.g.style.left = e.clientX + 'px'; wz.g.style.top = e.clientY + 'px';
-    const t = document.elementFromPoint(e.clientX, e.clientY), zp = t && t.closest('#pdRaster [data-pd-ziel]'), st = zp && zp.closest('.pd-st');
-    const ok = zp && st && st.dataset.pdDrop === wz.k && zp.dataset.pdZiel.split('|')[1], k = ok ? zp.dataset.pdZiel : '';
-    if (k !== wz.z) { ziele(); if (ok) zp.classList.add('ziel'); wz.z = k; } });
+    const t = document.elementFromPoint(e.clientX, e.clientY), zp = t && t.closest('#pdRaster [data-pd-ziel]'), sp = t && t.closest('#pdRaster [data-pd-drop]'), cq = wz.k === '*';
+    /* Zeilen ohne Unterpunkt: nur Unterpunkt/Raute im selben Schritt. CQ-Ablage: jeder Schritt, Unterpunkt oder Raute */
+    const zz = zp && zp.dataset.pdZiel.split('|')[1] && (cq || zp.closest('.pd-st').dataset.pdDrop === wz.k) ? zp : cq && sp && !sp.classList.contains('weg') ? sp : null;
+    const k = zz ? (zz === zp ? zp.dataset.pdZiel : sp.dataset.pdDrop + '||') : '';
+    if (k !== wz.z) { ziele(); if (zz) zz.classList.add('ziel'); wz.z = k; } });
   const wEnde = abbruch => { if (!wz) return; const z = wz; wz = null; ziele(); if (!z.g) return;
     z.g.remove(); pdBinden.gezogen = true; setTimeout(() => { pdBinden.gezogen = false; }, 400);
-    if (abbruch) return; if (z.z) { const [kk, pp, rr] = z.z.split('|'); pdUmhaengen(z.wi, z.ma, kk, pp, rr); } else pdOk('Nur auf einen Unterpunkt oder eine Raute im selben Schritt ziehen'); };
+    if (abbruch) return; if (z.z) { const [kk, pp, rr] = z.z.split('|'); pdUmhaengen(z.wi, z.ma, kk, pp, rr); } else pdOk(z.k === '*' ? 'Auf einen Schritt, Unterpunkt oder eine Raute ziehen' : 'Nur auf einen Unterpunkt oder eine Raute im selben Schritt ziehen'); };
   addEventListener('pointerup', () => wEnde(false));
   addEventListener('pointercancel', () => wEnde(true));
   /* Linien bei Größenänderung neu legen */
