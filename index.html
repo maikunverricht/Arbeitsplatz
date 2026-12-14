@@ -1622,9 +1622,9 @@ dialog.bus-dlg.ia-dlg{max-width:min(780px,94vw)}
    Bewertung bis Abgeschlossen, Zeilen = Bearbeiter, sortiert nach ihrem ersten Schritt.
    Der große Lead-Text und die zweite Uhr entfallen. */
 main{max-width:none}
-.slide > *{max-width:calc(var(--max) - 2 * var(--pad));margin-left:auto;margin-right:auto}
-@media (min-width:1400px){ #s-mein > *{max-width:calc(1880px - 2 * var(--pad))} }
-#s-produktiv > .pd{max-width:none}
+/* Seit 14.12.2026 (Maiks Wunsch): alle Reiter nutzen wie das Dashboard die volle Breite –
+   Büro, Dashboard und jeder Werkzeug-Reiter. Rand bleibt --pad, auf dem Handy unverändert. */
+.slide > *{max-width:none;margin-left:0;margin-right:0}
 #s-produktiv > .pv-buehne,#s-produktiv > #pvWidgets{display:none!important}
 /* Seit 11.12.2026: „Vom Auftrag zum Release“ (Kacheln, Meine Aufträge, Ablauf) entfällt im Dashboard – Werkzeuge im Dock, Ablauf im Dashboard */
 #s-produktiv > .fa-leiste,#s-produktiv > #kpAuf,#s-produktiv > #gridProd,#s-produktiv > #vModell{display:none!important}
