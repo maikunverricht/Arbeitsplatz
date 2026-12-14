@@ -3183,8 +3183,11 @@ function pdKapazitaet(d){
 /* Ziele der Uhr: meine Issues (aus der Lesekopie) und eigene Aufträge der Zeiterfassung */
 function pdZiele(d){
   const ich = d && d.angemeldet, akt = UI_VM.auftrag;
-  const iss = d ? d.auftraege.filter(a => (ich && (a.beteiligt || []).some(b => pdGleich(b, ich))) || a.id === akt) : [];
-  iss.sort((a, b) => (b.id === akt) - (a.id === akt) || (b.imV - a.imV) || String(a.id).localeCompare(String(b.id)));
+  /* Seit 14.12.2026: wie die Uhr erst meine Issues, dann alle übrigen offenen (sonst greift die Wahl dort nicht) */
+  const mein = a => (ich && (a.beteiligt || []).some(b => pdGleich(b, ich))) || a.id === akt;
+  const zu = a => /^(closed|canceled|cancelled|resolved)$/i.test(a.lcs || '') || (a.stand && a.stand.phase === 'fertig');
+  const iss = d ? d.auftraege.filter(a => a && a.id && (mein(a) || !zu(a))) : [];
+  iss.sort((a, b) => (mein(b) - mein(a)) || (b.id === akt) - (a.id === akt) || (b.imV - a.imV) || String(a.id).localeCompare(String(b.id)));
   let acc = []; try { acc = (JSON.parse(localStorage.getItem('ptool_accounts') || '[]') || []).filter(a => a && a.number && a.active !== false); } catch (e) {}
   return iss.map(a => ({ art:'issue', id:a.id, a })).concat(acc.map(a => ({ art:'konto', id:'ACC:' + a.number, k:a })));
 }
@@ -6174,11 +6177,16 @@ if (byId[startId]) {
   /* Bögen: rechts meine Issues, links eigene Aufträge. Seit 11.12.2026 feste Reihenfolge (Maik: beim
      Durchscrollen darf sich nichts umsortieren); das aktive Issue wird beim Öffnen nur angesteuert. */
   function issues(){
-    var d = plan(), n = ich(); if (!d || !n) return [];
+    var d = plan(), n = ich(); if (!d) return [];
     var ak = lies('wb-aktiver-auftrag', null), akId = ak && ak.id ? String(ak.id) : '';
-    return d.auftraege.filter(function(a){ return (a.beteiligt || []).some(function(b){ return gleich(b, n); }) || a.id === akId; })
-      .map(function(a){ var st = a.stand && (a.stand.text || a.stand.k);
-        return { id:String(a.id), wi:wiFuer(a, n), titel:a.titel || a.id, sub:a.id + (st ? ' · ' + st : ''), c:'#63D9C4' }; });
+    /* Seit 14.12.2026 (Maik): erst meine Issues, dahinter alle übrigen offenen Issues der Planung (gedämpft) */
+    var mein = function(a){ return (n && (a.beteiligt || []).some(function(b){ return gleich(b, n); })) || String(a.id) === akId; };
+    var zu = function(a){ return /^(closed|canceled|cancelled|resolved)$/i.test(a.lcs || '') || (a.stand && a.stand.phase === 'fertig'); };
+    var eintrag = function(a, m){ var st = a.stand && (a.stand.text || a.stand.k);
+      return { id:String(a.id), wi:m ? wiFuer(a, n) : '', titel:a.titel || a.id, sub:a.id + (st ? ' · ' + st : '') + (m ? '' : ' · nicht meins'), c:m ? '#63D9C4' : '#6F8796', mein:m }; };
+    var l = d.auftraege.filter(function(a){ return a && a.id; });
+    return l.filter(mein).map(function(a){ return eintrag(a, true); })
+      .concat(l.filter(function(a){ return !mein(a) && !zu(a); }).map(function(a){ return eintrag(a, false); }));
   }
   function auftraege(){
     return lies(ACC, []).filter(function(a){ return a && a.number && a.active !== false; }).map(function(a){
@@ -6207,6 +6215,7 @@ if (byId[startId]) {
     + '.wbz-werk{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;user-select:none}'
     + '.wbz-bogen{position:relative;height:calc(var(--r)*2 + 24px);min-width:0;outline:none}'
     + '.wbz-bt{position:absolute;top:8px;font:500 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#8E99A6;white-space:nowrap}'
+    + '.wbz-nr{letter-spacing:.06em;color:#6F7A86;pointer-events:auto}'
     + '.wbz-bogen.r .wbz-bt{left:22px}.wbz-bogen.l .wbz-bt{right:22px}'
     + '.wbz-leer{position:absolute;top:50%;transform:translateY(-50%);max-width:220px;font-size:12.5px;color:#8E99A6}.wbz-bogen.r .wbz-leer{left:18px}.wbz-bogen.l .wbz-leer{right:18px;text-align:right}'
     + '.wbz-pt{position:absolute;top:50%;display:flex;align-items:center;gap:10px;width:min(230px,100%);padding:5px 9px;border:0;border-radius:13px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;'
@@ -6290,9 +6299,9 @@ if (byId[startId]) {
     if (!B[S.seite].length && B[S.seite === 'r' ? 'l' : 'r'].length) S.seite = S.seite === 'r' ? 'l' : 'r';
     ['l', 'r'].forEach(function(s){
       var box = I.feld.querySelector('.wbz-bogen.' + s), L = B[s];
-      box.innerHTML = '<span class="wbz-bt">' + (s === 'r' ? 'Meine Issues' : 'Eigene Aufträge') + '</span>' + (L.length ? L.map(function(x, i){
+      box.innerHTML = '<span class="wbz-bt">' + (s === 'r' ? 'Issues' : 'Eigene Aufträge') + (L.length > 1 ? ' <span class="wbz-nr"></span>' : '') + '</span>' + (L.length ? L.map(function(x, i){
         return '<button type="button" class="wbz-pt" data-s="' + s + '" data-i="' + i + '" role="option" style="--c:' + x.c + '" title="' + esc(x.titel + ' – ' + x.sub) + '"><i></i><span><b>' + esc(x.titel) + '</b><small>' + esc(x.sub) + '</small></span></button>'; }).join('')
-        : '<p class="wbz-leer">' + (s === 'r' ? (plan() ? (ich() ? 'Keine Issues mit dir.' : 'Im KapazitätenPlaner anmelden.') : 'KapazitätenPlaner einmal öffnen.') : 'Eigene Aufträge legst du in der Zeiterfassung an (⚙).') + '</p>');
+        : '<p class="wbz-leer">' + (s === 'r' ? (plan() ? (ich() ? 'Keine offenen Issues.' : 'Im KapazitätenPlaner anmelden.') : 'KapazitätenPlaner einmal öffnen.') : 'Eigene Aufträge legst du in der Zeiterfassung an (⚙).') + '</p>');
     });
     lage(I);
   }
@@ -6312,6 +6321,10 @@ if (byId[startId]) {
         p.style.opacity = sicht ? String(1 - ad * .22) : '0';
         p.style.pointerEvents = sicht ? 'auto' : 'none'; p.style.zIndex = String(10 - ad);
       });
+      var nr = feld.querySelector('.wbz-bogen.' + s + ' .wbz-nr'), L = I.B[s];
+      if (nr) { var mn = s === 'r' ? L.filter(function(x){ return x.mein; }).length : L.length;
+        nr.textContent = '· ' + (S[s] + 1) + ' / ' + L.length;
+        nr.title = s === 'r' ? mn + ' mit dir, ' + (L.length - mn) + ' weitere offene · blättern mit dem Mausrad' : 'blättern mit dem Mausrad'; }
     });
     stand(I);
     /* Scrollen und Pfeiltasten blättern nur; übernommen wird erst per Klick oder Enter */
