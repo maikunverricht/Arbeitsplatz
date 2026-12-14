@@ -1854,6 +1854,18 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
 .pd-rt.r-started i{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,var(--glass-2))}
 .pd-rt.r-blocked i{border-color:#F07067;background:color-mix(in srgb,#F07067 14%,var(--glass-2))}
 .pd-rt.r-new i{border-style:dashed}
+/* Seit 14.12.2026 (Maik): Status des Unterpunkts aus seinen Workitems – new · started · closed */
+.pd-sx{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;margin-top:2px;font:600 9.5px/1 var(--mono);letter-spacing:.04em;color:var(--text-3)}
+.pd-sx::before{content:"";width:8px;height:8px;border-radius:50%;box-sizing:border-box;border:1.5px solid currentColor;flex:none}
+.pd-sx.s-started{color:var(--amber)}.pd-sx.s-started::before{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.pd-sx.s-closed{color:#2FB27A}.pd-sx.s-closed::before{background:currentColor}
+.pd-sx.s-blocked{color:#F07067}.pd-sx.s-blocked::before{background:currentColor;border-radius:2px}
+.pd-ap.s-started{background:color-mix(in srgb,var(--amber) 9%,var(--glass-2))}
+.pd-ap.s-closed{background:color-mix(in srgb,#2FB27A 10%,var(--glass-2))}
+.pd-ap.s-closed .pd-apt b{color:var(--text-2)}
+.pd-ap.s-blocked{background:color-mix(in srgb,#F07067 9%,var(--glass-2))}
+.pd-stl{display:inline-flex;align-items:center;gap:10px;margin-left:6px;padding:3px 10px;border-left:1px solid var(--line)}
+.pd-stl .pd-sx{margin:0}
 .pd-st{position:relative;display:flex;flex-direction:column;gap:6px;border-radius:16px;padding:12px 10px 10px;min-height:150px;min-width:0;background:color-mix(in srgb,var(--text) 4%,transparent);border:1.5px solid transparent;transition:border-color .15s,background .15s}
 .pd-st.stand{background:color-mix(in srgb,var(--amber) 12%,transparent);border-color:color-mix(in srgb,var(--amber) 60%,transparent)}
 .pd-st.leer{border:1.5px dashed color-mix(in srgb,var(--text) 18%,transparent);background:none}
@@ -3155,6 +3167,7 @@ try { const u = JSON.parse(localStorage.getItem('wb-produktiv-dash') || 'null') 
 const pdMerken = () => { try { localStorage.setItem('wb-produktiv-dash', JSON.stringify({ kap:PD.kap, nf:PD.nf })); } catch (e) {} };
 const PD_ZUO = 'wb-produktiv-zuordnung', PD_ZIEL = 'wb-produktiv-zeitziel';
 const PD_NAME = { EIN:'Eingang & Bewertung', ABS:'Abgeschlossen' };
+const PD_ST_TXT = { new:'new', started:'started', closed:'closed', blocked:'blocked' };
 const PD_ST = { closed:['#5BD39A','erledigt'], started:['var(--amber)','in Arbeit'], blocked:['#F07067','blockiert'], new:['#F07067','offen'], canceled:['var(--text-3)','abgebrochen'] };
 const pdGleich = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 const pdHue = n => { let h = 0; for (const c of String(n || '')) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
@@ -3409,6 +3422,11 @@ function pdAblauf(d, ziel){
   const vfWeg = iaWeg(a.id), alleP = pdPunkte(), punkte = k => alleP.filter(b => b.key === k && !vfWeg.has(b.vf || b.k));
   /* Bearbeiter am Ablaufpunkt (Arbeit) bzw. an seiner Raute (Review) – Workitems mit Teil aus dem Planer und Vormerkungen */
   const amPunkt = (key, pk, rev) => wis.filter(w => w.s === key && w.p === pk && !!w.rev === rev);
+  /* Seit 14.12.2026 (Maik): Status des Unterpunkts bzw. seines Reviews aus seinen Workitems (lcs der Lesekopie):
+     alle erledigt → closed; eins blockiert → blocked; eins begonnen oder teils erledigt → started; sonst new. */
+  const pdSt = l => { const x = l.filter(w => !w.vor && w.lcs !== 'canceled'); if (!x.length) return '';
+    if (x.every(w => w.lcs === 'closed')) return 'closed'; if (x.some(w => w.lcs === 'blocked')) return 'blocked';
+    return x.some(w => w.lcs === 'started' || w.lcs === 'closed') ? 'started' : 'new'; };
   const pav = l => l.slice(0, 3).map(w => { const [c] = w.vor ? ['var(--teal)'] : PD_ST[w.lcs] || PD_ST.new;
     return w.vor ? `<span class="pd-pa vor${w.id === PD.frisch ? ' frisch' : ''}" role="button" tabindex="0" data-pd-weg="${esc(w.s)}|${esc(w.ma)}|${esc(w.p)}|${w.rev ? 'review' : ''}" style="--c:${c}" title="${esc(w.ma)} vorgemerkt – klicken entfernt die Vormerkung">${pdAv(w.ma, 'k')}</span>`
       : `<span class="pd-pa" style="--c:${c}" title="${esc(w.ma + ' · ' + w.id + ' · ' + (PD_ST[w.lcs] || PD_ST.new)[1])}">${pdAv(w.ma, 'k')}</span>`; }).join('') + (l.length > 3 ? `<span class="pd-pa mehr">+${l.length - 3}</span>` : '');
@@ -3419,11 +3437,12 @@ function pdAblauf(d, ziel){
     if (b.k === 'ia') { const x = iaStand(a.id); z = `<em class="pd-ia ${x.fertig ? 'pd-ia-ok' : x.ok ? 'pd-ia-teil' : 'pd-ia-offen'}">${x.ok}/${x.n}</em>`; }
     else if (b.konzept) z = '<em class="pd-ia">Details offen</em>';
     const arb = ziel ? amPunkt(b.key, b.k, false) : [], rvw = b.rev ? amPunkt(b.key, b.k, true) : [];
-    const rs = rvw.length ? (rvw.find(x => !x.vor) || {}).lcs || '' : '', r0 = rvw[0];
-    const raute = b.rev ? `<span class="pd-rt${rs ? ' r-' + rs : ''}${r0 && r0.vor ? ' vor' : ''}${r0 && r0.id === PD.frisch ? ' frisch' : ''}" data-pd-ziel="${b.key}|${b.k}|review" title="${esc('Review ' + b.name + (b.revW ? ' · ' + b.revW : '') + (rvw.length ? ' · ' + rvw.map(x => x.ma + (x.vor ? ' (vorgemerkt)' : '')).join(', ') : ' · Reviewer offen – Avatar auf die Raute ziehen'))}"${r0 && r0.vor ? ` data-pd-weg="${esc(b.key)}|${esc(r0.ma)}|${esc(b.k)}|review"` : ''}><i></i><b>R</b>${rvw.length ? `<span class="pd-pas pd-pe">${pav(rvw)}</span>` : ''}</span>` : '';
+    const rs = pdSt(rvw), as = pdSt(arb), r0 = rvw[0];
+    const stx = (l, st) => st ? ' · ' + PD_ST_TXT[st] + (l.filter(x => !x.vor).length > 1 ? ' (' + l.filter(x => !x.vor && x.lcs === 'closed').length + '/' + l.filter(x => !x.vor && x.lcs !== 'canceled').length + ' erledigt)' : '') : '';
+    const raute = b.rev ? `<span class="pd-rt${rs ? ' r-' + rs : ''}${r0 && r0.vor ? ' vor' : ''}${r0 && r0.id === PD.frisch ? ' frisch' : ''}" data-pd-ziel="${b.key}|${b.k}|review" title="${esc('Review ' + b.name + (b.revW ? ' · ' + b.revW : '') + stx(rvw, rs) + (rvw.length ? ' · ' + rvw.map(x => x.ma + (x.vor ? ' (vorgemerkt)' : '')).join(', ') : ' · Reviewer offen – Avatar auf die Raute ziehen'))}"${r0 && r0.vor ? ` data-pd-weg="${esc(b.key)}|${esc(r0.ma)}|${esc(b.k)}|review"` : ''}><i></i><b>R</b>${rvw.length ? `<span class="pd-pas pd-pe">${pav(rvw)}</span>` : ''}</span>` : '';
     const art = form === 'ereignis' ? 'Ereignis' : (b.nr ? String(b.nr).padStart(2, '0') + ' · ' : '') + (b.art || '');
-    return `<div class="pd-ap${form ? ' ' + form : ''}${auf ? '' : ' aus'}" role="button" tabindex="0" style="--c:${(w && PV_FARBE[b.id]) || 'var(--text-3)'}" data-pd-vf="${b.k}"${ziel ? ` data-pd-ziel="${b.key}|${b.k}|"` : ''} title="${esc((b.titel ? b.titel + ' – ' : '') + (b.k === 'ia' ? 'Impact-Analyse bearbeiten' : auf ? b.name + ' im Werkzeug öffnen' : b.name) + (ziel ? ' · Avatar hierher ziehen' : ''))}">
-      <span class="fa-ic pd-ic">${w ? (w.zeichen || PLUS) : PLUS}</span><span class="pd-apt"><small>${esc(art)}</small><b>${esc(b.name)}</b>${z}</span>${arb.length ? `<span class="pd-pas pd-pe${b.rev ? ' mr' : ''}">${pav(arb)}</span>` : ''}${raute}</div>`; };
+    return `<div class="pd-ap${form ? ' ' + form : ''}${auf ? '' : ' aus'}${as ? ' s-' + as : ''}" role="button" tabindex="0" style="--c:${(w && PV_FARBE[b.id]) || 'var(--text-3)'}" data-pd-vf="${b.k}"${ziel ? ` data-pd-ziel="${b.key}|${b.k}|"` : ''} title="${esc((b.titel ? b.titel + ' – ' : '') + (as ? 'Status' + stx(arb, as).slice(2) + ' – ' : '') + (b.k === 'ia' ? 'Impact-Analyse bearbeiten' : auf ? b.name + ' im Werkzeug öffnen' : b.name) + (ziel ? ' · Avatar hierher ziehen' : ''))}">
+      <span class="fa-ic pd-ic">${w ? (w.zeichen || PLUS) : PLUS}</span><span class="pd-apt"><small>${esc(art)}</small><b>${esc(b.name)}</b>${as ? `<span class="pd-sx s-${as}">${PD_ST_TXT[as]}</span>` : ''}${z}</span>${arb.length ? `<span class="pd-pas pd-pe${b.rev ? ' mr' : ''}">${pav(arb)}</span>` : ''}${raute}</div>`; };
   const schritt = s => {
     const key = s.k, pk = punkte(key), istWeg = weg.has(key) || !pk.length;
     const n = wis.filter(w => w.s === key && !w.vor), ok = n.filter(w => w.lcs === 'closed').length, v = wis.filter(w => w.s === key && w.vor && !w.p);
@@ -3480,7 +3499,8 @@ const pdVorId = (k, ma, p, rev) => 'vor:' + k + ':' + ma + ':' + (p || '') + ':'
 const PD_LIN = [['fluss', 'Fluss der Arbeit', 'var(--amber)', ''], ['review', 'Review · n.i.O.', '#F07067', 'gestr'], ['rueck', 'Fehler aus Test', 'var(--lila,#9b7bf0)', 'gestr']];
 function pdLinien(){
   const f = document.querySelector('#pdRaster .pd-fluss'), svg = f && f.querySelector('svg.pd-linien'), aus = vfAus();
-  $('#pdLin').innerHTML = PD_LIN.map(([k, t, c, g]) => `<button type="button" data-pd-lin="${k}" aria-pressed="${!aus.includes(k)}" style="--c:${c}"><i class="${g}"></i>${t}</button>`).join('');
+  $('#pdLin').innerHTML = PD_LIN.map(([k, t, c, g]) => `<button type="button" data-pd-lin="${k}" aria-pressed="${!aus.includes(k)}" style="--c:${c}"><i class="${g}"></i>${t}</button>`).join('')
+    + `<span class="pd-stl" title="Status der Unterpunkte aus ihren Workitems">${['new', 'started', 'closed'].map(k => `<span class="pd-sx s-${k}">${PD_ST_TXT[k]}</span>`).join('')}</span>`;
   if (!svg) return;
   svg.setAttribute('width', 0); svg.setAttribute('height', 0);
   const o = f.getBoundingClientRect(), W = f.scrollWidth, H = f.scrollHeight;
