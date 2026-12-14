@@ -5467,8 +5467,27 @@ const SLIDE_LS = 'wb-arbeitsplatz-ansicht';
 /* Vor dem Aufbau des Docks lesen – das Dock schreibt beim Start die erste Ansicht hinein. */
 const ansGemerkt = store.get(SLIDE_LS);
 function slideIdx(){ return Math.round(slidesEl.scrollLeft / Math.max(1, slidesEl.clientWidth)); }
+/* Seit 14.12.2026: Nachbarn gleiten wie beim Wischen hinüber. Weiter
+   entfernte Reiter werden nicht mehr durchgescrollt, sondern ruhig
+   übergeblendet: alter Reiter kurz aus, Sprung, neuer Reiter ein.
+   Nur Deckkraft – ein transform würde feste Werkzeugfenster verschieben.
+   Bei reduzierter Bewegung: sofortiger Sprung. Wischen bleibt unberührt. */
+let blendeNr = 0;
 function zuSlide(k, glatt = true){
-  slidesEl.scrollTo({ left: k * slidesEl.clientWidth, behavior: glatt && !reduce ? 'smooth' : 'auto' });
+  const w = Math.max(1, slidesEl.clientWidth), weit = Math.abs(k - slideIdx()) > 1;
+  const springen = () => slidesEl.scrollTo({ left: k * w, behavior:'auto' });
+  blendeNr++;
+  slidesEl.getAnimations().forEach(a => a.cancel());
+  if (!glatt || reduce || !slidesEl.animate) { springen(); return; }
+  if (!weit) { slidesEl.scrollTo({ left: k * w, behavior:'smooth' }); return; }
+  const nr = blendeNr;
+  const aus = slidesEl.animate([{ opacity:1 }, { opacity:0 }], { duration:110, easing:'ease-in', fill:'forwards' });
+  aus.onfinish = () => {
+    if (nr !== blendeNr) return;
+    springen();
+    slidesEl.animate([{ opacity:0 }, { opacity:1 }], { duration:220, easing:'cubic-bezier(.2,.8,.2,1)' });
+    aus.cancel();
+  };
 }
 
 /* ───────── Meniskus-Dock ─────────
