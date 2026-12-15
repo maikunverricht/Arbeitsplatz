@@ -1088,7 +1088,7 @@ button.vf-b:hover::after{opacity:1}
 .pv-wahl-l{display:grid;gap:4px;max-height:320px;overflow:auto;margin:0 -4px;padding:0 4px}
 .pv-iwahl .pv-wahl-i{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:baseline;width:100%;height:auto;min-height:44px;padding:7px 10px;border-radius:14px;text-align:left;font:inherit}
 .pv-iwahl .pv-wahl-i .id{font:600 11.5px/1.3 var(--mono);color:var(--text-3)}
-.pv-iwahl .pv-wahl-i b{font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-iwahl .pv-wahl-i b{font-size:13px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
 .pv-iwahl .pv-wahl-i span.st{grid-column:2;font-size:11.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pv-iwahl .pv-wahl-i[aria-selected="true"]{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 12%,var(--glass-2))}
 .pv-iwahl .pv-wahl-i:hover{border-color:var(--amber)}
@@ -3049,7 +3049,7 @@ function pvWahlBauen(){
   const stTxt = x => x.stand && x.stand.text ? x.stand.text : x.stand && x.stand.k ? x.stand.k + (x.stand.phase === 'review' ? ' · Review' : '') : 'noch kein Stand';
   box.innerHTML = `<div class="pv-sb-kopf"><b>Issue wählen</b><small>${meine.length} mit dir</small></div>
     <div class="pv-wahl-l">${meine.map(x => `<button type="button" role="option" class="pv-wahl-i" data-pv-issue="${esc(x.id)}" aria-selected="${x.id === akt}">
-      <span class="id">${esc(x.id)}</span><b title="${esc(x.titel || '')}">${esc(x.titel || '')}</b><span class="st">${esc(stTxt(x))}</span></button>`).join('')
+      <span class="id">${esc(x.id)}</span><b title="${esc(x.titel || '')}">${esc(window.WBZeit && WBZeit.kurz ? WBZeit.kurz(x.titel, x.id) : x.titel || '')}</b><span class="st">${esc(stTxt(x))}</span></button>`).join('')
       || '<p class="rd-s">Keine Issues, an denen du beteiligt bist.</p>'}</div>
     ${akt ? '<button type="button" class="pv-wahl-weg" data-pv-issue="">Auswahl aufheben</button>' : ''}`;
   box.querySelectorAll('[data-pv-issue]').forEach(b => b.addEventListener('click', () => { pvWahlZeigen(false); vmAuftragWaehlen(b.dataset.pvIssue); }));
@@ -6262,14 +6262,22 @@ if (byId[startId]) {
   function hm(sek){ var m = Math.max(0, Math.round(sek / 60)); return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); }
   function hms(sek){ sek = Math.max(0, Math.round(sek)); var p = function(n){ return ('0' + n).slice(-2); }; return p(Math.floor(sek / 3600)) + ':' + p(Math.floor(sek % 3600 / 60)) + ':' + p(sek % 60); }
   function gleich(a, b){ return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
+  /* Seit 15.12.2026 (Maik): Issue-Titel an der Uhr kurz, ohne vorangestellte RQONE-Nummer bzw. Issue-ID */
+  function kurz(t, id){
+    var s = String(t == null ? '' : t).trim(), roh = s, i = String(id || '').trim();
+    if (i && s.toLowerCase().indexOf(i.toLowerCase()) === 0) s = s.slice(i.length);
+    s = s.replace(/^[\s\[\(]*RQ\s*ONE[\s#_\-]*\d+[\]\)]?/i, '').replace(/[\s\[\(]*\bRQ\s*ONE[\s#_\-]*\d+[\]\)]?/ig, ' ')
+      .replace(/^[\s:;,.\-–—|·_\/]+/, '').replace(/\s{2,}/g, ' ').trim();
+    return s || roh || i;
+  }
   function plan(){ var d = lies(KP, null); return d && Array.isArray(d.auftraege) ? d : null; }
   function ich(){ var d = plan(); if (d && d.angemeldet) return d.angemeldet; var l = lies('ptool_login_tag', null); return l && l.n && l.tag === tag(Date.now()) ? l.n : ''; }
   function titelVon(id){
     id = String(id || '');
     if (id.indexOf('ACC:') === 0){ var a = lies(ACC, []).filter(function(x){ return x && 'ACC:' + x.number === id; })[0]; return a ? a.label || a.number : id.slice(4); }
     var d = plan(), z = d && d.zeit && d.zeit.wis ? d.zeit.wis.filter(function(w){ return String(w.id) === id; })[0] : null;
-    if (z) return z.t || id;
-    var a2 = d ? d.auftraege.filter(function(x){ return x.id === id; })[0] : null; return a2 ? a2.titel || id : id;
+    if (z) return kurz(z.t, id) || id;
+    var a2 = d ? d.auftraege.filter(function(x){ return x.id === id; })[0] : null; return a2 ? kurz(a2.titel, id) || id : id;
   }
 
   /* Was läuft gerade? Der Timer der Zeiterfassung, danach noch nicht übernommene Starts und Stopps. */
@@ -6278,7 +6286,7 @@ if (byId[startId]) {
     if (a && a.segments && a.segments.length) {
       var l = a.segments[a.segments.length - 1], sek = 0;
       a.segments.forEach(function(s){ sek += Math.max(0, ((s.to == null ? Date.now() : s.to) - s.from) / 1000); });
-      if (l && l.to == null) z = { id:String(a.wiId), titel:a.wiTitle || titelVon(a.wiId), sek:sek };
+      if (l && l.to == null) z = { id:String(a.wiId), titel:a.wiTitle ? kurz(a.wiTitle, a.wiId) : titelVon(a.wiId), sek:sek };
     }
     offen().forEach(function(x){
       if (x.stop) z = null;
@@ -6313,7 +6321,7 @@ if (byId[startId]) {
     var mein = function(a){ return (n && (a.beteiligt || []).some(function(b){ return gleich(b, n); })) || String(a.id) === akId; };
     var zu = function(a){ return /^(closed|canceled|cancelled|resolved)$/i.test(a.lcs || '') || (a.stand && a.stand.phase === 'fertig'); };
     var eintrag = function(a, m){ var st = a.stand && (a.stand.text || a.stand.k);
-      return { id:String(a.id), wi:m ? wiFuer(a, n) : '', titel:a.titel || a.id, sub:a.id + (st ? ' · ' + st : '') + (m ? '' : ' · nicht meins'), c:m ? '#63D9C4' : '#6F8796', mein:m }; };
+      return { id:String(a.id), wi:m ? wiFuer(a, n) : '', titel:kurz(a.titel, a.id) || a.id, voll:a.titel || a.id, sub:a.id + (st ? ' · ' + st : '') + (m ? '' : ' · nicht meins'), c:m ? '#63D9C4' : '#6F8796', mein:m }; };
     var l = d.auftraege.filter(function(a){ return a && a.id; });
     return l.filter(mein).map(function(a){ return eintrag(a, true); })
       .concat(l.filter(function(a){ return !mein(a) && !zu(a); }).map(function(a){ return eintrag(a, false); }));
@@ -6352,9 +6360,9 @@ if (byId[startId]) {
     + 'transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s}'
     + '.wbz-bogen.r .wbz-pt{left:0;transform-origin:0 50%}.wbz-bogen.l .wbz-pt{right:0;flex-direction:row-reverse;text-align:right;transform-origin:100% 50%}'
     + '.wbz-pt i{flex:none;width:11px;height:11px;border-radius:50%;border:2px solid var(--c);background:#0A0E14}'
-    + '.wbz-pt span{min-width:0;line-height:1.25}.wbz-pt b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.wbz-pt span{min-width:0;line-height:1.25}.wbz-pt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13.5px;font-weight:600;line-height:1.22;white-space:normal;overflow:hidden;overflow-wrap:anywhere}'
     + '.wbz-pt small{display:block;font:500 11px "JetBrains Mono",ui-monospace,monospace;color:#8E99A6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-    + '.wbz-pt.vorn b{font-size:15px;font-weight:800}.wbz-bogen.an .wbz-pt.vorn{background:color-mix(in srgb,var(--c) 11%,transparent)}'
+    + '.wbz-pt.vorn b{font-size:15px;font-weight:800;-webkit-line-clamp:3}.wbz-bogen.an .wbz-pt.vorn{background:color-mix(in srgb,var(--c) 11%,transparent)}'
     + '.wbz-bogen.an .wbz-pt.vorn i{background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent),0 0 16px var(--c)}'
     + '.wbz-bogen:not(.an) .wbz-pt.vorn b{font-weight:600}'
     /* Uhr */
@@ -6371,7 +6379,7 @@ if (byId[startId]) {
     + '.wbz-zu{display:inline-flex;align-items:center;gap:6px;font:500 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#8E99A6}'
     + '.wbz-zu i{width:7px;height:7px;border-radius:50%;background:#8E99A6}.wbz-orb.an .wbz-zu{color:#63D9C4}.wbz-orb.an .wbz-zu i{background:#E8646E;box-shadow:0 0 10px #E8646E}'
     + '.wbz-zeit{font:500 34px/1.1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:-.03em;margin:4px 0 2px;font-variant-numeric:tabular-nums}.wbz-zeit small{font-size:.45em;color:#A7B1BC}'
-    + '.wbz-seit{margin:0 auto 10px;max-width:190px;font-size:12px;line-height:1.3;color:#A7B1BC;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}'
+    + '.wbz-seit{margin:0 auto 10px;max-width:200px;font-size:12px;line-height:1.3;color:#A7B1BC;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}'
     + '.wbz-feld button.k{min-height:34px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:transparent;color:inherit;padding:5px 14px;font:600 13px "Archivo",Arial,sans-serif;cursor:pointer}'
     + '.wbz-feld button.k.voll{background:#F2B33D;border-color:#F2B33D;color:#12171F}.wbz-feld button.k.stopp{background:#E8646E;border-color:#E8646E;color:#fff}'
     + '.wbz-feld button.k:disabled{opacity:.45;cursor:default}'
@@ -6430,7 +6438,7 @@ if (byId[startId]) {
     ['l', 'r'].forEach(function(s){
       var box = I.feld.querySelector('.wbz-bogen.' + s), L = B[s];
       box.innerHTML = '<span class="wbz-bt">' + (s === 'r' ? 'Issues' : 'Eigene Aufträge') + (L.length > 1 ? ' <span class="wbz-nr"></span>' : '') + '</span>' + (L.length ? L.map(function(x, i){
-        return '<button type="button" class="wbz-pt" data-s="' + s + '" data-i="' + i + '" role="option" style="--c:' + x.c + '" title="' + esc(x.titel + ' – ' + x.sub) + '"><i></i><span><b>' + esc(x.titel) + '</b><small>' + esc(x.sub) + '</small></span></button>'; }).join('')
+        return '<button type="button" class="wbz-pt" data-s="' + s + '" data-i="' + i + '" role="option" style="--c:' + x.c + '" title="' + esc((x.voll || x.titel) + ' – ' + x.sub) + '"><i></i><span><b>' + esc(x.titel) + '</b><small>' + esc(x.sub) + '</small></span></button>'; }).join('')
         : '<p class="wbz-leer">' + (s === 'r' ? (plan() ? (ich() ? 'Keine offenen Issues.' : 'Im KapazitätenPlaner anmelden.') : 'KapazitätenPlaner einmal öffnen.') : 'Eigene Aufträge legst du in der Zeiterfassung an (⚙).') + '</p>');
     });
     lage(I);
@@ -6470,9 +6478,9 @@ if (byId[startId]) {
     orb.className = 'wbz-orb' + (z ? ' an' : ''); orb.style.setProperty('--p', Math.min(1, sek / soll()).toFixed(3));
     orb.querySelector('.wbz-zu span').textContent = z ? (z.vor ? 'läuft · vorgemerkt' : 'läuft') : 'Uhr steht';
     orb.querySelector('.wbz-zeit').innerHTML = z ? hms(z.sek) : hm(sek) + '<small> h</small>';
-    var le = laufEintrag(I, z), anders = !!(z && zi && !istLauf(z, zi)), wt = z ? (le ? (le.id && le.id !== le.titel ? le.id + ' · ' : '') + le.titel : (z.auftrag ? z.auftrag + ' · ' : '') + (z.titel || z.id)) : '';
+    var le = laufEintrag(I, z), anders = !!(z && zi && !istLauf(z, zi)), wt = z ? (le ? le.titel : kurz(z.titel || z.id, z.auftrag) || z.id) : '';
     orb.querySelector('.wbz-seit').textContent = z ? wt : zi ? '▶ ' + zi.titel : 'heute gebucht';
-    orb.querySelector('.wbz-seit').title = z ? 'Läuft auf ' + wt : '';
+    orb.querySelector('.wbz-seit').title = z ? 'Läuft auf ' + (le && le.voll ? le.voll : wt) : zi ? zi.voll || zi.titel : '';
     [].slice.call(feld.querySelectorAll('.wbz-pt')).forEach(function(p){ var x = I.B[p.dataset.s][+p.dataset.i]; p.classList.toggle('lauf', istLauf(z, x)); });
     var b = feld.querySelector('[data-los]'), wb = feld.querySelector('[data-wechsel]');
     b.className = 'k ' + (z ? 'stopp' : 'voll') + (anders ? ' klein' : ''); b.textContent = z ? '■ Stoppen' : '▶ Starten'; b.disabled = !z && !zi;
@@ -6634,7 +6642,7 @@ if (byId[startId]) {
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   window.WBZeit = { auf:auf, zu:zu, laeuft:laeuft, offen:function(){ return !!ov.feld; }, einbetten:einbetten,
     /* seit 11.12.2026 fürs Produktiv-Dashboard */
-    ziele:function(){ return { issues:issues(), auftraege:auftraege() }; }, starten:starten, stoppen:stoppen, heuteSek:heuteSek, soll:soll };
+    ziele:function(){ return { issues:issues(), auftraege:auftraege() }; }, kurz:kurz, starten:starten, stoppen:stoppen, heuteSek:heuteSek, soll:soll };
 })();
 /* ═══ WBZeit-Ende */</script>
 </body>
