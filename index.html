@@ -1732,7 +1732,39 @@ button.pdw-z:hover,button.pdw-z[aria-expanded=true]{background:color-mix(in srgb
 .pd-feld{position:relative;padding:92px 0 24px;min-width:0}
 /* Seit 15.12.2026 (Maik): Planungsdatei laden über der Uhr */
 .pd-mitte{position:relative}
-.pd-datei{position:absolute;z-index:4;left:50%;top:4px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;width:max-content;max-width:100%}
+.pd-datei{position:relative;z-index:4;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:14px auto -64px;width:max-content;max-width:100%}
+/* Ideensonne (wie die Mitte des IdeaHub) mit wechselnden Kerngedanken links und rechts */
+.pd-sonne{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(10px,1.4vw,26px);padding-top:4px}
+.pd-sb{--s:clamp(150px,10.5vw,184px);position:relative;width:var(--s);height:var(--s);border-radius:50%;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  background:radial-gradient(circle at 34% 28%,#FFF4D6 0%,#F6CF6E 38%,#E9A92E 78%,#D9931C 100%);box-shadow:0 18px 40px -14px rgba(217,147,28,.55),inset 0 -8px 22px rgba(160,96,8,.25),inset 0 6px 16px rgba(255,255,255,.55)}
+.pd-sb::before{content:"";position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(246,207,110,.35) 55%,transparent 72%);z-index:-1;animation:pdGlut 6s ease-in-out infinite}
+@keyframes pdGlut{50%{transform:scale(1.06);opacity:.7}}
+.pd-st0{border:0;background:none;padding:0;font-family:inherit;font-weight:800;font-size:clamp(17px,1.2vw,21px);line-height:1;color:#1B1406;cursor:pointer;letter-spacing:-.01em}
+.pd-sb input{width:calc(var(--s) + 26px);max-width:none;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.92);color:#1B1406;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;min-height:34px;box-shadow:0 4px 12px -6px rgba(120,70,0,.4);text-align:center}
+.pd-sb input::placeholder{color:#8a7a5a}
+.pd-sb input:focus{outline:2px solid #fff;outline-offset:1px;text-align:left}
+.pd-sb small{font:500 10.5px/1.35 var(--mono);color:#5a4313;letter-spacing:.02em;text-align:center;max-width:calc(var(--s) - 24px)}
+.pd-sb.ok input{animation:pdOk .9s ease}
+@keyframes pdOk{30%{box-shadow:0 0 0 6px rgba(47,178,122,.45)}}
+.pd-kg{min-width:0;display:flex}
+.pd-kg.l{justify-content:flex-end;text-align:right}.pd-kg.r{justify-content:flex-start}
+.pd-kgb{display:flex;align-items:center;gap:10px;border:0;background:none;color:inherit;font:inherit;padding:4px;border-radius:16px;cursor:pointer;max-width:100%;animation:pdKgEin .7s cubic-bezier(.2,.8,.25,1)}
+.pd-kg.l .pd-kgb{flex-direction:row-reverse}
+.pd-kgb:hover .pd-kgo,.pd-kgb:focus-visible .pd-kgo{transform:scale(1.07)}
+.pd-kgb.weg{animation:pdKgAus .45s ease forwards}
+.pd-kg.l .pd-kgb{--dx:22px}.pd-kg.r .pd-kgb{--dx:-22px}
+@keyframes pdKgEin{from{opacity:0;transform:translateX(var(--dx)) scale(.85)}}
+@keyframes pdKgAus{to{opacity:0;transform:translateX(var(--dx)) scale(.85)}}
+.pd-kgo{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#1d2433;transition:transform .2s ease;
+  background:radial-gradient(circle at 34% 28%,#fff 0%,color-mix(in srgb,var(--c) 45%,#fff) 45%,color-mix(in srgb,var(--c) 85%,#000 0%) 100%);box-shadow:0 10px 24px -10px color-mix(in srgb,var(--c) 80%,transparent),inset 0 -4px 10px rgba(0,0,0,.12);position:relative}
+.pd-kgo svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pd-kgo::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--q,0) * 1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 30px,#000 31px);mask:radial-gradient(circle,transparent 30px,#000 31px);opacity:.8}
+.pd-kgt{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.2}
+.pd-kgt b{font-size:14.5px;font-weight:750;overflow-wrap:normal;hyphens:auto}
+.pd-kgt small{font:500 11px var(--mono);color:var(--text-3)}
+.pd-kgt em{font-style:normal;font-size:12px;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.pd-sb::before,.pd-kgb,.pd-kgb.weg{animation:none}}
+@media (max-width:1599px){.pd-kgt em,.pd-kgt small{display:none}.pd-kgo{width:48px;height:48px}.pd-kgo::after{-webkit-mask:radial-gradient(circle,transparent 25px,#000 26px);mask:radial-gradient(circle,transparent 25px,#000 26px)}.pd-kgt b{font-size:13px}}
 .pd-dk{display:flex;align-items:center;gap:8px;border:1px solid var(--glass-edge);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow);color:var(--text);border-radius:999px;padding:7px 16px 7px 12px;font:inherit;font-size:14px;font-weight:650;min-height:38px;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
 .pd-dk:hover,.pd-dk:focus-visible{transform:translateY(-1px);border-color:var(--amber);outline:none}
 .pd-dk svg,.pd-dx svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1789,8 +1821,19 @@ button.pd-e{cursor:pointer}
 .pd-neu input{flex:1;min-width:0;border:1px solid var(--glass-edge);background:var(--glass-2);color:inherit;border-radius:12px;padding:8px 11px;font:inherit;font-size:16px;min-height:40px}
 .pd-neu button,.pd-plus{border:0;border-radius:12px;background:var(--text);color:var(--void);font:inherit;font-weight:700;padding:0 14px;min-height:40px;cursor:pointer}
 /* Ablauf */
-.pd-ablauf{margin-top:var(--g);border:1px solid var(--glass-edge);border-radius:22px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow);padding:16px 18px 18px}
-.pd-ak{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.pd-ablauf-h{margin-top:var(--g)}
+.pd-ablauf{border:1px solid var(--glass-edge);border-radius:22px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow);padding:16px 18px 18px}
+.pd-ak{display:grid;grid-template-columns:minmax(0,1fr) var(--kw,0px) minmax(0,1fr);align-items:start;gap:12px;margin-bottom:12px}
+.pd-akr{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px 12px}
+.pd-akr .pd-leg{margin-left:0}
+/* Seit 15.12.2026 (Maik): die Ablauf-Kachel schwingt oben um die Uhr – Kerbe (Ellipse) mittig, die Kachel rückt
+   so weit unter die Uhr, wie links und rechts Platz ist (pdKerbe). Schatten dann per drop-shadow, weil die Maske
+   den box-shadow abschneidet. */
+.pd-ablauf{position:relative}
+.pd-ablauf-h.kerbe{filter:drop-shadow(0 3px 8px rgba(30,40,60,.08))}
+.pd-ablauf-h.kerbe .pd-ablauf{box-shadow:none;-webkit-mask:radial-gradient(ellipse var(--ka) var(--kb) at var(--kx) 0,transparent 99.3%,#000 100%);mask:radial-gradient(ellipse var(--ka) var(--kb) at var(--kx) 0,transparent 99.3%,#000 100%)}
+.pd-ablauf-h.kerbe .pd-ablauf::before{content:"";position:absolute;left:calc(var(--kx) - var(--ka) - 1px);top:calc(-1 * var(--kb) - 1px);width:calc(2 * var(--ka) + 2px);height:calc(2 * var(--kb) + 2px);border-radius:50%;border:1px solid var(--glass-edge);pointer-events:none;box-sizing:border-box}
+.pd-werk .wbz-fuss{max-width:330px;margin-left:auto;margin-right:auto}
 .pd-ak h2{margin:0;font-size:clamp(18px,1.5vw,22px);line-height:1.15}
 .pd-ak h2 small{display:block;font:500 12px var(--mono);color:var(--text-2);margin-top:4px}
 .pd-leg{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto;font-size:12px;color:var(--text-2)}
@@ -1819,7 +1862,10 @@ button.pd-e{cursor:pointer}
 .pd-wi .o span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .pd-wi .o span:last-child{flex:none}
 .pd-c,.pd-sk,.pd-wi{min-width:0}.pd-wi{overflow:hidden;grid-template-columns:minmax(0,1fr)}
-.pd-leute[hidden],.pd-alle[hidden]{display:none}
+.pd-leute[hidden],.pd-alle[hidden],.pd-such[hidden],.pd-tipp[hidden]{display:none}
+.pd-akl{display:flex;flex-direction:column;gap:10px;min-width:0}
+.pd-such{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+.pd-akr .pd-tipp{text-align:right;max-width:46ch;font-size:12px;line-height:1.35}
 .pd-wi .t{font-weight:700;font-size:12.5px;line-height:1.25;overflow-wrap:anywhere}
 .pd-wi .h{font:500 11px var(--mono);color:var(--text-2)}
 .pd-wi.vor{border-style:dashed;border-left-style:solid;background:none;cursor:default}
@@ -1938,7 +1984,7 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
 .pd-w2 small{font:500 10.5px var(--mono);color:var(--text-2)}
 .pd-w2.vor{background:none;border:1px dashed color-mix(in srgb,var(--teal) 60%,transparent);cursor:default}
 .pd-st .pd-hl{margin:auto 0 4px}
-.pd-leute input{border:1px solid var(--glass-edge);background:var(--glass-2);color:inherit;border-radius:999px;padding:7px 14px;font:inherit;font-size:16px;width:200px;min-height:40px}
+.pd-such input{border:1px solid var(--glass-edge);background:var(--glass-2);color:inherit;border-radius:999px;padding:7px 14px;font:inherit;font-size:16px;width:200px;min-height:40px}
 .pd-tipp{font-size:12.5px;color:var(--text-2)}
 .pd-avs{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 100%}
 .pd-av{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font:700 12px var(--mono);color:#fff;
@@ -2014,6 +2060,17 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
             </article>
           </div>
           <div class="pd-mitte">
+            <!-- Seit 15.12.2026 (Maik): IdeaHub mittig über der Uhr – die Ideensonne; Kerngedanken tauchen abwechselnd links und rechts auf,
+                 neue Ideen gehen direkt in den Eingang des IdeaHub (ideahub:inbox) -->
+            <div class="pd-sonne" id="pdSonne">
+              <div class="pd-kg l" id="pdKgL" aria-live="polite"></div>
+              <form class="pd-sb" id="pdIdeeForm" aria-label="IdeaHub">
+                <button type="button" class="pd-st0" data-pd-w="ideahub" title="IdeaHub öffnen">IdeaHub</button>
+                <input id="pdIdeeIn" placeholder="Idee festhalten …" aria-label="Neue Idee in den Eingang des IdeaHub" autocomplete="off" maxlength="300">
+                <small id="pdIdeeKw">Ideen</small>
+              </form>
+              <div class="pd-kg r" id="pdKgR" aria-live="polite"></div>
+            </div>
             <!-- Seit 15.12.2026 (Maik): Planungsdatei (ClearQuest-Export) schon hier laden – der KapazitätenPlaner übernimmt sie -->
             <div class="pd-datei" id="pdDatei">
               <button type="button" class="pd-dk" id="pdDateiLaden" title="ClearQuest-Export (.xlsx · .xls · .csv) wählen – der KapazitätenPlaner liest ihn ein, ohne dass du ihn dort noch einmal laden musst">
@@ -2040,26 +2097,28 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
               <div class="pd-liste" id="pdNotizen"></div>
               <form class="pd-neu" id="pdNotizForm"><input id="pdNotizIn" placeholder="Notiz zum Auftrag …" aria-label="Neue Notiz" autocomplete="off"><button type="submit" aria-label="Notiz speichern">+</button></form>
             </article>
-            <article class="pd-karte" style="--c:var(--amber)">
-              <div class="pd-kk"><span class="pd-ic" data-pd-w="ideahub" role="button" tabindex="0" aria-label="IdeaHub öffnen"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg></span>
-                <button type="button" class="pd-nm" data-pd-w="ideahub"><small id="pdIdeeKw">Ideen</small><b>IdeaHub</b></button>
-                <div class="pd-r"><button type="button" class="pd-chip" data-pd-w="ideahub">+ Idee</button></div></div>
-              <div class="pd-liste" id="pdIdeen"></div>
-            </article>
           </div>
         </div>
+        <div class="pd-ablauf-h">
         <section class="pd-ablauf" aria-label="Ablauf des gewählten Issues">
-          <div class="pd-ak"><h2 id="pdATitel">Ablauf</h2>
-            <div class="pd-lin" id="pdLin" role="group" aria-label="Linien"></div>
-            <div class="pd-leg"><span style="--c:#5BD39A"><i></i>erledigt</span><span style="--c:var(--amber)"><i></i>in Arbeit</span><span style="--c:#F07067"><i></i>offen / blockiert</span><span style="--c:var(--teal)"><i></i>vorgemerkt</span></div></div>
+          <div class="pd-ak">
+            <div class="pd-akl"><h2 id="pdATitel">Ablauf</h2>
+              <div class="pd-such" id="pdSuch" hidden>
+                <input id="pdSuche" type="search" placeholder="Mitarbeiter suchen …" aria-label="Mitarbeiter filtern">
+                <div class="pd-r" id="pdRollen" role="group" aria-label="Rolle" style="margin-left:0"></div>
+              </div></div>
+            <span class="pd-akk" aria-hidden="true"></span>
+            <div class="pd-akr">
+              <div class="pd-lin" id="pdLin" role="group" aria-label="Linien"></div>
+              <div class="pd-leg"><span style="--c:#5BD39A"><i></i>erledigt</span><span style="--c:var(--amber)"><i></i>in Arbeit</span><span style="--c:#F07067"><i></i>offen / blockiert</span><span style="--c:var(--teal)"><i></i>vorgemerkt</span></div>
+              <span class="pd-tipp" id="pdTipp" hidden></span></div>
+          </div>
           <div class="pd-leute" id="pdLeute" hidden>
-            <input id="pdSuche" type="search" placeholder="Mitarbeiter suchen …" aria-label="Mitarbeiter filtern">
-            <div class="pd-r" id="pdRollen" role="group" aria-label="Rolle" style="margin-left:0"></div>
-            <span class="pd-tipp" id="pdTipp"></span>
             <div class="pd-avs" id="pdAvs"></div>
           </div>
           <div class="pd-raster" id="pdRaster"></div>
         </section>
+        </div>
       </section>
       <section class="fa-buehne pv-buehne" aria-label="Stand">
         <div>
@@ -3288,6 +3347,7 @@ function pdBauen(){
   try { pdBcPlanung(); } catch (e) { console.warn('pdBcPlanung', e); }
   try { pdRechts(d, a); } catch (e) { console.warn('pdRechts', e); }
   try { pdAblauf(d, ziel); } catch (e) { console.warn('pdAblauf', e); }
+  try { pdKerbe(); pdLinien(); } catch (e) { console.warn('pdKerbe', e); }
   if (!pdBauen.gebunden) { pdBauen.gebunden = true; pdBinden(); }
 }
 
@@ -3493,24 +3553,72 @@ function pdRechts(d, a){
   $('#pdNotizen').innerHTML = html || `<p class="pd-leer">${nurAuf ? 'Noch keine Notiz zu ' + esc(a.id) + '.' : 'Noch keine Notizen.'}</p>`;
   $('#pdNotizIn').placeholder = a ? 'Notiz zu ' + a.id + ' …' : 'Notiz …';
   const roh = lsJson('ideahub:cores'), kerne = (Array.isArray(roh) ? roh : []).filter(c => c && c.text && !c.composted);
-  $('#pdIdeeKw').textContent = kerne.length ? mz(kerne.length, 'Kernidee', 'Kernideen') : 'Ideen · Sammeln';
-  $('#pdIdeen').innerHTML = kerne.slice(0, 20).map(c => { const dt = Array.isArray(c.details) ? c.details : [], f = dt.filter(x => x && x.status === 'erledigt').length;
-    return `<button type="button" class="pd-e" data-pd-w="ideahub">${esc(c.text)}<small>${c.subtitle ? esc(c.subtitle) + ' · ' : ''}${dt.length ? f + ' von ' + dt.length + ' Details erledigt' : 'noch keine Details'}</small>${dt.length ? `<span class="pd-sp" style="--p:${Math.round(f / dt.length * 100)}%"></span>` : ''}</button>`; }).join('')
-    || '<p class="pd-leer">Noch keine Ideen im IdeaHub.</p>';
+  try { pdSonne(kerne); } catch (e) { console.warn('pdSonne', e); }
 }
+
+/* ── Ideensonne (seit 15.12.2026, Maik) ──
+   Mitte des IdeaHub über der Uhr. Die Kerngedanken (ideahub:cores) tauchen nacheinander abwechselnd links
+   und rechts der Sonne auf; Eintippen legt eine Idee in den Eingang des IdeaHub (ideahub:inbox, Format wie
+   dort: {id,text,created}). Der IdeaHub übernimmt sie beim Öffnen (offen: über das storage-Ereignis). */
+const PD_KG_FARBEN = ['#8B6CFF', '#2DD4BF', '#F472B6', '#60A5FA', '#34D399', '#F6B44B'];
+const PD_KG_HEX = { violet:'#8B6CFF', teal:'#2DD4BF', pink:'#F472B6', blue:'#60A5FA', green:'#34D399', amber:'#F6B44B', orange:'#FB923C', red:'#F87171' };
+const PD_KG_IC = { book:'<path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/>',
+  users:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M15 15c2.8-.4 6 1 6 4.5"/>',
+  rocket:'<path d="M12 3c3 2 5 5.5 5 9.5L15 16H9l-2-3.5C7 8.5 9 5 12 3z"/><circle cx="12" cy="10" r="1.8"/><path d="M9 16l-2 4 3-1.5M15 16l2 4-3-1.5"/>',
+  chart:'<path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/>', code:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>' };
+const PD_KG_BIRNE = '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/>';
+const PDS = { kerne:[], i:0, seite:0, t:0 };
+function pdIdeeEingang(){ try { const l = JSON.parse(localStorage.getItem('ideahub:inbox') || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function pdSonne(kerne){
+  const sig = kerne.map(c => c.id + ':' + c.text).join('|'), neu = sig !== PDS.sig;
+  PDS.kerne = kerne; PDS.sig = sig;
+  const ein = pdIdeeEingang().length;
+  $('#pdIdeeKw').textContent = (kerne.length ? mz(kerne.length, 'Kernidee', 'Kernideen') : 'noch keine Kernideen') + (ein ? ' · ' + ein + ' im Eingang' : '');
+  if (!neu && PDS.t) return;
+  PDS.i = 0; clearInterval(PDS.t); PDS.t = 0;
+  $('#pdKgL').innerHTML = ''; $('#pdKgR').innerHTML = '';
+  if (!kerne.length) { $('#pdKgL').innerHTML = '<p class="pd-leer" style="text-align:right">Kerngedanken erscheinen hier,<br>sobald es im IdeaHub welche gibt.</p>'; return; }
+  pdKgZeigen(); if (kerne.length > 1) pdKgZeigen();
+  if (kerne.length > 1) PDS.t = setInterval(() => { if (!document.hidden && !current) pdKgZeigen(); }, 6500);
+}
+function pdKgZeigen(){
+  const k = PDS.kerne; if (!k.length) return;
+  const c = k[PDS.i % k.length], idx = PDS.i % k.length; PDS.i++;
+  const box = PDS.seite++ % 2 ? $('#pdKgR') : $('#pdKgL');
+  const dt = Array.isArray(c.details) ? c.details.filter(x => x && x.text) : [], ok = dt.filter(x => x.status === 'erledigt').length;
+  const farbe = PD_KG_HEX[c.color] || PD_KG_FARBEN[idx % PD_KG_FARBEN.length], ic = PD_KG_IC[c.icon] || PD_KG_BIRNE;
+  const offen = dt.find(x => x.status !== 'erledigt');
+  const html = `<button type="button" class="pd-kgb" data-pd-w="ideahub" style="--c:${farbe}" title="${esc(c.text + (c.notes ? ' – ' + c.notes : '') + ' · im IdeaHub öffnen')}">
+    <span class="pd-kgo" style="--q:${dt.length ? (ok / dt.length).toFixed(3) : 0}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></span>
+    <span class="pd-kgt"><b>${esc(c.text)}</b><small>${c.subtitle ? esc(c.subtitle) + ' · ' : ''}${dt.length ? ok + '/' + dt.length + ' Details' : 'Kerngedanke'}</small>${offen ? `<em>als Nächstes: ${esc(offen.text)}</em>` : ''}</span></button>`;
+  const alt = box.querySelector('.pd-kgb');
+  if (alt && !matchMedia('(prefers-reduced-motion: reduce)').matches) { alt.classList.add('weg'); setTimeout(() => { box.innerHTML = html; }, 420); }
+  else box.innerHTML = html;
+}
+function pdIdeeBinden(){
+  const f = $('#pdIdeeForm'); if (!f || f.dataset.gebunden) return; f.dataset.gebunden = '1';
+  f.addEventListener('submit', e => { e.preventDefault(); const i = $('#pdIdeeIn'), t = i.value.trim(); if (!t) return;
+    const l = pdIdeeEingang(); l.push({ id:'id-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 9000 + 1000), text:t, created:new Date().toISOString() });
+    try { localStorage.setItem('ideahub:inbox', JSON.stringify(l)); } catch (er) { pdOk('Idee konnte nicht gespeichert werden'); return; }
+    i.value = ''; f.classList.remove('ok'); void f.offsetWidth; f.classList.add('ok');
+    pdSonne(PDS.kerne); pdOk('Idee im Eingang des IdeaHub'); });
+  addEventListener('storage', e => { if (e.key === 'ideahub:inbox') pdSonne(PDS.kerne); });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => pdIdeeBinden()); else setTimeout(() => pdIdeeBinden(), 0);
 
 /* Ablauf: Spalten = Schritte, Zeilen = Bearbeiter (nach ihrem ersten Schritt sortiert) */
 function pdAblauf(d, ziel){
   const r = $('#pdRaster'), leute = $('#pdLeute'), a = ziel && ziel.art === 'issue' ? ziel.a : null;
   if (!a) {
-    leute.hidden = true; $('#pdLin').innerHTML = '';
+    leute.hidden = true; $('#pdSuch').hidden = true; $('#pdTipp').hidden = true; $('#pdLin').innerHTML = '';
     $('#pdATitel').innerHTML = ziel ? `${esc(ziel.k.label || ziel.k.number)}<small>Eigener Auftrag – nur Zeit, kein Ablauf</small>` : 'Ablauf<small>Issue an der Uhr wählen</small>';
     r.innerHTML = `<div class="pd-band">${!d ? 'Noch keine Aufträge. Den <button type="button" data-pd-w="kapazitaetenplaner">KapazitätenPlaner</button> einmal öffnen – dann stehen hier deine Issues.'
       : !d.angemeldet ? 'Im <button type="button" data-pd-w="kapazitaetenplaner">KapazitätenPlaner</button> mit deinem Namen anmelden – dann stehen hier deine Issues.'
       : ziel ? 'Auf eigene Aufträge wird nur Zeit gebucht. Wähle an der Uhr einen Issue, um seinen Ablauf zu sehen.' : 'Kein Issue, an dem du beteiligt bist.'}</div>`;
     return;
   }
-  leute.hidden = false;
+  leute.hidden = false; $('#pdSuch').hidden = false; $('#pdTipp').hidden = false;
   const ich = d.angemeldet || '', weg = iaWegKeys(a.id), zw = {}; ((d.zeit && d.zeit.wis) || []).forEach(w => { zw[String(w.id)] = w; });
   const z = pvZeit(), ist = {}; z.e.forEach(x => { if (x && x.wiId != null) ist[String(x.wiId)] = (ist[String(x.wiId)] || 0) + (+x.seconds || 0); });
   if (z.act && z.act.wiId != null) ist[String(z.act.wiId)] = (ist[String(z.act.wiId)] || 0) + z.lauf;
@@ -3614,6 +3722,30 @@ function pdPunkte(){
   return (pdPunkte.l = l);
 }
 const pdVorId = (k, ma, p, rev) => 'vor:' + k + ':' + ma + ':' + (p || '') + ':' + (rev ? 'r' : '');
+/* Seit 15.12.2026 (Maik): Ablauf-Kachel schwingt oben um die Uhr. Die Kachel rückt hoch, soweit links und rechts
+   Platz ist (höchstens bis unter ihre Kopfzeile), und bekommt mittig eine elliptische Kerbe, die alles unten in
+   der Mitte (Uhr, Knöpfe, Fußzeile) umschließt. Die Kopfzeile lässt die Kerbe frei (--kw). */
+function pdKerbe(){
+  const h = document.querySelector('.pd-ablauf-h'), ab = h && h.querySelector('.pd-ablauf'), mi = $('.pd-mitte'), L = $('.pd-l'), R = $('.pd-rr'), ak = ab && ab.querySelector('.pd-ak');
+  if (!h || !mi || !L || !R || !ak) return;
+  h.classList.remove('kerbe'); h.style.marginTop = ''; ak.style.removeProperty('--kw');
+  const mr = mi.getBoundingClientRect(), lr = L.getBoundingClientRect(), rr = R.getBoundingClientRect();
+  if (!mr.width || lr.right > mr.left + 4 || rr.left < mr.right - 4) return;       // gestapelt (schmal): keine Kerbe
+  const g = parseFloat(getComputedStyle(h).marginTop) || 20, T0 = h.getBoundingClientRect().top;
+  const S = Math.max(lr.bottom, rr.bottom), kopf = ak.offsetTop + ak.offsetHeight;
+  const lift = Math.floor(Math.min(T0 - S - g, kopf - 4));
+  if (lift < 16) return;
+  const top = T0 - lift, b = lift + 18, cx = mr.left + mr.width / 2, hr = h.getBoundingClientRect();
+  let a = 80;
+  mi.querySelectorAll('*').forEach(e => { if (e.childElementCount && !/^(BUTTON|P)$/.test(e.tagName)) return;
+    const r = e.getBoundingClientRect(); if (!r.width || !r.height) return; const y = r.bottom - top + 10; if (y <= 0) return;
+    const w = Math.max(cx - r.left, r.right - cx) + 18; a = Math.max(a, y >= b ? 1e4 : w / Math.sqrt(1 - (y / b) ** 2)); });
+  if (a > hr.width / 2 - 60) return;
+  h.style.marginTop = (g - lift) + 'px'; h.classList.add('kerbe');
+  h.style.setProperty('--kx', (cx - hr.left).toFixed(1) + 'px'); h.style.setProperty('--ka', a.toFixed(1) + 'px'); h.style.setProperty('--kb', b + 'px');
+  const y0 = ak.offsetTop, halb = y0 < b ? a * Math.sqrt(1 - (y0 / b) ** 2) : 0;
+  ak.style.setProperty('--kw', Math.max(0, 2 * halb + 16 - 24).toFixed(0) + 'px');
+}
 /* Linien wie im früheren Ablauf: Fluss der Arbeit (über die entfallenen Punkte hinweg),
    n.i.O.-Schleife an jeder Review-Raute, Fehler aus dem Integrationstest zurück in den Feinentwurf.
    Ein-/Ausblenden teilt sich den Schalter mit dem Ablauf (wb-produktiv-ablauf-aus). */
@@ -3758,8 +3890,8 @@ function pdBinden(){
   addEventListener('pointerup', () => wEnde(false));
   addEventListener('pointercancel', () => wEnde(true));
   /* Linien bei Größenänderung neu legen */
-  let rz = 0; const neuLinien = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { try { pdLinien(); } catch (e) {} }); };
-  addEventListener('resize', neuLinien); if (window.ResizeObserver) new ResizeObserver(neuLinien).observe($('#pdRaster'));
+  let rz = 0; const neuLinien = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { try { pdKerbe(); pdLinien(); } catch (e) {} }); };
+  addEventListener('resize', neuLinien); if (window.ResizeObserver) { const ro = new ResizeObserver(neuLinien); ro.observe($('#pdRaster')); ro.observe($('.pd-buehne')); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(neuLinien);
   /* frisch halten */
   const neu = ev => { if (!ev || !ev.key || /^(wb-kapazitaetenplaner-auftraege|wb-aktiver-auftrag|ptool_time_|ptool_accounts|wb-zeit-eingang|wb-schnellnotizen|wb-noteos-stand|ideahub:cores|wb-produktiv-|wb-impact-analyse|wb-kapa-woche|wb-kapa-bc)/.test(ev.key)) { if (!current) pdBauen(); } };
