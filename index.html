@@ -783,6 +783,7 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
 /* Nicht lizenzierte Kacheln (seit 15.11.2026): in den Ansichten nicht zu sehen. */
 .tile.lz-aus,.ausgang.lz-aus{display:none!important}
 .ans-menue{position:relative}
+#lizBtn[hidden]{display:none}
 .ans-pfeil{font-size:12px;color:var(--text-3);transition:transform var(--t-s)}
 #ansBtn[aria-expanded="true"]{background:var(--glass);border-color:var(--line-hi)}
 #ansBtn[aria-expanded="true"] .ans-pfeil{transform:rotate(180deg)}
@@ -794,6 +795,12 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
 .ans-kopf2{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 #kastenWahl .ans-zeile{padding:5px 0;font-size:13.5px}
 .ans-kopf{margin:0 0 6px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-3)}
+.ans-titel{margin:0 0 10px;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.ans-liz{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--text-2)}
+.ans-liz span{min-width:0;line-height:1.3}.ans-liz b{display:block;font-weight:600;color:var(--text)}.ans-liz small{display:block;font:500 11.5px var(--mono);color:var(--ok,#2FB27A)}
+.ans-liz .dk-zurueck{margin:0;flex:none}
+#ansBtn .zahnrad{width:18px;height:18px;transition:transform .4s var(--kurve,ease)}
+#ansBtn[aria-expanded="true"] .zahnrad{transform:rotate(60deg)}
 .ans-fuss{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:12px;line-height:1.45;color:var(--text-3)}
 .ans-zeile{display:flex;align-items:center;gap:10px;padding:7px 0;cursor:pointer;font-size:14px;font-weight:500}
 /* Seit 15.12.2026: Reihenfolge und Farbe der Werkzeuge im Dock – je Gerät gemerkt. */
@@ -1754,9 +1761,22 @@ button.pdw-z:hover,button.pdw-z[aria-expanded=true]{background:color-mix(in srgb
 .pd-tag span{font:500 10.5px var(--mono);color:var(--text-3)}
 /* Uhr */
 .pd-feld{position:relative;padding:92px 0 24px;min-width:0}
-/* Seit 15.12.2026 (Maik): Planungsdatei laden über der Uhr */
+/* Seit 15.12.2026 (Maik): Planungsdatei laden in der Kopfzeile (vorher über der Uhr) */
 .pd-mitte{position:relative}
-.pd-datei{position:relative;z-index:4;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:14px auto -64px;width:max-content;max-width:100%}
+.pl-kopf{position:relative;display:flex;align-items:center;gap:4px}
+.pl-kopf #pdDateiLaden svg{color:var(--amber-text,var(--amber))}
+.pl-kopf .pl-x svg{width:15px;height:15px}
+.pl-kopf .pl-x{color:var(--text-2)}
+.pl-kopf [hidden]{display:none!important}
+.pl-punkt{display:none;width:7px;height:7px;border-radius:50%;margin-left:-2px;background:var(--teal)}
+.pl-kopf.neu .pl-punkt,.pl-kopf.drin .pl-punkt{display:block}
+.pl-kopf.drin .pl-punkt{background:var(--ok,#2FB27A)}
+.pl-kopf.neu #pdDateiLaden{border-color:var(--teal)}
+.pl-kopf.fehler .pl-punkt{display:block;background:var(--danger,#E5484D)}
+.pl-info{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);z-index:46;margin:0;padding:7px 12px;width:max-content;max-width:min(420px,90vw);
+  border:1px solid var(--glass-edge);border-radius:12px;background:var(--surface,var(--glass-2));box-shadow:var(--shadow-lg);
+  font:500 11.5px/1.4 var(--mono);color:var(--text-2);white-space:normal;text-align:center}
+.pl-info .fe{color:var(--danger,#E5484D)}.pl-info .ok{color:var(--ok,#2FB27A)}.pl-info .wa{color:var(--teal)}
 /* Ideensonne (wie die Mitte des IdeaHub) mit wechselnden Kerngedanken links und rechts */
 .pd-sonne{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(10px,1.4vw,26px);padding-top:4px}
 .pd-sb{--s:clamp(150px,10.5vw,184px);position:relative;width:var(--s);height:var(--s);border-radius:50%;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
@@ -1789,17 +1809,6 @@ button.pdw-z:hover,button.pdw-z[aria-expanded=true]{background:color-mix(in srgb
 .pd-kgt em{font-style:normal;font-size:12px;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (prefers-reduced-motion:reduce){.pd-sb::before,.pd-kgb,.pd-kgb.weg{animation:none}}
 @media (max-width:1599px){.pd-kgt em,.pd-kgt small{display:none}.pd-kgo{width:48px;height:48px}.pd-kgo::after{-webkit-mask:radial-gradient(circle,transparent 25px,#000 26px);mask:radial-gradient(circle,transparent 25px,#000 26px)}.pd-kgt b{font-size:13px}}
-.pd-dk{display:flex;align-items:center;gap:8px;border:1px solid var(--glass-edge);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow);color:var(--text);border-radius:999px;padding:7px 16px 7px 12px;font:inherit;font-size:14px;font-weight:650;min-height:38px;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
-.pd-dk:hover,.pd-dk:focus-visible{transform:translateY(-1px);border-color:var(--amber);outline:none}
-.pd-dk svg,.pd-dx svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pd-dk svg{color:var(--amber-text,var(--amber))}
-.pd-datei.neu .pd-dk{border-color:var(--teal)}.pd-datei.neu .pd-dk svg{color:var(--teal)}
-.pd-dx{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--glass-edge);background:var(--glass);color:var(--text-2);cursor:pointer}
-.pd-dx:hover,.pd-dx:focus-visible{color:var(--text);border-color:var(--line-hi,var(--glass-edge));outline:none}
-.pd-dx[hidden]{display:none}
-.pd-dinfo{flex-basis:100%;margin:0;text-align:center;font:500 11.5px var(--mono);color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pd-dinfo b{color:var(--text-2);font-weight:600}.pd-dinfo .ok{color:#2FB27A}.pd-dinfo .wa{color:var(--amber-text,var(--amber))}.pd-dinfo .fe{color:#E8697D}
-.pd-dinfo:empty{display:none}
 .pd-werk .wbz-fest{--r:clamp(100px,7.6vw,150px)}
 @media (max-width:1599px){.pd-buehne{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}}
 .pd-feld .fa-orb.pd-uhr{width:var(--uhr);cursor:default}
@@ -2104,16 +2113,27 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
     <div class="nav-r">
       <div class="bereich-wahl" id="bereichWahl" role="group" aria-label="Bereich"><button type="button" data-bereich="produktiv" class="an" aria-pressed="true">Produktiv</button><button type="button" data-bereich="buero" aria-pressed="false" title="Büro und Dashboard">Büro · Dashboard</button></div>
       <span class="clock" id="clock"></span>
-      <a class="pill hide-sm" href="https://maikunverricht.github.io/WerkbankUnverricht/">Werkbank ↗</a>
-      <button class="pill" id="lizBtn" type="button" title="Lizenz: freigeschaltete Werkzeuge, Schlüssel eintragen">
+      <!-- Seit 15.12.2026 (Maik): Planungsdatei in der Kopfzeile statt über der Uhr; der Werkbank-Link ist weg -->
+      <div class="pl-kopf" id="pdDatei">
+        <button type="button" class="pill" id="pdDateiLaden" title="ClearQuest-Export (.xlsx · .xls · .csv) wählen – der KapazitätenPlaner liest ihn ein, ohne dass du ihn dort noch einmal laden musst">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+          <span class="hide-sm">Planungsdatei laden</span><i class="pl-punkt" aria-hidden="true"></i></button>
+        <button type="button" class="pill icon-btn pl-x" id="pdDateiNeu" title="Dieselbe Datei neu einlesen (aktueller Stand auf der Platte)" aria-label="Dieselbe Datei neu einlesen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+        <button type="button" class="pill icon-btn pl-x hide-sm" id="pdDateiOrdner" title="Quellordner festlegen – die Auswahl öffnet dann immer dort" aria-label="Quellordner festlegen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+        <p class="pl-info" id="pdDateiInfo" aria-live="polite" hidden></p>
+        <input type="file" id="pdDateiIn" accept=".xlsx,.xls,.csv" hidden>
+      </div>
+      <button class="pill" id="lizBtn" type="button" title="Lizenz: freigeschaltete Werkzeuge, Schlüssel eintragen" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"/></svg>
         <span class="hide-sm">Lizenz</span></button>
       <div class="ans-menue">
-        <button class="pill" id="ansBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="ansPanel" title="Ansichten ein- und ausblenden">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
-          <span class="hide-sm">Ansichten</span><span class="ans-pfeil" aria-hidden="true">▾</span></button>
-        <div class="ans-panel" id="ansPanel" role="group" aria-label="Ansichten im Dock" hidden>
-          <p class="ans-kopf">Ansichten im Dock</p>
+        <button class="pill icon-btn" id="ansBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="ansPanel" aria-label="Einstellungen" title="Einstellungen: Ansichten, Dock, Lizenz">
+          <svg class="zahnrad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        <div class="ans-panel" id="ansPanel" role="group" aria-label="Einstellungen" hidden>
+          <p class="ans-titel">Einstellungen</p>
+          <p class="ans-kopf">Lizenz</p>
+          <div class="ans-liz"><span id="ansLizText">Keine Lizenz</span><button type="button" class="dk-zurueck" id="ansLizBtn" data-liz title="Andere Lizenz setzen">Ändern</button></div>
+          <p class="ans-kopf ans-kopf2">Ansichten im Dock</p>
           <div id="ansWahl"></div>
           <p class="ans-kopf ans-kopf2">Reihenfolge und Farbe</p>
           <ol class="dk-liste" id="dockWahl" aria-label="Werkzeuge im Dock, zum Umsortieren ziehen"></ol>
@@ -2155,15 +2175,6 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
                 <small id="pdIdeeKw">Ideen</small>
               </form>
               <div class="pd-kg r" id="pdKgR" aria-live="polite"></div>
-            </div>
-            <!-- Seit 15.12.2026 (Maik): Planungsdatei (ClearQuest-Export) schon hier laden – der KapazitätenPlaner übernimmt sie -->
-            <div class="pd-datei" id="pdDatei">
-              <button type="button" class="pd-dk" id="pdDateiLaden" title="ClearQuest-Export (.xlsx · .xls · .csv) wählen – der KapazitätenPlaner liest ihn ein, ohne dass du ihn dort noch einmal laden musst">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Planungsdatei laden</span></button>
-              <button type="button" class="pd-dx" id="pdDateiNeu" title="Dieselbe Datei neu einlesen (aktueller Stand auf der Platte)" aria-label="Dieselbe Datei neu einlesen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
-              <button type="button" class="pd-dx" id="pdDateiOrdner" title="Quellordner festlegen – die Auswahl öffnet dann immer dort" aria-label="Quellordner festlegen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
-              <p class="pd-dinfo" id="pdDateiInfo" aria-live="polite"></p>
-              <input type="file" id="pdDateiIn" accept=".xlsx,.xls,.csv" hidden>
             </div>
             <!-- Seit 11.12.2026: dieselbe Uhr wie die Zeit-Lasche (WBZeit), hier fest und nicht aufklappbar -->
             <div class="pd-feld" id="pdFeld"><div class="pd-werk" id="pdWerk"></div></div>
@@ -3481,7 +3492,7 @@ const WBPlan = (() => {
     if (handle) await put('handle', handle);
     fehler = ''; try { localStorage.setItem(LS, JSON.stringify(m)); } catch (e) {}
     try { new BroadcastChannel('werkbank').postMessage({ thema:'planungsdatei', geladen:m.geladen }); } catch (e) {}
-    zeigen();
+    zeigen(true);
   }
   async function erlaubt(h, fragen){ if (!h || !h.queryPermission) return false; const o = { mode:'read' };
     let p = await h.queryPermission(o); if (p !== 'granted' && fragen) p = await h.requestPermission(o); return p === 'granted'; }
@@ -3505,17 +3516,26 @@ const WBPlan = (() => {
   }
   const wann = iso => { if (!iso) return ''; const d = new Date(iso), h = new Date(); const t = d.toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' });
     return d.toDateString() === h.toDateString() ? 'heute ' + t : d.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' }) + ' ' + t; };
-  function zeigen(){
-    const box = $('#pdDatei'), info = $('#pdDateiInfo'); if (!box || !info) return;
+  /* In der Kopfzeile: Punkt am Knopf (teal = Planer übernimmt noch, grün = im Planer, rot = Fehler),
+     Einzelheiten im Tooltip; nach dem Laden oder bei einem Fehler kurz als Blase darunter. */
+  let blaseT = 0;
+  function blase(){ const info = $('#pdDateiInfo'); if (!info) return; info.hidden = false;
+    clearTimeout(blaseT); blaseT = setTimeout(() => { info.hidden = true; }, fehler ? 7000 : 4500); }
+  function zeigen(laut){
+    const box = $('#pdDatei'), info = $('#pdDateiInfo'), knopf = $('#pdDateiLaden'); if (!box || !info) return;
     const m = meta(), ok = (() => { try { return localStorage.getItem(OK) || ''; } catch (e) { return ''; } })();
     $('#pdDateiNeu').hidden = !(kann && m && m.name);
     $('#pdDateiOrdner').title = m && m.ordner ? 'Quellordner: ' + m.ordner + ' – klicken, um einen anderen festzulegen' : 'Quellordner festlegen – die Auswahl öffnet dann immer dort';
-    box.classList.toggle('neu', !!(m && m.geladen && ok !== m.geladen));
-    if (fehler) { info.innerHTML = `<span class="fe">${esc(fehler)}</span>`; return; }
-    if (!m || !m.name) { info.innerHTML = m && m.ordner ? `Quelle <b>${esc(m.ordner)}</b>` : ''; return; }
+    const neu = !!(m && m.geladen && ok !== m.geladen);
+    box.classList.toggle('neu', neu && !fehler); box.classList.toggle('drin', !!(m && m.geladen && !neu) && !fehler); box.classList.toggle('fehler', !!fehler);
+    const grund = 'ClearQuest-Export (.xlsx · .xls · .csv) wählen – der KapazitätenPlaner liest ihn ein, ohne dass du ihn dort noch einmal laden musst';
+    if (fehler) { info.innerHTML = `<span class="fe">${esc(fehler)}</span>`; knopf.title = fehler; blase(); return; }
+    if (!m || !m.name) { info.innerHTML = m && m.ordner ? `Quelle <b>${esc(m.ordner)}</b>` : ''; knopf.title = (m && m.ordner ? 'Quellordner ' + m.ordner + '\n' : '') + grund; return; }
     const st = ok === m.geladen ? '<span class="ok">✓ im Planer</span>' : '<span class="wa">● Planer übernimmt beim Öffnen</span>';
     info.innerHTML = `${m.ordner ? esc(m.ordner) + ' / ' : ''}<b>${esc(m.name)}</b> · ${esc(wann(m.geladen))} · ${st}`;
-    info.title = (m.ordner ? 'Quellordner ' + m.ordner + ' · ' : '') + m.name + (m.geaendert ? ' · Stand der Datei ' + new Date(m.geaendert).toLocaleString('de-DE') : '');
+    knopf.title = (m.ordner ? m.ordner + ' / ' : '') + m.name + ' · geladen ' + wann(m.geladen) + ' · ' + (ok === m.geladen ? 'im Planer' : 'Planer übernimmt beim Öffnen')
+      + (m.geaendert ? '\nStand der Datei ' + new Date(m.geaendert).toLocaleString('de-DE') : '') + '\n\nKlicken, um eine andere Datei zu laden.';
+    if (laut) blase();
   }
   function binden(){
     const b = $('#pdDateiLaden'); if (!b || b.dataset.gebunden) return; b.dataset.gebunden = '1';
@@ -4834,8 +4854,18 @@ function lizenzIds(p){
 }
 async function meinBauen(){
   LIZ = await lizenzLesen();
-  try { meinKacheln(LIZ); } finally { ansichtenAnwenden(); }
+  try { meinKacheln(LIZ); } finally { ansichtenAnwenden(); lizenzKopf(); }
   if ($('#dlgLiz').open) lizenzSeiteFuellen();
+}
+
+/* Seit 15.12.2026 (Maik): Mit gültiger Lizenz verschwindet der Lizenz-Knopf aus der Kopfzeile;
+   eine andere setzt man dann im Zahnrad-Menü (Einstellungen → Lizenz). Abgelaufene Miete zählt nicht als gesetzt. */
+function lizenzKopf(){
+  const p = LIZ && LIZ.p, vorbei = !!(p && p.b && isoTag(Date.now()) > p.b && p.m === 'miete');
+  $('#lizBtn').hidden = !!p && !vorbei;
+  const t = $('#ansLizText'); if (!t) return;
+  t.innerHTML = !p ? 'Keine Lizenz' : '<b>' + esc(p.n || p.id || 'Lizenz') + '</b><small>' + (vorbei ? 'abgelaufen' : 'gültig') + (p.id && p.n ? ' · ' + esc(p.id) : '') + '</small>';
+  $('#ansLizBtn').textContent = p ? 'Ändern' : 'Eintragen';
 }
 
 /* ───────── Lizenz-Seite ─────────
@@ -4918,7 +4948,7 @@ $('#lizWeg').addEventListener('click', async () => {
   await meinBauen(); lizenzSeiteFuellen();
   const m = $('#lizMsg'); m.textContent = 'Schlüssel entfernt.'; m.className = 'liz-msg';
 });
-document.addEventListener('click', e => { if (e.target.closest('[data-liz]')) lizenzSeite(); });
+document.addEventListener('click', e => { if (e.target.closest('[data-liz]')) { if (typeof ansMenue === 'function' && !$('#ansPanel').hidden) ansMenue(false); lizenzSeite(); } });
 function meinKacheln({ p, grund }){
   /* Unter einem offenen Werkzeug wird nicht umgebaut – beim Schließen holt es nach. */
   if (current && current.app.id.startsWith('mein-')) { meinNachholen = true; return; }
@@ -4960,7 +4990,7 @@ function meinKacheln({ p, grund }){
         + (MEIN.length < MEIN_ALLE.length ? ', ' + (MEIN_ALLE.length - MEIN.length) + ' ausgeblendet' : ''));
   if (!MEIN.length) {
     g.innerHTML = '<p class="mein-leer">' + (MEIN_ALLE.length
-      ? 'Alle Werkzeuge sind ausgeblendet. Über „Ansichten“ oben rechts holst du sie zurück.'
+      ? 'Alle Werkzeuge sind ausgeblendet. Über das Zahnrad oben rechts holst du sie zurück.'
       : 'Die Lizenz nennt kein Werkzeug, das hier steht.') + '</p>';
     meinTiles = [];
     return;
@@ -5802,7 +5832,7 @@ const EA_PHASEN = [
     raus:'Geprüfte Anforderungen und klarer Umfang des Issues.' },
   { nr:'2', kurz:'Planung', titel:'Planen & zuordnen', c:'var(--amber)', y:46,
     frage:'Wer macht welchen Schritt, bis wann – und passt das in die Woche?',
-    tun:['<b>Planungsdatei laden</b> (CQ-Export) über der Uhr im Produktiv-Dashboard.',
+    tun:['<b>Planungsdatei laden</b> (CQ-Export) oben in der Kopfzeile.',
          'Mitarbeiter-Avatare auf Schritte und Reviews <b>ziehen</b>; der Planer legt die Workitems an.',
          '<b>Auslastung</b> je Person und Team, <b>BC-Planung</b> und Termin-Radar mit Ampel prüfen.'],
     wz:['dashboard', 'kapazitaetenplaner'], swe:['Workitems', 'BC-Termin'],
