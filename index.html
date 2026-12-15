@@ -786,7 +786,7 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
 .ans-pfeil{font-size:12px;color:var(--text-3);transition:transform var(--t-s)}
 #ansBtn[aria-expanded="true"]{background:var(--glass);border-color:var(--line-hi)}
 #ansBtn[aria-expanded="true"] .ans-pfeil{transform:rotate(180deg)}
-.ans-panel{position:absolute;right:0;top:calc(100% + 10px);z-index:45;width:250px;padding:12px 14px 10px;
+.ans-panel{position:absolute;right:0;top:calc(100% + 10px);z-index:45;width:280px;padding:12px 14px 10px;
   border:1px solid var(--glass-edge);border-radius:16px;background:var(--surface,var(--glass-2));box-shadow:var(--shadow-lg);
   -webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
 .ans-panel[hidden]{display:none}
@@ -796,6 +796,30 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
 .ans-kopf{margin:0 0 6px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-3)}
 .ans-fuss{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:12px;line-height:1.45;color:var(--text-3)}
 .ans-zeile{display:flex;align-items:center;gap:10px;padding:7px 0;cursor:pointer;font-size:14px;font-weight:500}
+/* Seit 15.12.2026: Reihenfolge und Farbe der Werkzeuge im Dock – je Gerät gemerkt. */
+.dk-liste{list-style:none;margin:0;padding:0}
+/* Dock unten (Handy): das längere Menü endet über dem Dock. */
+html:not(.dock-links) .ans-panel{max-height:calc(100svh - 130px - var(--dHt,108px))}
+.dk-zeile{display:flex;align-items:center;gap:8px;padding:3px 4px 3px 0;font-size:13.5px;font-weight:500;border-radius:10px}
+.dk-zeile.zieht{position:relative;z-index:2;background:var(--surface,var(--glass-2));box-shadow:var(--shadow-lg);transition:none}
+.dk-griff{flex:none;width:24px;height:30px;display:grid;place-items:center;border:0;background:none;padding:0;
+  color:var(--text-3);cursor:grab;touch-action:none;border-radius:8px}
+.dk-griff:hover{color:var(--text)}
+.dk-griff:active,.dk-zeile.zieht .dk-griff{cursor:grabbing;color:var(--text)}
+.dk-griff:focus-visible{outline:2px solid var(--dacc);outline-offset:-2px}
+.dk-griff svg{width:12px;height:16px;fill:currentColor}
+.dk-zeichen{flex:none;width:20px;height:20px;display:grid;place-items:center;color:var(--text-2)}
+.dk-zeichen svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dk-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dk-farbe{flex:none;width:24px;height:24px;padding:0;border:1px solid var(--line-hi);border-radius:50%;background:none;cursor:pointer;overflow:hidden}
+.dk-farbe::-webkit-color-swatch-wrapper{padding:0}
+.dk-farbe::-webkit-color-swatch{border:0;border-radius:50%}
+.dk-farbe::-moz-color-swatch{border:0;border-radius:50%}
+.dk-zeile:not(.eigen) .dk-farbe{opacity:.55}
+.dk-zurueck{margin:8px 0 0;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:none;
+  color:var(--text-2);font:inherit;font-size:12.5px;cursor:pointer}
+.dk-zurueck:hover{color:var(--text);border-color:var(--line-hi)}
+.dk-zurueck[disabled]{opacity:.45;cursor:default}
 .ans-zeile span{flex:1;min-width:0}
 .ans-zeile small{display:block;font-family:var(--mono);font-size:12px;font-weight:400;color:var(--text-3);letter-spacing:.04em}
 .ans-zeile.aus{cursor:not-allowed;color:var(--text-3)}
@@ -2033,6 +2057,9 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
         <div class="ans-panel" id="ansPanel" role="group" aria-label="Ansichten im Dock" hidden>
           <p class="ans-kopf">Ansichten im Dock</p>
           <div id="ansWahl"></div>
+          <p class="ans-kopf ans-kopf2">Reihenfolge und Farbe</p>
+          <ol class="dk-liste" id="dockWahl" aria-label="Werkzeuge im Dock, zum Umsortieren ziehen"></ol>
+          <button type="button" class="dk-zurueck" id="dockZurueck">Reihenfolge und Farben zurücksetzen</button>
           <p class="ans-kopf ans-kopf2" id="kastenKopf">Im Dashboard</p>
           <div id="kastenWahl"></div>
           <p class="ans-fuss">Ohne Lizenz bleibt eine Ansicht aus. Das Dashboard bleibt immer.</p>
@@ -5814,7 +5841,7 @@ const Dock = (function(){
   const K = DOCK;
   const dock=$('#dock'), row=$('#drow'), skin=$('#skin'), plate=$('#plate'),
         blur=$('#dblur'), wash=$('#wash'), bead=$('#bead'), nameEl=$('#dockName'), hint=$('#dhint');
-  const alleBtns=[...row.querySelectorAll('.dock-btn')];
+  let alleBtns=[...row.querySelectorAll('.dock-btn')];
   let btns=alleBtns.slice(), aktivBtn=null;
   const G={}, centers=[];
   let active=0, x=0, vx=0, ziel=0, zieht=false, raf=null, last=0;
@@ -5822,6 +5849,7 @@ const Dock = (function(){
   if (!kannSchneiden) blur.style.display='none';
 
   function masse(){
+    alleBtns=[...row.querySelectorAll('.dock-btn')];   /* Reihenfolge kann sich ändern (Dock anpassen) */
     btns = alleBtns.filter(b => !b.hidden);
     centers.length = 0;
     if (active >= btns.length) active = 0;
@@ -5981,13 +6009,129 @@ const Dock = (function(){
 
   addEventListener('resize', () => { aufbauen(); zuSlide(active, false); });
   new MutationObserver(farbe).observe(root, { attributes:true, attributeFilter:['data-theme'] });
-  return { aufbauen, setzen, get active(){ return active; }, get anzahl(){ return btns.length; },
+  return { aufbauen, setzen, farbe, get active(){ return active; }, get anzahl(){ return btns.length; },
            get label(){ return btns[active] ? btns[active].dataset.label : ''; },
            get key(){ return btns[active] ? (btns[active].dataset.key || btns[active].dataset.label) : ''; },
            indexVon(k){ return btns.findIndex(b => (b.dataset.key || b.dataset.label) === k); },
            gehe(i){ hinweisWeg(); ziel=centers[i]; setzen(i,true); feder(); } };
 })();
 Dock.aufbauen(); Dock.setzen(0,false,true);
+
+/* ───────── Dock anpassen (seit 15.12.2026) ─────────
+   Maik legt Reihenfolge und Farbe der Werkzeuge im Dock selbst fest –
+   im Menü „Ansichten“: am Griff ziehen (oder Griff + Pfeiltasten), Farbe
+   über den Farbtupfer. Gemerkt je Gerät; „Zurücksetzen“ holt die
+   ursprüngliche Ordnung zurück. Die Reiter selbst wandern nur per CSS-order,
+   damit geladene Werkzeugfenster nicht neu laden. */
+const DK_REIHE_LS = 'wb-arbeitsplatz-dock-reihe', DK_FARBE_LS = 'wb-arbeitsplatz-dock-farben';
+const DK_BEREICHE = ['produktiv', 'buero'];
+const DK_GRIFF = '<svg viewBox="0 0 12 16" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="9" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="9" cy="13" r="1.5"/></svg>';
+REITER.forEach((r, i) => {
+  r.nr0 = i; r.btn.dataset.acc0 = r.btn.dataset.acc; r.btn.dataset.accHell0 = r.btn.dataset.accHell;
+  const z = r.slide.querySelector('.w-kopf .w-zeichen'); if (z) z.dataset.f0 = z.style.color;
+});
+function dockReihe(){
+  try { const a = JSON.parse(store.get(DK_REIHE_LS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+function dockFarben(){
+  try { const o = JSON.parse(store.get(DK_FARBE_LS) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
+}
+const dkHex = c => /^#[0-9a-f]{6}$/i.test(c || '');
+function reiterSortiert(){
+  const reihe = dockReihe(), rang = r => { const i = reihe.indexOf(r.key); return i < 0 ? 1e4 + r.nr0 : i; };
+  return REITER.slice().sort((a, b) => (DK_BEREICHE.indexOf(a.bereich) - DK_BEREICHE.indexOf(b.bereich)) || (rang(a) - rang(b)));
+}
+function dockReiheAnwenden(){
+  const row = $('#drow');
+  reiterSortiert().forEach((r, i) => { row.appendChild(r.btn); r.slide.style.order = i; });
+}
+function dockFarbenAnwenden(){
+  const f = dockFarben();
+  REITER.forEach(r => {
+    const c = dkHex(f[r.key]) ? f[r.key] : '';
+    r.btn.style.color = c;
+    r.btn.dataset.acc = c || r.btn.dataset.acc0; r.btn.dataset.accHell = c || r.btn.dataset.accHell0;
+    const z = r.slide.querySelector('.w-kopf .w-zeichen'); if (z) z.style.color = c || z.dataset.f0;
+  });
+  Dock.farbe();
+}
+function dockNeuAufbauen(){ dockReiheAnwenden(); dockFarbenAnwenden(); ansichtenAnwenden(Dock.key); }
+const dkListe = $('#dockWahl'), dkZurueck = $('#dockZurueck');
+function dockWahlZeigen(){
+  if (!dkListe || dkListe.dataset.zieht) return;
+  const f = dockFarben();
+  dkListe.innerHTML = reiterSortiert().filter(r => r.bereich === BEREICH && !r.btn.hidden).map(r => {
+    const nm = esc(r.btn.dataset.label), eigen = dkHex(f[r.key]), svg = r.btn.querySelector('svg');
+    return '<li class="dk-zeile' + (eigen ? ' eigen' : '') + '" data-key="' + esc(r.key) + '">'
+      + '<button type="button" class="dk-griff" title="Ziehen zum Verschieben" aria-label="' + nm + ' verschieben (Pfeil hoch/runter)">' + DK_GRIFF + '</button>'
+      + '<span class="dk-zeichen"' + (eigen ? ' style="color:' + f[r.key] + '"' : '') + '>' + (svg ? svg.outerHTML : '') + '</span>'
+      + '<span class="dk-nm">' + nm + '</span>'
+      + '<input type="color" class="dk-farbe" value="' + esc(r.btn.dataset.acc) + '" title="Farbe wählen" aria-label="Farbe für ' + nm + '"></li>';
+  }).join('');
+  if (dkZurueck) dkZurueck.disabled = !store.get(DK_REIHE_LS) && !Object.keys(f).length;
+}
+/* Neue Reihenfolge des sichtbaren Bereichs in die Gesamtliste einsetzen. */
+function dockReiheAusListe(){
+  const neu = [...dkListe.children].map(li => li.dataset.key);
+  let j = 0;
+  const alle = reiterSortiert().map(r => (neu.indexOf(r.key) >= 0 ? neu[j++] : r.key));
+  store.set(DK_REIHE_LS, JSON.stringify(alle));
+  dockNeuAufbauen();
+}
+if (dkListe) {
+  dkListe.addEventListener('input', e => {
+    const inp = e.target.closest('.dk-farbe'); if (!inp) return;
+    const li = inp.closest('.dk-zeile'), f = dockFarben();
+    f[li.dataset.key] = inp.value; store.set(DK_FARBE_LS, JSON.stringify(f));
+    li.classList.add('eigen'); li.querySelector('.dk-zeichen').style.color = inp.value;
+    if (dkZurueck) dkZurueck.disabled = false;
+    dockFarbenAnwenden();
+  });
+  dkListe.addEventListener('keydown', e => {
+    const g = e.target.closest('.dk-griff'); if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault(); e.stopPropagation();
+    const li = g.closest('.dk-zeile'), key = li.dataset.key;
+    if (e.key === 'ArrowUp' && li.previousElementSibling) li.previousElementSibling.before(li);
+    else if (e.key === 'ArrowDown' && li.nextElementSibling) li.nextElementSibling.after(li);
+    else return;
+    dockReiheAusListe();
+    const neu = [...dkListe.children].find(x => x.dataset.key === key); if (neu) neu.querySelector('.dk-griff').focus();
+  });
+  /* Ziehen: die Zeile folgt dem Finger, die Nachbarn rücken beim Überholen der halben Höhe. */
+  let zug = null;
+  const zugBewegen = e => {
+    if (!zug || e.pointerId !== zug.id) return;
+    const li = zug.li, h = li.offsetHeight;
+    let dy = e.clientY - zug.y0;
+    const vor = li.previousElementSibling, nach = li.nextElementSibling;
+    if (nach && dy > h / 2) { nach.after(li); zug.y0 += nach.offsetHeight; zug.bewegt = true; }
+    else if (vor && dy < -h / 2) { vor.before(li); zug.y0 -= vor.offsetHeight; zug.bewegt = true; }
+    dy = e.clientY - zug.y0;
+    if (!li.previousElementSibling) dy = Math.max(0, dy);
+    if (!li.nextElementSibling) dy = Math.min(0, dy);
+    li.style.transform = 'translateY(' + dy + 'px)';
+  };
+  const zugEnde = e => {
+    if (!zug || (e && e.pointerId !== zug.id)) return;
+    const { li, bewegt } = zug; zug = null;
+    removeEventListener('pointermove', zugBewegen); removeEventListener('pointerup', zugEnde); removeEventListener('pointercancel', zugEnde);
+    li.style.transform = ''; li.classList.remove('zieht'); delete dkListe.dataset.zieht;
+    if (bewegt) dockReiheAusListe();
+  };
+  dkListe.addEventListener('pointerdown', e => {
+    const g = e.target.closest('.dk-griff'); if (!g || zug || e.button > 0) return;
+    e.preventDefault();
+    zug = { li:g.closest('.dk-zeile'), y0:e.clientY, id:e.pointerId, bewegt:false };
+    zug.li.classList.add('zieht'); dkListe.dataset.zieht = '1';
+    addEventListener('pointermove', zugBewegen); addEventListener('pointerup', zugEnde); addEventListener('pointercancel', zugEnde);
+  });
+}
+if (dkZurueck) dkZurueck.addEventListener('click', () => {
+  try { localStorage.removeItem(DK_REIHE_LS); localStorage.removeItem(DK_FARBE_LS); } catch (e) {}
+  dockNeuAufbauen();
+});
+addEventListener('storage', e => { if (e.key === DK_REIHE_LS || e.key === DK_FARBE_LS) dockNeuAufbauen(); });
+dockReiheAnwenden(); dockFarbenAnwenden(); Dock.aufbauen();
 
 addEventListener('keydown', e => {
   if (current || e.target.closest('input,textarea,select,[contenteditable],#bead')) return;
@@ -6056,6 +6200,7 @@ function ansichtenAnwenden(ziel){
   Dock.setzen(k, false, true); Dock.aufbauen();
   requestAnimationFrame(() => { zuSlide(k, false); reiterMasse(); hoeheAnpassen(); });
   ansWahlZeigen(frei, aus);
+  dockWahlZeigen();
   if (ansErst) { ansErst = false; root.classList.remove('wb-vorab'); }
 }
 function ansWahlZeigen(frei, aus){
