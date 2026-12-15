@@ -1637,7 +1637,7 @@ html.dock-links .dock-name,html.dock-links .dock-hint{display:none}
 @media (max-width:620px){.bereich-wahl{gap:2px;padding:2px}.nav-r .bereich-wahl button{padding:0 7px;font-size:12px}.nav-r{gap:4px!important}}
 /* ═══ Produktiv als Dashboard (seit 11.12.2026, Entwurf von Maik freigegeben) ═══
    Volle Breite. Mitte: eine Uhr (Zeiterfassung); beim Überfahren legen sich Issues und
-   eigene Aufträge als Münzen um sie. Links Kapazität und Auswertung, rechts Notizen und
+   eigene Aufträge als Münzen um sie. Links Kapazität (Auswertung seit 15.12.2026 weg), rechts Notizen und
    IdeaHub. Darunter der Ablauf des gewählten Issues: Spalten = Schritte von Eingang &
    Bewertung bis Abgeschlossen, Zeilen = Bearbeiter, sortiert nach ihrem ersten Schritt.
    Der große Lead-Text und die zweite Uhr entfallen. */
@@ -1730,6 +1730,20 @@ button.pdw-z:hover,button.pdw-z[aria-expanded=true]{background:color-mix(in srgb
 .pd-tag span{font:500 10.5px var(--mono);color:var(--text-3)}
 /* Uhr */
 .pd-feld{position:relative;padding:92px 0 24px;min-width:0}
+/* Seit 15.12.2026 (Maik): Planungsdatei laden über der Uhr */
+.pd-mitte{position:relative}
+.pd-datei{position:absolute;z-index:4;left:50%;top:4px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;width:max-content;max-width:100%}
+.pd-dk{display:flex;align-items:center;gap:8px;border:1px solid var(--glass-edge);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow);color:var(--text);border-radius:999px;padding:7px 16px 7px 12px;font:inherit;font-size:14px;font-weight:650;min-height:38px;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
+.pd-dk:hover,.pd-dk:focus-visible{transform:translateY(-1px);border-color:var(--amber);outline:none}
+.pd-dk svg,.pd-dx svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pd-dk svg{color:var(--amber-text,var(--amber))}
+.pd-datei.neu .pd-dk{border-color:var(--teal)}.pd-datei.neu .pd-dk svg{color:var(--teal)}
+.pd-dx{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--glass-edge);background:var(--glass);color:var(--text-2);cursor:pointer}
+.pd-dx:hover,.pd-dx:focus-visible{color:var(--text);border-color:var(--line-hi,var(--glass-edge));outline:none}
+.pd-dx[hidden]{display:none}
+.pd-dinfo{flex-basis:100%;margin:0;text-align:center;font:500 11.5px var(--mono);color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd-dinfo b{color:var(--text-2);font-weight:600}.pd-dinfo .ok{color:#2FB27A}.pd-dinfo .wa{color:var(--amber-text,var(--amber))}.pd-dinfo .fe{color:#E8697D}
+.pd-dinfo:empty{display:none}
 .pd-werk .wbz-fest{--r:clamp(100px,7.6vw,150px)}
 @media (max-width:1599px){.pd-buehne{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}}
 .pd-feld .fa-orb.pd-uhr{width:var(--uhr);cursor:default}
@@ -1820,6 +1834,12 @@ button.pd-e{cursor:pointer}
 .pd-leute .pd-avs{max-height:112px;overflow-y:auto;padding:3px}
 /* Ablauf als Schrittkette: links nach rechts, Bearbeiter sitzen an der Ecke des Schritts */
 .pd-fluss{position:relative;display:grid;grid-template-columns:repeat(var(--n,8),minmax(132px,1fr));gap:22px;min-width:calc(var(--n,8) * 154px);padding:22px 10px 8px}
+/* Seit 15.12.2026 (Maik): die Kette schwingt unten leicht um die Uhr – außen hoch, in der Mitte tief.
+   Erinnert an das V, ohne eins zu zeichnen. --b = Tiefe des Schritts (0 außen … 1 Mitte). */
+.pd-fluss{--schwung:clamp(36px,4.6vw,96px);padding-bottom:calc(8px + var(--schwung))}
+.pd-fluss > .pd-st{transform:translateY(calc(var(--b,0) * var(--schwung)))}
+@media (max-width:1199px){.pd-fluss{--schwung:0px}}
+.pd-linien path.bogen{stroke:var(--text-3);stroke-width:1.5;stroke-dasharray:2 7;opacity:.5}
 .pd-st.ohne{background:color-mix(in srgb,var(--text) 2.5%,transparent)}
 .pd-st.tor{border:1.5px dashed color-mix(in srgb,var(--text) 14%,transparent);background:none}
 .pd-stk[disabled]{cursor:default}
@@ -1992,13 +2012,17 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
                 <div class="pd-r" role="group" aria-label="Auslastung zeigen"><button type="button" class="pd-chip an" data-pd-kap="person" aria-pressed="true">Personen</button><button type="button" class="pd-chip" data-pd-kap="team" aria-pressed="false">Teams</button></div></div>
               <div id="pdKap"></div>
             </article>
-            <article class="pd-karte" style="--c:var(--info)">
-              <div class="pd-kk"><span class="pd-ic" data-pd-w="auswertung" role="button" tabindex="0" aria-label="Auswertung öffnen"><svg viewBox="0 0 24 24"><path d="M4 19l5-6 4 3 7-9"/><path d="M4 4v15h16"/></svg></span>
-                <button type="button" class="pd-nm" data-pd-w="auswertung"><small>Ist · Aufwand</small><b>Auswertung</b></button></div>
-              <div id="pdAusw"></div>
-            </article>
           </div>
           <div class="pd-mitte">
+            <!-- Seit 15.12.2026 (Maik): Planungsdatei (ClearQuest-Export) schon hier laden – der KapazitätenPlaner übernimmt sie -->
+            <div class="pd-datei" id="pdDatei">
+              <button type="button" class="pd-dk" id="pdDateiLaden" title="ClearQuest-Export (.xlsx · .xls · .csv) wählen – der KapazitätenPlaner liest ihn ein, ohne dass du ihn dort noch einmal laden musst">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Planungsdatei laden</span></button>
+              <button type="button" class="pd-dx" id="pdDateiNeu" title="Dieselbe Datei neu einlesen (aktueller Stand auf der Platte)" aria-label="Dieselbe Datei neu einlesen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+              <button type="button" class="pd-dx" id="pdDateiOrdner" title="Quellordner festlegen – die Auswahl öffnet dann immer dort" aria-label="Quellordner festlegen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+              <p class="pd-dinfo" id="pdDateiInfo" aria-live="polite"></p>
+              <input type="file" id="pdDateiIn" accept=".xlsx,.xls,.csv" hidden>
+            </div>
             <!-- Seit 11.12.2026: dieselbe Uhr wie die Zeit-Lasche (WBZeit), hier fest und nicht aufklappbar -->
             <div class="pd-feld" id="pdFeld"><div class="pd-werk" id="pdWerk"></div></div>
           </div>
@@ -3281,6 +3305,80 @@ function pdWerkWahl(x){
     if (z && (!jetzt || jetzt.id !== z.id)) pdZielWaehlen(z); }, 220);
 }
 
+/* ── Planungsdatei (seit 15.12.2026, Maik) ──
+   Den ClearQuest-Export, den der KapazitätenPlaner zum Planen braucht, schon im Dashboard laden.
+   Gleiche Herkunft (maikunverricht.github.io) → beide Seiten teilen IndexedDB und localStorage:
+   IndexedDB „wb-planungsdatei“ (Store kv): datei {name,groesse,geaendert,geladen,blob}, handle (Datei), ordner (Quellordner).
+   localStorage „wb-planungsdatei“ {name,groesse,geaendert,geladen,ordner} = Signal; der Planer (ab v3.57.0) liest die
+   Datei dann ein und quittiert mit „wb-planungsdatei-ok“ = geladen. Quellordner: File System Access (Chrome/Edge),
+   die Auswahl öffnet dort bzw. bei der zuletzt geladenen Datei; sonst normaler Datei-Upload. */
+const WBPlan = (() => {
+  const LS = 'wb-planungsdatei', OK = 'wb-planungsdatei-ok';
+  const kann = typeof window.showOpenFilePicker === 'function', kannOrdner = typeof window.showDirectoryPicker === 'function';
+  const db = () => new Promise((ok, nein) => { const r = indexedDB.open('wb-planungsdatei', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => nein(r.error); });
+  const get = async k => { const d = await db(); return new Promise((ok, nein) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => nein(q.error); }); };
+  const put = async (k, v) => { const d = await db(); return new Promise((ok, nein) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = ok; t.onerror = () => nein(t.error); }); };
+  const meta = () => { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } };
+  const TYPEN = [{ description:'ClearQuest-Export', accept:{ 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx'], 'application/vnd.ms-excel':['.xls'], 'text/csv':['.csv'] } }];
+  let fehler = '';
+  async function ablegen(file, handle){
+    if (!/\.(xlsx|xls|csv)$/i.test(file.name || '')) { fehler = (file.name || 'Datei') + ' ist keine Excel- oder CSV-Datei.'; zeigen(); return; }
+    const blob = new Blob([await file.arrayBuffer()], { type:file.type || '' });
+    const m0 = meta() || {}, m = { name:file.name, groesse:file.size, geaendert:file.lastModified || 0, geladen:new Date().toISOString(), ordner:m0.ordner || '' };
+    await put('datei', Object.assign({ blob }, m));
+    if (handle) await put('handle', handle);
+    fehler = ''; try { localStorage.setItem(LS, JSON.stringify(m)); } catch (e) {}
+    try { new BroadcastChannel('werkbank').postMessage({ thema:'planungsdatei', geladen:m.geladen }); } catch (e) {}
+    zeigen();
+  }
+  async function erlaubt(h, fragen){ if (!h || !h.queryPermission) return false; const o = { mode:'read' };
+    let p = await h.queryPermission(o); if (p !== 'granted' && fragen) p = await h.requestPermission(o); return p === 'granted'; }
+  async function laden(){
+    if (!kann) { $('#pdDateiIn').click(); return; }
+    let start = 'downloads'; try { const o = await get('ordner'), h = await get('handle'); start = o || h || start; } catch (e) {}
+    let hs; try { hs = await window.showOpenFilePicker({ id:'wb-planungsdatei', types:TYPEN, excludeAcceptAllOption:false, startIn:start }); }
+    catch (e) { if (e && e.name === 'AbortError') return; try { hs = await window.showOpenFilePicker({ id:'wb-planungsdatei', types:TYPEN }); } catch (e2) { if (e2 && e2.name !== 'AbortError') { fehler = 'Auswahl ging nicht: ' + (e2.message || e2.name); zeigen(); } return; } }
+    if (hs && hs[0]) await ablegen(await hs[0].getFile(), hs[0]);
+  }
+  async function neu(){ let h = null; try { h = await get('handle'); } catch (e) {}
+    if (!h) return laden();
+    try { if (!(await erlaubt(h, true))) return; await ablegen(await h.getFile(), h); }
+    catch (e) { fehler = 'Datei nicht mehr lesbar (verschoben oder umbenannt?) – bitte neu wählen.'; zeigen(); } }
+  async function ordner(){
+    if (!kannOrdner) { fehler = 'Quellordner merken geht nur in Chrome oder Edge – die Auswahl öffnet dann immer dort.'; zeigen(); return; }
+    let h; try { h = await window.showDirectoryPicker({ id:'wb-planungsdatei-ordner', mode:'read' }); } catch (e) { return; }
+    await put('ordner', h); const m = meta() || {}; m.ordner = h.name;
+    try { localStorage.setItem(LS, JSON.stringify(m)); } catch (e) {}
+    fehler = ''; zeigen(); laden();
+  }
+  const wann = iso => { if (!iso) return ''; const d = new Date(iso), h = new Date(); const t = d.toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' });
+    return d.toDateString() === h.toDateString() ? 'heute ' + t : d.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' }) + ' ' + t; };
+  function zeigen(){
+    const box = $('#pdDatei'), info = $('#pdDateiInfo'); if (!box || !info) return;
+    const m = meta(), ok = (() => { try { return localStorage.getItem(OK) || ''; } catch (e) { return ''; } })();
+    $('#pdDateiNeu').hidden = !(kann && m && m.name);
+    $('#pdDateiOrdner').title = m && m.ordner ? 'Quellordner: ' + m.ordner + ' – klicken, um einen anderen festzulegen' : 'Quellordner festlegen – die Auswahl öffnet dann immer dort';
+    box.classList.toggle('neu', !!(m && m.geladen && ok !== m.geladen));
+    if (fehler) { info.innerHTML = `<span class="fe">${esc(fehler)}</span>`; return; }
+    if (!m || !m.name) { info.innerHTML = m && m.ordner ? `Quelle <b>${esc(m.ordner)}</b>` : ''; return; }
+    const st = ok === m.geladen ? '<span class="ok">✓ im Planer</span>' : '<span class="wa">● Planer übernimmt beim Öffnen</span>';
+    info.innerHTML = `${m.ordner ? esc(m.ordner) + ' / ' : ''}<b>${esc(m.name)}</b> · ${esc(wann(m.geladen))} · ${st}`;
+    info.title = (m.ordner ? 'Quellordner ' + m.ordner + ' · ' : '') + m.name + (m.geaendert ? ' · Stand der Datei ' + new Date(m.geaendert).toLocaleString('de-DE') : '');
+  }
+  function binden(){
+    const b = $('#pdDateiLaden'); if (!b || b.dataset.gebunden) return; b.dataset.gebunden = '1';
+    b.addEventListener('click', () => laden());
+    $('#pdDateiNeu').addEventListener('click', () => neu());
+    $('#pdDateiOrdner').addEventListener('click', () => ordner());
+    $('#pdDateiIn').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) ablegen(f, null); });
+    addEventListener('storage', e => { if (!e.key || e.key === LS || e.key === OK) zeigen(); });
+    zeigen();
+  }
+  return { binden, zeigen, laden };
+})();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => WBPlan.binden()); else setTimeout(() => WBPlan.binden(), 0);
+
 /* ── Auslastung diese Woche (seit 11.12.2026) ──
    Quelle: Lesekopie 'wb-kapa-woche' des KapazitätenPlaners (ab v3.50.0): je Person Kapazität,
    Plan und Abwesenheit je Tag Mo–Fr plus Workitems der Woche. Fehlt sie oder ist sie von
@@ -3378,22 +3476,8 @@ function pdBcPlanung(){
 }
 
 function pdLinks(d, a){
+  /* Seit 15.12.2026 (Maik): die Auswertung-Karte ist weg – links nur noch die Auslastung */
   try { pdAuslastung(d); } catch (e) { console.warn('pdAuslastung', e); }
-  /* Auswertung: Ist/Plan des Auftrags, darunter meine letzten zehn Arbeitstage */
-  const z = pvZeit(), ab = $('#pdAusw'), ich = d && d.angemeldet;
-  let kopf;
-  if (a && +a.aufwand) { const ai = pvAufIst(a, z), ist = ai.sek / 3600, q = Math.round(ist / +a.aufwand * 100);
-    kopf = `<div class="pd-gross">${q} %<span>Ist / Plan</span></div><div class="pd-spur${q > 100 ? ' rot' : q >= 80 ? ' warn' : ''}"><i style="width:${Math.min(100, q)}%"></i></div>
-      <p class="pd-klein">${nf1.format(ist)} von ${nf1.format(+a.aufwand)} h auf ${esc(a.id)}${a.stand && a.stand.k ? ' · Stand ' + esc(a.stand.k) : ''}</p>`; }
-  else { let l = null; try { l = LIVE.auswertung.w(); } catch (e) {}
-    kopf = l ? `<div class="pd-gross">${esc(l.gross)}</div><p class="pd-klein">${esc(l.sub || '')}</p>` : '<p class="pd-leer">Noch keine Auswertung eingelesen.</p>'; }
-  const tage = [], t = new Date(); t.setHours(12);
-  while (tage.length < 10) { if (t.getDay() % 6) tage.unshift(isoTag(t)); t.setDate(t.getDate() - 1); }
-  const jeTag = {}; z.e.forEach(x => { if (x && x.date && (!ich || !x.employeeName || pdGleich(x.employeeName, ich))) jeTag[x.date] = (jeTag[x.date] || 0) + (+x.seconds || 0); });
-  const heute = kpHeute(); if (z.act) jeTag[heute] = (jeTag[heute] || 0) + z.lauf;
-  const max = Math.max(8 * 3600, ...tage.map(k => jeTag[k] || 0)), wt = ['So','Mo','Di','Mi','Do','Fr','Sa'];
-  ab.innerHTML = kopf + `<div class="pd-tage" aria-label="Gebuchte Stunden der letzten zehn Arbeitstage">${tage.map(k => { const s = jeTag[k] || 0;
-    return `<div class="pd-tag${k === heute ? ' heute' : ''}" title="${k}: ${pvHM(s)} h"><i style="height:${Math.max(3, s / max * 100).toFixed(0)}%"></i><span>${k === heute ? 'heute' : wt[new Date(k + 'T12:00:00').getDay()]}</span></div>`; }).join('')}</div>`;
 }
 
 function pdRechts(d, a){
@@ -3475,7 +3559,8 @@ function pdAblauf(d, ziel){
     const art = form === 'ereignis' ? 'Ereignis' : (b.nr ? String(b.nr).padStart(2, '0') + ' · ' : '') + (b.art || '');
     return `<div class="pd-ap${form ? ' ' + form : ''}${auf ? '' : ' aus'}${as ? ' s-' + as : ''}" role="button" tabindex="0" style="--c:${(w && PV_FARBE[b.id]) || 'var(--text-3)'}" data-pd-vf="${b.k}"${ziel ? ` data-pd-ziel="${b.key}|${b.k}|"` : ''} title="${esc((b.titel ? b.titel + ' – ' : '') + (as ? 'Status' + stx(arb, as).slice(2) + ' – ' : '') + (b.k === 'ia' ? 'Impact-Analyse bearbeiten' : auf ? b.name + ' im Werkzeug öffnen' : b.name) + (ziel ? ' · Avatar hierher ziehen' : ''))}">
       <span class="fa-ic pd-ic">${w ? (w.zeichen || PLUS) : PLUS}</span><span class="pd-apt"><small>${esc(art)}</small><b>${esc(b.name)}</b>${as ? `<span class="pd-sx s-${as}">${PD_ST_TXT[as]}</span>` : ''}${z}</span>${arb.length ? `<span class="pd-pas pd-pe${b.rev ? ' mr' : ''}">${pav(arb)}</span>` : ''}${raute}</div>`; };
-  const schritt = s => {
+  const nS = KP_SCHRITTE.length, tiefe = i => { const x = nS > 1 ? (i - (nS - 1) / 2) / ((nS - 1) / 2) : 0; return (1 - x * x).toFixed(3); };
+  const schritt = (s, i) => {
     const key = s.k, pk = punkte(key), istWeg = weg.has(key) || !pk.length;
     const n = wis.filter(w => w.s === key && !w.vor), ok = n.filter(w => w.lcs === 'closed').length, v = wis.filter(w => w.s === key && w.vor && !w.p);
     const leute = [...new Set(n.filter(w => !w.p).map(w => w.ma))].map(m => { const ws = n.filter(w => w.ma === m && !w.p).sort((x, y) => (ST_RANG[x.lcs] ?? 1) - (ST_RANG[y.lcs] ?? 1));
@@ -3487,7 +3572,7 @@ function pdAblauf(d, ziel){
       return `<button type="button" class="pd-w2${w.um ? ' um' : ''}" style="--c:${c}" data-pd-wi="${esc(w.id)}" data-pd-wk="${esc(key)}|${esc(w.ma)}" title="${esc(w.id + ' · ' + w.titel + ' · ' + w.ma + ' · ' + txt + (w.um ? ' – hierher gezogen, der KapazitätenPlaner übernimmt es' : ' – auf einen Unterpunkt oder seine Raute ziehen, um es dort einzuordnen'))}"><i></i><span>${esc(pdKurz(w.ma))} · ${esc(w.titel)}</span><small>${nf1.format(w.ist)}${w.plan ? '/' + nf1.format(w.plan) : ''}h</small></button>`; }).join('')
       + (n.filter(w => !w.p).length > 4 ? `<span class="pd-klein" style="font-size:11px">+${n.filter(w => !w.p).length - 4} weitere</span>` : '');
     const istLeer = !istWeg && !n.length;
-    return `<div class="pd-st${key === standK ? ' stand' : ''}${istWeg ? ' weg' : ''}${istLeer ? ' leer' : ''}" data-pd-drop="${key}">
+    return `<div class="pd-st${key === standK ? ' stand' : ''}${istWeg ? ' weg' : ''}${istLeer ? ' leer' : ''}" data-pd-drop="${key}" style="--b:${tiefe(i)}">
       <div class="pd-ecke">${zeig.join('')}</div>
       <button type="button" class="pd-stk" data-pd-sk="${key}" title="${esc(s.n)} im Werkzeug öffnen"><span class="nr">${key === 'EIN' ? 'Start' : key === 'ABS' ? 'Ende' : key}</span><b>${esc(PD_NAME[key] || s.n)}</b>
       <span class="zl">${istWeg ? 'entfällt' : n.length ? ok + '/' + n.length + ' erledigt' : v.length ? 'vorgemerkt' : 'keine Workitems'}</span></button>
@@ -3546,6 +3631,12 @@ function pdLinien(){
     return { x:r.left - o.left, y:r.top - o.top, w:r.width, h:r.height, sp:[...f.children].indexOf(st), rt:rr ? { x:rr.left - o.left + rr.width / 2, y:rr.top - o.top } : null }; };
   const kette = pdPunkte().map(b => [b.k, box(b.k)]).filter(x => x[1]);
   const pf = [], tx = [];
+  /* Seit 15.12.2026: gepunkteter Bogen über die Schrittköpfe – zeigt den Schwung der Kette */
+  const kp = [...f.querySelectorAll(':scope > .pd-st')].map(st => { const r = st.getBoundingClientRect(); return [r.left - o.left + r.width / 2, r.top - o.top - 9]; });
+  if (kp.length > 2 && Math.abs(kp[0][1] - kp[Math.floor(kp.length / 2)][1]) > 4) { let d = `M${kp[0]}`;
+    for (let i = 0; i < kp.length - 1; i++) { const p0 = kp[i - 1] || kp[i], p1 = kp[i], p2 = kp[i + 1], p3 = kp[i + 2] || p2;
+      d += ` C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2}`; }
+    pf.push(`<path class="bogen" d="${d}"/>`); }
   const lin = (d, art, pfeil) => pf.push(`<path class="${art}" d="${d}"${pfeil ? ` marker-end="url(#pdPf-${art})"` : ''}/>`);
   if (!aus.includes('fluss')) kette.forEach(([k, A], i) => { const n = kette[i + 1]; if (!n) return; const B = n[1];
     if (B.sp === A.sp) { const x = A.x + 14; lin(`M${x},${A.y + A.h} L${x},${B.y - 2}`, 'fluss', true); }
