@@ -2011,6 +2011,64 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
   .pd-mz{--r:calc(var(--uhr) / 2 + 42px);width:60px;height:60px;margin:-30px 0 0 -30px}
   .pd-mz b{font-size:12px}.pd-mz > *{max-width:48px}}
 @media (prefers-reduced-motion:reduce){.pd *{transition:none!important;animation:none!important}}
+/* ───────── Reiter „Ablauf“ (Erklärung) ─────────
+   Seit 15.12.2026 (Maik): zeigt, wie die Werkzeuge vom Auftrag bis zum
+   Abschluss ineinandergreifen. Die Kette senkt sich wie das V-Modell:
+   links Spezifikation hinab, rechts Test hinauf. Jeder Werkzeug-Knopf
+   springt auf den Reiter des Werkzeugs. Inhalt steht in EA_PHASEN (Skript). */
+.ea{padding-top:calc(78px + env(safe-area-inset-top));padding-bottom:40px;--g:clamp(12px,1.2vw,20px)}
+.ea-kopf{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 28px;margin-bottom:clamp(18px,2.4vw,34px)}
+.ea-kopf h1{margin:6px 0 0;font-size:clamp(26px,2.6vw,40px);line-height:1.1;font-weight:700;letter-spacing:-.01em}
+.ea-kopf h1 em{font-style:normal;color:var(--amber)}
+.ea-kopf p{margin:8px 0 0;max-width:62ch;color:var(--text-2);font-size:15px}
+.ea-dash{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--glass-edge);background:var(--glass);color:var(--text);
+  font:inherit;font-size:14px;padding:10px 16px;border-radius:999px;cursor:pointer}
+.ea-dash:hover{border-color:var(--teal)}
+.ea-dash svg{width:18px;height:18px;color:var(--teal)}
+.ea-kette{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--g);align-items:start}
+.ea-linie{position:absolute;left:0;top:0;width:100%;height:0;pointer-events:none;overflow:visible}
+.ea-linie path{fill:none;stroke:var(--line-hi);stroke-width:2;stroke-dasharray:5 7;vector-effect:non-scaling-stroke}
+.ea-ph{position:relative;margin-top:calc(var(--y,0) * 1px);display:flex;flex-direction:column;gap:12px;min-width:0}
+.ea-knoten{display:flex;align-items:center;gap:12px;height:56px}
+.ea-nr{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:20px;
+  color:var(--c);background:var(--glass-2);border:2px solid var(--c);box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 14%,transparent)}
+.ea-knoten small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+.ea-knoten b{display:block;font-size:17px;line-height:1.2}
+.ea-knoten > span:last-child{text-shadow:0 0 4px var(--void),0 0 8px var(--void),0 0 12px var(--void)}
+.ea-karte{border:1px solid var(--glass-edge);border-top:3px solid var(--c);border-radius:18px;background:var(--glass);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow);padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.ea-frage{margin:0;font-size:16px;line-height:1.35;font-weight:600}
+.ea-frage::before{content:"„";color:var(--c)}.ea-frage::after{content:"“";color:var(--c)}
+.ea-tun{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.45;color:var(--text-2)}
+.ea-tun li{position:relative;padding-left:14px}
+.ea-tun li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--c)}
+.ea-tun b{color:var(--text);font-weight:600}
+.ea-wz{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.ea-wz button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--glass-edge);background:color-mix(in srgb,var(--c) 10%,transparent);
+  color:var(--text);font:inherit;font-size:13px;font-weight:600;padding:6px 11px 6px 8px;border-radius:999px;cursor:pointer;transition:border-color var(--t-s),transform var(--t-s)}
+.ea-wz button:hover{border-color:var(--c);transform:translateY(-1px)}
+.ea-wz button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.ea-wz svg{width:17px;height:17px;color:var(--c);flex:none}
+.ea-wz button::after{content:"→";color:var(--text-3);font-weight:400}
+.ea-raus{margin:0;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--text-3);line-height:1.45}
+.ea-raus b{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--c);margin-right:6px;font-weight:600}
+.ea-swe{display:flex;flex-wrap:wrap;gap:4px}
+.ea-swe span{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:6px;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text-2)}
+.ea-mit{margin-top:clamp(22px,3vw,40px);border:1px solid var(--glass-edge);border-radius:20px;background:var(--glass-2);padding:16px 18px;
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 24px;align-items:center;--c:var(--teal)}
+.ea-mit h2{margin:0;font-size:16px;font-weight:700;white-space:nowrap}
+.ea-mit h2 small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:500}
+.ea-mit ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 18px}
+.ea-mit li{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--text-2);line-height:1.4}
+.ea-mit .ea-wz{margin:0}
+.ea-fuss{margin:14px 2px 0;font-size:12.5px;color:var(--text-3)}
+@media (max-width:1180px){
+  .ea-kette{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ea-ph{margin-top:0}.ea-ph:last-child{grid-column:1 / -1}
+  .ea-linie{display:none}}
+@media (max-width:700px){
+  .ea-kette{grid-template-columns:minmax(0,1fr)}
+  .ea-mit{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -2166,6 +2224,10 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
       <section class="grid" id="gridProd" aria-label="Produktive Werkzeuge"></section>
       <section id="vModell" aria-label="Produktive Werkzeuge im V-Modell"></section>
     </div>
+    <!-- Seit 15.12.2026: Erklärreiter – wie die Werkzeuge vom Auftrag bis zum Abschluss zusammenspielen. Inhalt aus EA_PHASEN. -->
+    <div class="slide" id="s-ablauf" aria-label="Ablauf">
+      <section class="ea" id="ea" aria-label="So läuft ein Auftrag durch die Werkzeuge"></section>
+    </div>
     <div class="slide" id="s-buero" aria-label="Büro">
       <section class="hero">
         <h1><span>Alles rund ums</span> <em>Büro.</em></h1>
@@ -2210,6 +2272,8 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
   <div class="dock-row" id="drow">
     <button class="dock-btn is-active" type="button" data-label="Produktiv" data-key="Produktiv" data-marke="Produktiv" data-acc="#63D9C4" data-acc-hell="#2FA894" aria-label="Produktiv">
       <svg viewBox="0 0 24 24"><path d="M14.7 6.3a3.7 3.7 0 0 0 4.9 4.9l-8 8a2.3 2.3 0 0 1-3.3-3.3z"/><path d="M14.7 6.3 17 4"/></svg></button>
+    <button class="dock-btn" type="button" data-label="Ablauf" data-key="Ablauf" data-marke="Produktiv" data-acc="#63D9C4" data-acc-hell="#2FA894" aria-label="Ablauf – so greifen die Werkzeuge ineinander">
+      <svg viewBox="0 0 24 24"><circle cx="4.5" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="19.5" cy="6" r="2"/><path d="M6 7.8l4.6 8.4M13.4 16.2 18 7.8"/></svg></button>
     <button class="dock-btn" type="button" data-label="Büro" data-key="Büro" data-marke="Büro" data-acc="#8FB8E8" data-acc-hell="#3F6FCB" aria-label="Büro">
       <svg viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="11" rx="2"/><path d="M8.5 8.5V6.2a1.7 1.7 0 0 1 1.7-1.7h3.6a1.7 1.7 0 0 1 1.7 1.7v2.3M3.5 13h17"/></svg></button>
     <button class="dock-btn" type="button" data-label="Dashboard" data-key="Dashboard" data-marke="Dashboard" data-acc="#B79CF2" data-acc-hell="#7552C9" aria-label="Dashboard">
@@ -5694,6 +5758,105 @@ function reiterBauen(bereich, liste){
   });
 }
 reiterBauen('produktiv', prodTiles);
+reiterHaupt('produktiv', 's-ablauf');
+
+/* ───────── Reiter „Ablauf“ (Erklärung) ─────────
+   Seit 15.12.2026 (Maik): ein Auftrag von Eingang bis Abschluss, je Phase
+   die Frage, die sie beantwortet, was man dort tut und mit welchem Werkzeug.
+   Knöpfe führen per open() auf den Reiter des Werkzeugs, „dashboard“ auf die Übersicht.
+   Schritte und Unterpunkte wie im Ablauf des Produktiv-Dashboards (EIN, SWE.1–6, ABS). */
+const EA_PHASEN = [
+  { nr:'1', kurz:'EIN', titel:'Auftrag & Anforderung', c:'var(--info)', y:0,
+    frage:'Was genau ist gefordert – und was hat sich geändert?',
+    tun:['Das Issue kommt aus <b>ClearQuest</b> (RQONE) und steht in der Planungsdatei.',
+         '<b>DOORS</b>-Export als ReqIF oder Excel einlesen, gegen die letzte Baseline vergleichen.',
+         'Neue und geänderte Anforderungen mit Befund prüfen; die Zahl steht an der Kachel.'],
+    wz:['anforderungsbuch'], swe:['Eingang & Bewertung'],
+    raus:'Geprüfte Anforderungen und klarer Umfang des Issues.' },
+  { nr:'2', kurz:'Planung', titel:'Planen & zuordnen', c:'var(--amber)', y:46,
+    frage:'Wer macht welchen Schritt, bis wann – und passt das in die Woche?',
+    tun:['<b>Planungsdatei laden</b> (CQ-Export) über der Uhr im Produktiv-Dashboard.',
+         'Mitarbeiter-Avatare auf Schritte und Reviews <b>ziehen</b>; der Planer legt die Workitems an.',
+         '<b>Auslastung</b> je Person und Team, <b>BC-Planung</b> und Termin-Radar mit Ampel prüfen.'],
+    wz:['dashboard', 'kapazitaetenplaner'], swe:['Workitems', 'BC-Termin'],
+    raus:'Workitems je Schritt mit Bearbeiter, Termin und Forecast.' },
+  { nr:'3', kurz:'SWE.1–3', titel:'Spezifizieren & umsetzen', c:'var(--teal)', y:92,
+    frage:'Wie ändere ich die Funktion, ohne etwas anderes zu brechen?',
+    tun:['<b>Schaltplan</b>: Aufrufketten und Schnittstellen (Imports/Exports) klären.',
+         '<b>Funktionsentwurf</b>: C und PaVaSt anpassen, Änderung als Blockschaltbild – Modell, Doku, Testspec.',
+         '<b>CodeCompare</b> im Review: Ist die Änderung funktionsneutral, wo sie es sein soll?'],
+    wz:['schaltplan', 'funktionsentwurf', 'codecompare', 'testcasemanager'], swe:['Spezifikation', 'Coding · FCI', 'je mit Review'],
+    raus:'Geänderter, reviewter Code und Testspezifikation.' },
+  { nr:'4', kurz:'SWE.4–6', titel:'Testen & qualifizieren', c:'var(--lila, #B79CF2)', y:46,
+    frage:'Ist jede Anforderung durch einen Test abgedeckt – und bestanden?',
+    tun:['<b>TestcaseManager</b>: vom SW-Requirement über die Wirkkette zu Komponenten-, Cluster- und Systemtests.',
+         'Abdeckung und Traceability-Matrix zeigen Lücken, bevor das Review sie findet.',
+         'Integrationstest und <b>BCI Check</b>, danach <b>SwQT</b> für BC und FC.'],
+    wz:['testcasemanager'], swe:['Integrationstest', 'BCI Check', 'SwQT BC · FC'],
+    raus:'Nachgewiesene Testabdeckung je Anforderung.' },
+  { nr:'5', kurz:'ABS', titel:'Abschließen & berichten', c:'var(--geld)', y:0,
+    frage:'Was hat es gekostet – und weiß das Projekt Bescheid?',
+    tun:['<b>Metric Check</b>: Kennzahlen aus Planer und Testständen prüfen.',
+         '<b>Auswertung</b>: Plan/Ist je Monat, Anteile und Durchlaufzeiten.',
+         '<b>Kommunikation</b> zum Projekt; der Verlauf zeigt, was wann geschah.'],
+    wz:['auswertung', 'verlauf'], swe:['Metric Check', 'Kommunikation'],
+    raus:'Abgeschlossenes Issue mit Ist-Aufwand und Bericht.' }
+];
+const EA_MIT = [
+  { wz:'zeiterfassung', txt:'Die Uhr im Dashboard bucht auf das laufende Issue oder Workitem – Start, Stopp, Wechseln.' },
+  { wz:'notizbuch', txt:'Notizen und Schnellnotizen zu jedem Schritt, mit Status und Person.' },
+  { wz:'ideahub', txt:'Ideen unterwegs festhalten; die Ideensonne im Dashboard nimmt sie an.' },
+  { wz:'suche', txt:'Eine ID, FC, ein Signal oder Testfall in allen Werkzeugen auf einmal.' }
+];
+const EA_DASH_ZEICHEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a3.7 3.7 0 0 0 4.9 4.9l-8 8a2.3 2.3 0 0 1-3.3-3.3z"/><path d="M14.7 6.3 17 4"/></svg>';
+function eaKnopf(id){
+  if (id === 'dashboard') return '<button type="button" data-ea="dashboard" title="Zum Produktiv-Dashboard">' + EA_DASH_ZEICHEN + 'Produktiv-Dashboard</button>';
+  const w = PRODUKTIV.find(x => x.id === id);
+  return w ? '<button type="button" data-ea="' + w.id + '" title="' + esc(w.desc || '') + '">' + (w.zeichen || PLUS) + esc(w.name) + '</button>' : '';
+}
+function eaBauen(){
+  const el = document.getElementById('ea');
+  if (!el) return;
+  el.innerHTML = '<div class="ea-kopf"><div><p class="eyebrow">Ablauf · so greifen die Werkzeuge ineinander</p>'
+    + '<h1>Vom Auftrag <em>bis zum Abschluss.</em></h1>'
+    + '<p>Ein Issue läuft durch fünf Phasen. Jede beantwortet eine Frage – und hat ihr Werkzeug. '
+    + 'Die Knöpfe springen direkt hinein; alles kommt im Produktiv-Dashboard zusammen.</p></div>'
+    + '<button type="button" class="ea-dash" data-ea="dashboard">' + EA_DASH_ZEICHEN + 'Zum Produktiv-Dashboard</button></div>'
+    + '<div class="ea-kette"><svg class="ea-linie" aria-hidden="true"><path d=""/></svg>'
+    + EA_PHASEN.map(p => '<article class="ea-ph" style="--c:' + p.c + ';--y:' + p.y + '">'
+      + '<div class="ea-knoten"><span class="ea-nr">' + p.nr + '</span><span><small>' + esc(p.kurz) + '</small><b>' + esc(p.titel) + '</b></span></div>'
+      + '<div class="ea-karte"><p class="ea-frage">' + esc(p.frage) + '</p>'
+      + '<div class="ea-swe">' + p.swe.map(s => '<span>' + esc(s) + '</span>').join('') + '</div>'
+      + '<ul class="ea-tun">' + p.tun.map(t => '<li>' + t + '</li>').join('') + '</ul>'
+      + '<div class="ea-wz">' + p.wz.map(eaKnopf).join('') + '</div>'
+      + '<p class="ea-raus"><b>Ergebnis</b>' + esc(p.raus) + '</p></div></article>').join('')
+    + '</div>'
+    + '<section class="ea-mit"><h2><small>Jeden Tag</small>Läuft immer mit</h2><ul>'
+    + EA_MIT.map(m => '<li><div class="ea-wz">' + eaKnopf(m.wz) + '</div>' + esc(m.txt) + '</li>').join('')
+    + '</ul></section>'
+    + '<p class="ea-fuss">Die Werkzeuge tauschen ihre Stände über Lesekopien im Browser – ohne Server. Was ein Werkzeug speichert, sehen die anderen beim nächsten Öffnen.</p>';
+  /* Gestrichelte Linie durch die Knotenmitten – nach dem Layout gemessen. */
+  const kette = el.querySelector('.ea-kette'), linie = el.querySelector('.ea-linie'), pfad = linie.querySelector('path');
+  const linieZiehen = () => {
+    const k = kette.getBoundingClientRect();
+    if (!k.width) return;
+    const p = [...kette.querySelectorAll('.ea-nr')].map(n => { const r = n.getBoundingClientRect();
+      return Math.round(r.left + r.width / 2 - k.left) + ' ' + Math.round(r.top + r.height / 2 - k.top); });
+    const h = Math.max(...p.map(x => +x.split(' ')[1])) + 30;
+    linie.setAttribute('viewBox', '0 0 ' + Math.round(k.width) + ' ' + h); linie.style.height = h + 'px';
+    pfad.setAttribute('d', 'M ' + p.join(' L '));
+  };
+  new ResizeObserver(linieZiehen).observe(kette);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-ea]');
+    if (!b) return;
+    if (b.dataset.ea !== 'dashboard') { open(b.dataset.ea); return; }
+    scrollTo({ top:0, behavior:'auto' });
+    const k = Dock.indexVon(BEREICHE.produktiv.key);
+    if (k >= 0) Dock.gehe(k);
+  });
+}
+eaBauen();
 reiterHaupt('buero', 's-buero');
 reiterHaupt('buero', 's-mein');
 
@@ -6005,6 +6168,7 @@ addEventListener('keydown', e => {
 const AUS_LS = 'wb-arbeitsplatz-ausgeblendet';
 const ANSICHTEN = [
   { slide:'s-produktiv', label:'Produktiv',      name:'Produktiv',   liste:PRODUKTIV, bereich:'produktiv' },
+  { slide:'s-ablauf',    label:'Ablauf',         name:'Ablauf (Erklärung)', liste:PRODUKTIV, bereich:'produktiv' },
   { slide:'s-buero',     label:'Büro',           name:'Büro',        liste:BUERO,     bereich:'buero' },
   { slide:'s-mein',      label:'Dashboard',      name:'Dashboard',   fest:true,       bereich:'buero' }
 ];
