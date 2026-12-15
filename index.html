@@ -2012,6 +2012,209 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
   .pd-mz b{font-size:12px}.pd-mz > *{max-width:48px}}
 @media (prefers-reduced-motion:reduce){.pd *{transition:none!important;animation:none!important}}
 </style>
+<script>
+/* ═══ WBBeispiel-Start: Band „Beispieldaten“ – gleich in allen Werkzeugen ═══
+   Solange kein eigener Bestand geladen ist, zeigt das Werkzeug erfundene
+   Beispieldaten, damit man seine Absicht sofort sieht. Dieses Band macht das
+   unübersehbar: unten links (die Mitte gehört dem Dock), bernsteinfarben, mit „Eigene Daten laden“ und
+   „Ausblenden“. Beispieldaten landen nie im echten Speicher.
+   WBBeispiel.setzen(an, { laden:fn, leeren:fn, text:'…' }) – idempotent,
+   darf bei jedem Zeichnen aufgerufen werden. Im Schaufenster (ohne Lizenz)
+   sagt das Lizenzband dasselbe; dann bleibt dieses Band weg. */
+(function () {
+  'use strict';
+  if (window.WBBeispiel) return;
+  var el = null, o = {};
+  function stil() {
+    if (document.getElementById('wbb-stil')) return;
+    var st = document.createElement('style'); st.id = 'wbb-stil';
+    st.textContent =
+      '.wbb{position:fixed;left:14px;bottom:14px;z-index:2147482000;' +
+      'display:flex;align-items:center;gap:10px;white-space:nowrap;justify-content:center;max-width:calc(50vw - 160px);' +
+      'padding:7px 8px 7px 14px;border-radius:999px;font:600 12.5px/1.25 var(--display,system-ui,sans-serif);' +
+      'color:#1A1204;background:var(--amber,var(--accent,#F2B33D));' +
+      'box-shadow:0 10px 30px -10px rgba(0,0,0,.55),0 0 0 3px color-mix(in srgb,var(--amber,var(--accent,#F2B33D)) 28%,transparent)}' +
+      '.wbb .wbb-p{width:8px;height:8px;border-radius:50%;background:#1A1204;flex:none;animation:wbbP 1.8s ease-in-out infinite}' +
+      '.wbb b{letter-spacing:.08em;text-transform:uppercase;font-size:11.5px}' +
+      '.wbb .wbb-t{font-weight:500;opacity:.85;overflow:hidden;text-overflow:ellipsis;min-width:0}' +
+      '.wbb b,.wbb button,.wbb .wbb-p{flex:none}' +
+      '.wbb button{font:inherit;font-size:12px;cursor:pointer;border-radius:999px;padding:5px 11px;min-height:26px;' +
+      'border:1px solid rgba(26,18,4,.35);background:rgba(255,255,255,.28);color:#1A1204}' +
+      '.wbb button:hover{background:rgba(255,255,255,.5)}' +
+      '.wbb button.wbb-h{background:#1A1204;color:var(--amber,var(--accent,#F2B33D));border-color:transparent}' +
+      '@keyframes wbbP{50%{opacity:.25}}' +
+      '@media (max-width:1100px){.wbb .wbb-t{display:none}}' +
+      '@media (max-width:760px){.wbb{max-width:calc(100vw - 28px);bottom:84px}}' +
+      '@media print{.wbb{display:none}}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function schaufenster() {
+    try { return !!(window.WBTor && WBTor.beispiel && WBTor.beispiel()); } catch (e) { return false; }
+  }
+  function bauen() {
+    stil();
+    el = document.createElement('div');
+    el.className = 'wbb'; el.setAttribute('role', 'status');
+    el.innerHTML = '<span class="wbb-p" aria-hidden="true"></span><b>Beispieldaten</b>' +
+      '<span class="wbb-t"></span>' +
+      '<button type="button" class="wbb-h" data-wbb="laden">Eigene Daten laden</button>' +
+      '<button type="button" data-wbb="leeren" title="Beispiel ausblenden und leer beginnen">Ausblenden</button>';
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-wbb]'); if (!b) return;
+      var f = o[b.getAttribute('data-wbb')]; if (typeof f === 'function') f();
+    });
+    document.body.appendChild(el);
+  }
+  function setzen(an, opt) {
+    o = opt || o || {};
+    if (an && schaufenster()) an = false;
+    if (!an) { if (el) { el.remove(); el = null; } return; }
+    if (!document.body) { document.addEventListener('DOMContentLoaded', function () { setzen(an, o); }, { once: true }); return; }
+    if (!el) bauen();
+    var t = o.text || 'erfunden, zeigt, wofür das Werkzeug da ist · wird nicht gespeichert';
+    el.querySelector('.wbb-t').textContent = t; el.title = 'Beispieldaten: ' + t;
+    el.querySelector('[data-wbb="laden"]').hidden = typeof o.laden !== 'function';
+    el.querySelector('[data-wbb="leeren"]').hidden = typeof o.leeren !== 'function';
+  }
+  window.WBBeispiel = { setzen: setzen, an: function () { return !!el; } };
+})();
+/* ═══ WBBeispiel-Ende ═══ */
+</script>
+<script>
+/* ═══ APBeispiel: Beispieldaten im Arbeitsplatz (seit 15.12.2026, Maik) ═══
+   Liegt auf diesem Gerät noch nichts aus KapazitätenPlaner und IdeaHub (Lesekopien
+   wb-kapazitaetenplaner-auftraege, wb-kapa-woche, wb-kapa-bc, ideahub:cores), zeigen
+   Produktiv- und Büro-Dashboard erfundene Beispieldaten – nur gelesen, nie gespeichert:
+   getItem liefert für diese Schlüssel das Beispiel, solange der echte Wert fehlt.
+   Was man im Beispiel tut (Issue wählen, Uhr starten, Avatar ziehen), landet nur im
+   Arbeitsspeicher. Sobald ein Werkzeug echte Daten schreibt, gilt nur noch das Echte.
+   „Ausblenden“ schaltet das Beispiel für diese Sitzung ab. */
+(function (global) {
+  'use strict';
+  var P = global.Storage && Storage.prototype; if (!P) return;
+  var oGet = P.getItem, oSet = P.setItem, oDel = P.removeItem;
+  var KERN = ['wb-kapazitaetenplaner-auftraege', 'wb-kapa-woche', 'wb-kapa-bc', 'ideahub:cores'];
+  var SCHATTEN = { 'wb-aktiver-auftrag':1, 'wb-produktiv-zuordnung':1, 'wb-zeit-eingang':1, 'ptool_time_active':1, 'ptool_time_entries':1 };
+  var schatten = {}, demo = null;
+  function roh(k) { try { return oGet.call(localStorage, k); } catch (e) { return null; } }
+  function aus() { try { return sessionStorage.getItem('wb-beispiel-aus') === '1'; } catch (e) { return false; } }
+  function an() { return !aus() && KERN.every(function (k) { return roh(k) === null; }); }
+  P.getItem = function (k) {
+    if (this === localStorage && an()) {
+      if (Object.prototype.hasOwnProperty.call(schatten, k)) return schatten[k];
+      if (!demo) demo = bauen();
+      if (Object.prototype.hasOwnProperty.call(demo, k) && oGet.call(this, k) === null) return demo[k];
+    }
+    return oGet.call(this, k);
+  };
+  P.setItem = function (k, v) {
+    if (this === localStorage && SCHATTEN[k] && an()) { schatten[k] = String(v); return; }
+    return oSet.call(this, k, v);
+  };
+  P.removeItem = function (k) {
+    if (this === localStorage && SCHATTEN[k] && an()) { schatten[k] = null; delete schatten[k]; return; }
+    return oDel.call(this, k);
+  };
+
+  /* ── Beispiel bauen: Stand vom 14.12.2026, ganze Wochen bis heute verschoben ── */
+  var SNAP = {"wb-kapa-woche":{"quelle":"kapazitaetenplaner","version":"3.57.0","updated":"2026-12-15T22:38:08.354Z","heute":"2026-12-15","kw":51,"tage":["2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18"],"teams":["Ohne Abteilung"],"leute":[{"id":"e1","name":"Anna Mueller","rolle":"Frontend Dev","team":"Ohne Abteilung","wochenStd":35,"kap":[7,7,7,7,7],"plan":[4.8,14,14,14,10],"abw":["","","","",""],"wis":[{"id":"p4","titel":"Charts UI","h":32.8,"bc":"Release 1.0","fc":"Dashboard","start":"2026-12-08","ende":"2026-12-19","lcs":""},{"id":"p1","titel":"UI Design","h":24,"bc":"Release 1.0","fc":"Login Modul","start":"2026-11-24","ende":"2026-12-05","lcs":""}]},{"id":"e2","name":"Klaus Schmidt","rolle":"Backend Dev","team":"Ohne Abteilung","wochenStd":32,"kap":[6.4,6.4,6.4,6.4,6.4],"plan":[0,14.4,14.4,14.4,14.4],"abw":["","","","",""],"wis":[{"id":"p5","titel":"Data API","h":32,"bc":"Release 1.0","fc":"Dashboard","start":"2026-12-15","ende":"2026-12-29","lcs":""},{"id":"p2","titel":"Auth Backend","h":25.6,"bc":"Release 1.0","fc":"Login Modul","start":"2026-12-01","ende":"2026-12-15","lcs":""}]},{"id":"e3","name":"Sara Weber","rolle":"QA Engineer","team":"Ohne Abteilung","wochenStd":20,"kap":[4,4,4,4,4],"plan":[0,8.9,8.9,8.9,8.9],"abw":["","","","",""],"wis":[{"id":"p3","titel":"Testing","h":35.6,"bc":"Release 1.0","fc":"Login Modul","start":"2026-12-15","ende":"2026-12-26","lcs":""}]}]},"wb-kapa-bc":{"quelle":"kapazitaetenplaner","version":"3.57.0","updated":"2026-12-15T22:38:08.351Z","bcs":[{"name":"Release 1.0","ziel":"2027-01-21","prognose":"2027-02-01","ampel":"red","offen":5,"geschlossen":0,"fcs":2,"lcs":"","fcListe":[{"name":"Login Modul","ziel":"","offen":3,"zu":0,"rest":192},{"name":"Dashboard","ziel":"","offen":2,"zu":0,"rest":144}],"wocheEnde":1},{"name":"Release 2.0","ziel":"2027-03-08","prognose":"2027-04-21","ampel":"red","offen":6,"geschlossen":0,"fcs":2,"lcs":"","fcListe":[{"name":"Reporting","ziel":"","offen":3,"zu":0,"rest":280},{"name":"Benachrichtigungen","ziel":"","offen":3,"zu":0,"rest":240}],"wocheEnde":0}]},"wb-kapa-stand":{"app":"werkbank-kapazitaetenplaner","version":1,"stand":"2026-12-15T22:38:10.820Z","mitarbeiter":1,"nur":"Anna Mueller","wochen":[{"kw":51,"von":"2026-12-14","pct":162},{"kw":52,"von":"2026-12-21","pct":80},{"kw":53,"von":"2026-12-28","pct":102},{"kw":1,"von":"2027-01-04","pct":127},{"kw":2,"von":"2027-01-11","pct":0},{"kw":3,"von":"2027-01-18","pct":0}],"ueberlastet":1,"spitze":[{"n":"Anna Mueller","p":162}],"forecast":{"horizont":1,"offen":4,"h":240,"cap":35,"ueberfaellig":1,"n":1,"ueberlastet":1,"ende":"2027-03-24","personen":[{"a":"Anna Mueller","h":240,"cap":35}]}},"_lk":{"mitarbeiter":[{"name":"Anna Mueller","team":"","rollen":[],"wstd":35,"std":7},{"name":"Klaus Schmidt","team":"","rollen":[],"wstd":32,"std":6.4},{"name":"Sara Weber","team":"","rollen":[],"wstd":20,"std":4}],"schritte":[{"k":"EIN","name":"Eingang","werkzeug":"KapazitätenPlaner"},{"k":"SWE.1","name":"Anforderung","werkzeug":"Anforderungsbuch"},{"k":"SWE.2","name":"Architektur","werkzeug":"Schaltplan"},{"k":"SWE.3","name":"Feinentwurf","werkzeug":"Funktionsentwurf"},{"k":"SWE.4","name":"Unit-/Weakspottest","werkzeug":"TestcaseManager"},{"k":"SWE.5","name":"Integrationstest","werkzeug":"TestcaseManager"},{"k":"SWE.6","name":"Qualifikation","werkzeug":"TestcaseManager"},{"k":"ABS","name":"Abschluss","werkzeug":"KapazitätenPlaner"}],"zeit":{"wis":[{"id":"p1","t":"UI Design","bc":"Release 1.0","fc":"Login Modul","c":"#7C5CFC","h":80,"s":"2026-11-24","e":"2026-12-05","ma":"Anna Mueller","lcs":""},{"id":"p2","t":"Auth Backend","bc":"Release 1.0","fc":"Login Modul","c":"#7C5CFC","h":88,"s":"2026-12-01","e":"2026-12-15","ma":"Klaus Schmidt","lcs":""},{"id":"p3","t":"Testing","bc":"Release 1.0","fc":"Login Modul","c":"#7C5CFC","h":80,"s":"2026-12-15","e":"2026-12-26","ma":"Sara Weber","lcs":""},{"id":"p4","t":"Charts UI","bc":"Release 1.0","fc":"Dashboard","c":"#7C5CFC","h":80,"s":"2026-12-08","e":"2026-12-19","ma":"Anna Mueller","lcs":""},{"id":"p5","t":"Data API","bc":"Release 1.0","fc":"Dashboard","c":"#7C5CFC","h":88,"s":"2026-12-15","e":"2026-12-29","ma":"Klaus Schmidt","lcs":""},{"id":"p6","t":"PDF Export","bc":"Release 2.0","fc":"Reporting","c":"#FF6B6B","h":80,"s":"2026-12-29","e":"2027-01-09","ma":"Anna Mueller","lcs":""},{"id":"p7","t":"Report Engine","bc":"Release 2.0","fc":"Reporting","c":"#FF6B6B","h":120,"s":"2026-12-29","e":"2027-01-16","ma":"Klaus Schmidt","lcs":""},{"id":"p8","t":"QA Reports","bc":"Release 2.0","fc":"Reporting","c":"#FF6B6B","h":80,"s":"2027-01-05","e":"2027-01-16","ma":"Sara Weber","lcs":""},{"id":"p9","t":"E-Mail Service","bc":"Release 2.0","fc":"Benachrichtigungen","c":"#FF6B6B","h":80,"s":"2027-01-19","e":"2027-01-30","ma":"Klaus Schmidt","lcs":""},{"id":"p10","t":"Push UI","bc":"Release 2.0","fc":"Benachrichtigungen","c":"#FF6B6B","h":80,"s":"2027-01-26","e":"2027-02-06","ma":"Anna Mueller","lcs":""},{"id":"p11","t":"Integration Test","bc":"Release 2.0","fc":"Benachrichtigungen","c":"#FF6B6B","h":80,"s":"2027-02-02","e":"2027-02-13","ma":"Sara Weber","lcs":""}],"abw":{"Anna Mueller":{"2026-12-11":"urlaub","2026-12-12":"urlaub"},"Klaus Schmidt":{"2026-12-23":"krank"},"Sara Weber":{"2027-01-01":"gleitzeit","2027-01-02":"gleitzeit"}},"ft":[],"land":""}}};
+  function bauen() {
+    var h = new Date(); h.setHours(12, 0, 0, 0);
+    var mo = new Date(h); mo.setDate(mo.getDate() - (mo.getDay() + 6) % 7);
+    var tage = Math.round((mo - new Date('2026-12-14T12:00:00')) / 864e5);
+    function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+    function tag(n) { var d = new Date(h); d.setDate(d.getDate() + n); return iso(d); }
+    function sh(v) {
+      if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) { var d = new Date(v + 'T12:00:00'); d.setDate(d.getDate() + tage); return iso(d); }
+      if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v)) return new Date().toISOString();
+      if (Array.isArray(v)) return v.map(sh);
+      if (v && typeof v === 'object') { var o = {}; Object.keys(v).forEach(function (k) { o[k] = sh(v[k]); }); return o; }
+      return v;
+    }
+    function kw(s) { var d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7);
+      var j = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - j) / 864e5 - 3 + (j.getDay() + 6) % 7) / 7); }
+    var S = sh(SNAP), out = {};
+    S['wb-kapa-woche'].kw = kw(S['wb-kapa-woche'].tage[0]); S['wb-kapa-woche'].heute = iso(h);
+    (S['wb-kapa-stand'].wochen || []).forEach(function (w) { w.kw = kw(w.von); });
+    ['wb-kapa-woche', 'wb-kapa-bc', 'wb-kapa-stand'].forEach(function (k) { S[k].beispiel = true; out[k] = JSON.stringify(S[k]); });
+
+    /* Issues mit Ablauf: [Schritt, Teil, Bearbeiter, lcs, Review?, Stunden, von, bis] */
+    var A = 'Anna Mueller', K = 'Klaus Schmidt', W = 'Sara Weber', n = 0;
+    var ISS = [
+      { id:'RQONE00012345', titel:'SCR-Dosierung bei Kaltstart anpassen', bc:'Release 2.0', fcs:['Reporting'], aufwand:96, ws:[
+        ['EIN','ia',A,'closed',0,4,-30,-28], ['EIN','ia',K,'closed',1,1,-28,-27], ['EIN','aw',A,'closed',0,2,-27,-26],
+        ['SWE.1','s1',K,'closed',0,8,-25,-20], ['SWE.1','s1',A,'closed',1,2,-20,-19], ['SWE.2','s2',K,'closed',0,6,-19,-14],
+        ['SWE.3','mod',A,'started',0,16,-10,4], ['SWE.3','mod',K,'new',1,3,4,6], ['SWE.3','tsp',W,'started',0,8,-3,5],
+        ['SWE.3','cod',A,'new',0,12,5,12], ['SWE.3','cod',K,'new',1,3,12,14], ['SWE.4','t4',W,'new',0,10,14,20],
+        ['SWE.5','int',K,'new',0,8,20,26], ['SWE.5','int',W,'new',1,2,26,27] ],
+        frei:[['CQ-48211','Abgleich Kennfeld Dosiermenge',W,'new',6,2,8], ['CQ-48217','Review Testspezifikation SCR',K,'new',3,6,9]] },
+      { id:'RQONE00012377', titel:'Plausibilisierung Abgastemperatur', bc:'Release 1.0', fcs:['Login Modul'], aufwand:64, ws:[
+        ['EIN','ia',K,'closed',0,3,-45,-44], ['SWE.1','s1',A,'closed',0,6,-42,-38], ['SWE.2','s2',K,'closed',0,6,-37,-33],
+        ['SWE.3','mod',K,'closed',0,12,-32,-20], ['SWE.3','mod',A,'closed',1,3,-20,-18], ['SWE.3','cod',K,'closed',0,10,-18,-9],
+        ['SWE.4','t4',W,'started',0,10,-6,3], ['SWE.4','t4',A,'new',1,2,3,4], ['SWE.5','int',K,'new',0,8,5,12], ['SWE.6','qbc',W,'new',0,6,13,18] ] },
+      { id:'RQONE00012401', titel:'Diagnose Dosierventil erweitern', bc:'Release 2.0', fcs:['Benachrichtigungen'], aufwand:40, ws:[
+        ['EIN','ia',A,'started',0,4,-1,2], ['EIN','ia',K,'new',1,1,2,3], ['EIN','aw',A,'new',0,2,3,4] ] }
+    ];
+    var ORD = ['EIN','SWE.1','SWE.2','SWE.3','SWE.4','SWE.5','SWE.6','ABS'];
+    var NAMEN = { 'EIN':'Eingang', 'SWE.1':'Anforderung', 'SWE.2':'Architektur', 'SWE.3':'Feinentwurf', 'SWE.4':'Unit-/Weakspottest', 'SWE.5':'Integrationstest', 'SWE.6':'Qualifikation', 'ABS':'Abschluss' };
+    function st(l) { if (!l.length) return ''; if (l.every(function (w) { return w.lcs === 'closed'; })) return 'closed';
+      if (l.some(function (w) { return w.lcs === 'started' || w.lcs === 'closed'; })) return 'started'; return 'new'; }
+    function haupt(l) { var b = null; l.forEach(function (w) { if (w.ma && (!b || w.h > b.h)) b = w; }); return b ? b.ma : ''; }
+    var auftraege = ISS.map(function (I) {
+      var wis = I.ws.map(function (x) { return { k:x[0], teil:x[1], ma:x[2], lcs:x[3], rev:!!x[4], h:x[5], id:'WI-' + (70100 + (++n)),
+        start:tag(x[6]), ende:tag(x[7]), rest:x[3] === 'closed' ? 0 : x[5] }; });
+      var sch = {}, bet = [], stand = null;
+      ORD.forEach(function (k) {
+        var l = wis.filter(function (w) { return w.k === k; }); if (!l.length) return;
+        l.forEach(function (w) { if (bet.indexOf(w.ma) < 0) bet.push(w.ma); });
+        var ar = l.filter(function (w) { return !w.rev; }), rv = l.filter(function (w) { return w.rev; });
+        sch[k] = { mitarbeiter:l.map(function (w) { return w.ma; }), status:st(l),
+          start:l.reduce(function (m, w) { return !m || w.start < m ? w.start : m; }, ''), ende:l.reduce(function (m, w) { return w.ende > m ? w.ende : m; }, ''),
+          rest:l.reduce(function (m, w) { return m + w.rest; }, 0), workitems:l.map(function (w) { return w.id; }),
+          wis:l.map(function (w) { return { id:w.id, ma:w.ma, rest:w.rest, start:w.start, ende:w.ende, lcs:w.lcs, rolle:w.rev ? 'review' : '', teil:w.teil }; }),
+          entwickler:haupt(ar), reviewer:haupt(rv), arbeit:st(ar),
+          review:rv.length ? { status:st(rv), ma:haupt(rv), start:rv[0].start, ende:rv[rv.length - 1].ende, rest:rv.reduce(function (m, w) { return m + w.rest; }, 0) } : null };
+        if (!stand) { var sa = st(ar), sr = st(rv), ph = ar.length && sa !== 'closed' ? 'arbeit' : (rv.length && sr !== 'closed' ? 'review' : '');
+          if (ph) { var g = ph === 'arbeit' ? ar : rv, nm = (k === 'EIN' || k === 'ABS') ? NAMEN[k] : k + ' · ' + NAMEN[k];
+            stand = { k:k, phase:ph, status:ph === 'arbeit' ? sa : sr, ma:haupt(g.filter(function (w) { return w.lcs !== 'closed'; })) || haupt(g),
+              text:nm + (ph === 'review' ? ' · Review' : '') }; } }
+      });
+      var frei = (I.frei || []).map(function (f) { if (bet.indexOf(f[2]) < 0) bet.push(f[2]);
+        return { id:f[0], ma:f[2], titel:f[1], lcs:f[3], h:f[4], rest:f[4], start:tag(f[5]), ende:tag(f[6]), rolle:/review/i.test(f[1]) ? 'review' : '' }; });
+      return { id:I.id, titel:I.titel, lcs:'', bc:I.bc, bcPlan:'', fcs:I.fcs, fcPlan:I.fcs.map(function (f) { return { name:f, plan:'' }; }),
+        aufwand:I.aufwand, imV:true, beteiligt:bet, l1:[], ordner:{ link:'' }, schritte:sch, stand:stand,
+        cq:frei.length ? { workitems:frei.length, status:'new', start:frei[0].start, ende:frei[frei.length - 1].ende, frei:frei } : null };
+    });
+    out['wb-kapazitaetenplaner-auftraege'] = JSON.stringify({ quelle:'kapazitaetenplaner', version:'beispiel', beispiel:true, updated:new Date().toISOString(),
+      angemeldet:A, heute:iso(h), rollen:[], mitarbeiter:S._lk.mitarbeiter, schritte:S._lk.schritte, auftraege:auftraege, zeit:S._lk.zeit });
+    out['wb-aktiver-auftrag'] = JSON.stringify({ id:ISS[0].id, titel:ISS[0].titel, bc:ISS[0].bc, ordner:null, gesetzt:new Date().toISOString(), von:'beispiel' });
+    var ID = 0; function kern(t, sub, icon, tags, det) { ID++; return { id:'bsp-c' + ID, text:t, subtitle:sub, icon:icon, tags:tags, notes:'',
+      details:det.map(function (d, i) { return { id:'bsp-d' + ID + '-' + i, text:d[0], status:d[1] }; }) }; }
+    out['ideahub:cores'] = JSON.stringify([
+      kern('Kaltstart robuster machen', 'SCR & Dosierung', 'idea', ['scr'], [['Kennfeld bei −20 °C prüfen', 'in-arbeit'], ['Heizerlogik vereinfachen', 'offen'], ['Wintertest auswerten', 'erledigt']]),
+      kern('Reviews beschleunigen', 'Prozess', 'team', ['prozess'], [['Checkliste Feinentwurf', 'erledigt'], ['CodeCompare im Review nutzen', 'in-arbeit']]),
+      kern('Testabdeckung sichtbar', 'Qualität', 'chart', ['test'], [['Traceability im TestcaseManager', 'offen'], ['Bericht je Release', 'offen']]),
+      kern('Statusbericht automatisch', 'Werkzeuge', 'rocket', ['tools'], [['Daten aus dem Planer ziehen', 'offen']])
+    ]);
+    return out;
+  }
+
+  /* ── Band: nur auf den Dashboards (Werkzeug-Reiter haben ihr eigenes) ── */
+  function band() {
+    if (!global.WBBeispiel) return;
+    var mx = innerWidth / 2, dash = ['s-produktiv', 's-buero'].some(function (id) {
+      var s = document.getElementById(id); if (!s) return false; var r = s.getBoundingClientRect();
+      return r.width > 0 && r.left <= mx && r.right >= mx; });
+    WBBeispiel.setzen(an() && dash, { text:'erfundene Issues, Auslastung und Ideen · nichts davon wird gespeichert',
+      laden:function () { var b = document.getElementById('pdDateiLaden'); if (b && b.offsetParent) b.click(); else location.hash = 'kapazitaetenplaner'; },
+      leeren:function () { try { sessionStorage.setItem('wb-beispiel-aus', '1'); } catch (e) {} location.reload(); } });
+  }
+  global.APBeispiel = { an:an, band:band };
+  function start() { band(); setInterval(band, 1000); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once:true }); else start();
+})(window);
+/* ═══ APBeispiel-Ende ═══ */
+</script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i class="g1"></i><i class="g2"></i></div>
