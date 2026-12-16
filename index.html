@@ -497,6 +497,58 @@ html[data-theme="light"] .wipe{mix-blend-mode:multiply}
 @keyframes wipe{0%{opacity:0;transform:translate(-50%,-50%) scale(.15)}
                 35%{opacity:.16}
                 100%{opacity:0;transform:translate(-50%,-50%) scale(3.4)}}
+/* ───────── Unterpunkte am Dock (seit 16.12.2026, Maik) ─────────
+   Werkzeuge mit eigenen Ansichten (KapazitätenPlaner) zeigen sie als flüssige Blasen,
+   die aus der Dock-Kugel quellen. Zwei Lagen: unten die Tropfen mit Goo-Filter (sie
+   verschmelzen beim Auf- und Zuklappen), darüber dieselben Formen scharf mit Text. */
+.up-goo,.up-txt{position:fixed;inset:0;pointer-events:none}
+.up-goo{z-index:19;filter:url(#upGoo)}
+.up-txt{z-index:26}
+.up[hidden]{display:none}
+.up-p{position:absolute;left:0;top:0;height:38px;border-radius:19px;
+  transform:translate(var(--dx),var(--dy)) scale(.18);opacity:0;
+  transition:transform .55s cubic-bezier(.3,1.45,.5,1) var(--d,0s),opacity .2s linear var(--d,0s)}
+.up.auf .up-p{transform:none;opacity:1}
+.up.zu .up-p{transition:transform .3s cubic-bezier(.5,0,.75,0) var(--dz,0s),opacity .25s linear calc(var(--dz,0s) + .05s)}
+.up-goo .up-p{background:color-mix(in srgb,var(--dacc) 34%,var(--up-grund))}
+.up-goo .up-p.an{background:var(--dacc)}
+.up-goo .up-anker{position:absolute;border-radius:50%;background:var(--dacc);transform:translate(-50%,-50%)}
+.up-txt .up-p{display:flex;align-items:center;gap:8px;padding:0 16px;border:0;font:600 13.5px/1 var(--body);
+  color:var(--text);background:transparent;cursor:pointer;pointer-events:none;white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -8px 14px -10px rgba(0,0,0,.35)}
+.up.auf .up-txt .up-p{pointer-events:auto}
+.up-schleier{position:fixed;inset:0;z-index:18;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:rgba(6,9,14,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  -webkit-mask-image:radial-gradient(ellipse var(--uw,420px) 85% at var(--ux,0) var(--uy,50%),#000 35%,transparent 100%);
+  mask-image:radial-gradient(ellipse var(--uw,420px) 85% at var(--ux,0) var(--uy,50%),#000 35%,transparent 100%)}
+html[data-theme="light"] .up-schleier{background:rgba(236,241,246,.66)}
+/* Der Fluss: ein Strang aus der Kugel zur Spalte, der sich beim Öffnen in die Tropfen zerteilt. */
+.up-fluss{position:absolute;border-radius:14px;background:var(--dacc);opacity:0}
+.up.auf .up-fluss{animation:upFluss .75s cubic-bezier(.3,.8,.3,1) both}
+@keyframes upFluss{0%{opacity:1;transform:scale(0,1)}35%{opacity:1;transform:scale(1,1)}70%{opacity:1;transform:scale(1,.25)}100%{opacity:0;transform:scale(1,0)}}
+.up-fluss.hoch{animation-name:upFlussH!important}
+@keyframes upFlussH{0%{opacity:1;transform:scale(1,0)}35%{opacity:1;transform:scale(1,1)}70%{opacity:1;transform:scale(.25,1)}100%{opacity:0;transform:scale(0,1)}}
+.up.auf .up-schleier{opacity:1}
+.up-txt .up-p.an{color:var(--up-auf)}
+.up-txt .up-p > span{transition:opacity .25s linear calc(var(--d,0s) + .18s);opacity:0}
+.up.auf .up-txt .up-p > span{opacity:1}
+.up.zu .up-txt .up-p > span{transition-delay:0s;opacity:0}
+.up-txt .up-p:hover,.up-goo .up-p.hv{transform:scale(1.07)}
+.up-txt .up-p:focus-visible{outline:2px solid var(--dacc);outline-offset:3px}
+.up-txt .up-p i{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:inline-grid;place-items:center;
+  font:700 11px/1 var(--mono);background:var(--red-ink);color:#fff}
+.up-txt .up-p.rund{width:38px;padding:0;justify-content:center}
+.up-txt .up-p svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:root{--up-grund:#1A232F;--up-auf:#0A141B}
+html[data-theme="light"]{--up-grund:#FFFFFF;--up-auf:#FFFFFF}
+/* Hinweis an der Kugel: hier gibt es Unterpunkte (zeigt in Richtung der Blasen) */
+.dock-bead.hat-up::after{content:"";position:absolute;left:50%;top:-5px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;
+  background:var(--dacc);box-shadow:0 0 0 2px var(--void),0 0 10px var(--dacc);animation:upPuls 2.4s ease-in-out infinite}
+html[data-theme="light"] .dock-bead.hat-up::after{box-shadow:0 0 0 2px #fff,0 0 10px var(--dacc)}
+@keyframes upPuls{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){
+  .up-p,.up.zu .up-p{transition:opacity .15s linear!important;transform:none!important}
+  .dock-bead.hat-up::after{animation:none}}
 .tile.platz{cursor:default}
 .tile.platz .tile-bg{border-style:dashed;background:color-mix(in srgb,var(--glass) 55%,transparent);box-shadow:none}
 .tile.platz .shot{border:1px dashed var(--line);background:transparent;color:var(--text-3)}
@@ -2782,7 +2834,8 @@ function ensureLoaded(t){
     }, 700);
   }, { once:true });
   /* Sprungziel (z. B. Anforderungsbuch #auftraege/system) beim ersten Laden mitgeben */
-  f.src = frisch(t.app.url) + (t.startHash ? '#' + t.startHash : ''); t.startHash = null;
+  const im = t.app.unterpunkte ? (t.app.url.includes('?') ? '&' : '?') + 'im=arbeitsplatz' : '';
+  f.src = frisch(t.app.url + im) + (t.startHash ? '#' + t.startHash : ''); t.startHash = null;
   t.vp.appendChild(f);
   t.iframe = f;
 }
@@ -2957,6 +3010,7 @@ const PRODUKTIV = [
     desc:'Prüft, ob Änderungen die Funktion unverändert lassen – Systemkonstanten aufgelöst, Varianten verglichen.',
     zeichen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 8h2M5.5 11h2M16.5 8h2M16.5 11h2M16.5 14h2"/></svg>' },
   { id:'kapazitaetenplaner', name:'KapazitätenPlaner', tag:'Kapazität', url:'https://maikunverricht.github.io/KapazitaetenPlaner/',
+    unterpunkte:true,   /* seit 16.12.2026: Ansichten als Blasen am Dock, eigene Leiste ruht (?im=arbeitsplatz) */
     desc:'Kapazitäten planen, gegen den Bedarf stellen und den Forecast rechnen.',
     /* Zahl an der Ecke: Personen über ihrer Wochenkapazität (Forecast, seit 18.11.2026 hier statt in der Auswertung). */
     zahl:() => { const d = WB.lesen('wb-kapa-stand'); const f = d && d.forecast; const n = f ? +f.ueberlastet || 0 : 0;
@@ -6412,6 +6466,152 @@ const Dock = (function(){
            gehe(i){ hinweisWeg(); ziel=centers[i]; setzen(i,true); feder(); } };
 })();
 Dock.aufbauen(); Dock.setzen(0,false,true);
+
+/* ───────── Unterpunkte am Dock (seit 16.12.2026, Maik) ─────────
+   Bringt ein Werkzeug eigene Ansichten mit (bisher der KapazitätenPlaner), stand
+   im Reiter eine zweite Leiste neben dem Dock. Jetzt ruht sie dort (?im=arbeitsplatz)
+   und die Ansichten quellen als Blasen aus der Dock-Kugel: antippen oder mit der Maus
+   darauf zeigen. Das Werkzeug meldet sich über window.wbUnterpunkte (gleiche Herkunft):
+   liste() → Gruppen mit Punkten, zeige(key), tafel() für Zoom, Suche und Daten. */
+const UP = (function(){
+  const bead = $('#bead');
+  const box = document.createElement('div'); box.className = 'up'; box.hidden = true;
+  box.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="upGoo" x="-20%" y="-20%" width="140%" height="140%">'
+    + '<feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/>'
+    + '<feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" result="g"/>'
+    + '<feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></svg>'
+    + '<div class="up-schleier" aria-hidden="true"></div><div class="up-goo" aria-hidden="true"></div><div class="up-txt" role="menu"></div>';
+  document.body.appendChild(box);
+  const goo = $('.up-goo', box), txt = $('.up-txt', box);
+  const TAFEL = '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>';
+  let offen = false, fest = false, zuT = null, aufT = null, ruheT = null;
+
+  const reiter = () => REITER.find(r => r.key === Dock.key);
+  function api(){
+    const r = reiter(), f = r && r.t.iframe;
+    try { return f && f.contentWindow && f.contentWindow.wbUnterpunkte || null; } catch (e) { return null; }
+  }
+  function hinweis(){ bead.classList.toggle('hat-up', !!api()); }
+
+  function bauen(){
+    const a = api(); if (!a) return false;
+    let gruppen; try { gruppen = a.liste() || []; } catch (e) { return false; }
+    goo.innerHTML = ''; txt.innerHTML = '';
+    const rb = bead.getBoundingClientRect(), cx = rb.left + rb.width / 2, cy = rb.top + rb.height / 2;
+    const links = root.classList.contains('dock-links');
+    const anker = document.createElement('div'); anker.className = 'up-anker';
+    anker.style.cssText = 'left:' + cx + 'px;top:' + cy + 'px;width:' + rb.width * .8 + 'px;height:' + rb.height * .8 + 'px';
+    goo.appendChild(anker);
+    /* Erst die scharfen Knöpfe setzen und messen, dann die Tropfen gleich groß darunter. */
+    const teile = [];
+    gruppen.forEach((g, gi) => {
+      g.punkte.forEach((p, pi) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'up-p' + (p.an ? ' an' : '');
+        b.setAttribute('role', 'menuitem'); if (p.an) b.setAttribute('aria-current', 'page');
+        b.innerHTML = '<span>' + esc(p.name) + '</span>' + (p.zahl ? '<span><i>' + esc(String(p.zahl)) + '</i></span>' : '');
+        b.addEventListener('click', () => { schliessen(true); try { a.zeige(p.key); } catch (e) {} });
+        txt.appendChild(b); teile.push({ el:b, an:p.an, abst:(pi === 0 && gi) ? 14 : 0 });   /* Gruppen nur als Luft */
+      });
+    });
+    const t = document.createElement('button'); t.type = 'button'; t.className = 'up-p rund';
+    t.setAttribute('role', 'menuitem'); t.title = 'Zoom, Suche, Daten und mehr'; t.setAttribute('aria-label', t.title);
+    t.innerHTML = '<span style="display:grid">' + TAFEL + '</span>';
+    t.addEventListener('click', () => { schliessen(true); try { a.tafel(true); } catch (e) {} });
+    txt.appendChild(t); teile.push({ el:t, abst:14 });
+    /* Lage: senkrechtes Dock → Spalte rechts neben der Kugel; waagerecht → Spalte darüber. */
+    const H = 38, LUFT = 8;
+    let hoehe = 0; teile.forEach(x => { hoehe += x.abst + H + LUFT; });
+    const breit = Math.max(...teile.map(x => x.el.offsetWidth));
+    let x0, y = links ? Math.max(12, Math.min(innerHeight - 12 - hoehe, cy - hoehe / 2))
+                      : Math.max(12, rb.top - 22 - hoehe);
+    x0 = links ? rb.right + 22 : Math.max(12, Math.min(innerWidth - 12 - breit, cx - breit / 2));
+    let n = 0; const alle = teile.length;
+    box.style.setProperty('--ux', (links ? x0 : cx) + 'px');
+    box.style.setProperty('--uy', (links ? y + hoehe / 2 : y + hoehe / 2) + 'px');
+    box.style.setProperty('--uw', (breit + 260) + 'px');
+    const fl = document.createElement('div'); fl.className = 'up-fluss' + (links ? '' : ' hoch');
+    if (links) fl.style.cssText = 'left:' + cx + 'px;top:' + (cy - 11) + 'px;width:' + (x0 + 30 - cx) + 'px;height:22px;transform-origin:0 50%';
+    else fl.style.cssText = 'left:' + (cx - 11) + 'px;top:' + (rb.top - 40) + 'px;width:22px;height:' + (cy - rb.top + 40) + 'px;transform-origin:50% 100%';
+    goo.appendChild(fl);
+    teile.forEach(x => {
+      y += x.abst;
+      const el = x.el, w = el.offsetWidth;
+      const left = links ? x0 : x0 + (breit - w) / 2, top = y;
+      el.style.left = left + 'px'; el.style.top = top + 'px';
+      const dx = cx - (left + w / 2), dy = cy - (top + H / 2);
+      el.style.setProperty('--dx', dx + 'px'); el.style.setProperty('--dy', dy + 'px');
+      el.style.setProperty('--d', (n * .035) + 's'); el.style.setProperty('--dz', ((alle - 1 - n) * .02) + 's');
+      const d = document.createElement('div'); d.className = 'up-p' + (x.an ? ' an' : '');
+      d.style.cssText = 'left:' + left + 'px;top:' + top + 'px;width:' + w + 'px';
+      ['--dx','--dy','--d','--dz'].forEach(k => d.style.setProperty(k, el.style.getPropertyValue(k)));
+      goo.appendChild(d); x.tropfen = d;
+      el.addEventListener('pointerenter', () => d.classList.add('hv'));
+      el.addEventListener('pointerleave', () => d.classList.remove('hv'));
+      el.addEventListener('focus', () => d.classList.add('hv'));
+      el.addEventListener('blur', () => d.classList.remove('hv'));
+      y += H + LUFT; n++;
+    });
+    return true;
+  }
+  function oeffnen(festhalten){
+    clearTimeout(zuT); clearTimeout(aufT);
+    if (festhalten) fest = true;
+    if (offen) return;
+    box.hidden = false; box.classList.remove('zu', 'auf');
+    if (!bauen()) { box.hidden = true; return; }
+    offen = true;
+    void box.offsetWidth;   /* Startlage (in der Kugel) erst zeichnen, dann quellen lassen */
+    box.classList.add('auf');
+    /* Nach dem Quellen ohne Staffel – sonst reagiert das Zeigen verzögert. */
+    clearTimeout(ruheT); ruheT = setTimeout(() => box.querySelectorAll('.up-p').forEach(el => el.style.setProperty('--d', '0s')), 900);
+  }
+  function schliessen(sofort){
+    clearTimeout(aufT); clearTimeout(zuT); clearTimeout(ruheT);
+    if (!offen) return;
+    offen = false; fest = false;
+    box.classList.remove('auf'); box.classList.add('zu');
+    zuT = setTimeout(() => { if (!offen) { box.hidden = true; box.classList.remove('zu'); } }, sofort ? 380 : 420);
+  }
+  function umschalten(){ offen ? schliessen() : oeffnen(true); }
+
+  /* Tippen auf die Kugel (ohne sie zu ziehen) klappt auf und zu. */
+  let start = null;
+  bead.addEventListener('pointerdown', e => { start = { x:e.clientX, y:e.clientY }; }, true);
+  bead.addEventListener('pointerup', e => {
+    if (!start) return; const weg = Math.hypot(e.clientX - start.x, e.clientY - start.y); start = null;
+    if (weg < 6 && api()) setTimeout(umschalten, 0);
+  });
+  bead.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && api()) { e.preventDefault(); oeffnen(true); const b = $('.up-p.an', txt) || $('.up-p', txt); if (b) b.focus(); }
+  });
+  /* Mit der Maus: kurz auf der Kugel verweilen öffnet, wegziehen schließt (außer nach Tippen). */
+  const maus = e => e.pointerType === 'mouse';
+  bead.addEventListener('pointerenter', e => { if (!maus(e) || !api()) return; clearTimeout(zuT); aufT = setTimeout(() => oeffnen(false), 260); });
+  const weg = e => { if (!maus(e)) return; clearTimeout(aufT); if (offen && !fest) zuT = setTimeout(() => schliessen(), 450); };
+  bead.addEventListener('pointerleave', weg);
+  txt.addEventListener('pointerover', e => { if (e.target.closest('.up-p')) clearTimeout(zuT); });
+  txt.addEventListener('pointerout', e => { if (e.target.closest('.up-p') && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.up-p'))) weg(e); });
+  /* Pfeiltasten wandern durch die Blasen, Escape bringt zurück zur Kugel. */
+  txt.addEventListener('keydown', e => {
+    const b = [...txt.querySelectorAll('.up-p')], i = b.indexOf(document.activeElement);
+    if (e.key === 'Escape') { e.preventDefault(); schliessen(); bead.focus(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); b[(i + 1) % b.length].focus(); }
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); b[(i - 1 + b.length) % b.length].focus(); }
+  });
+  document.addEventListener('pointerdown', e => { if (offen && !e.target.closest('.up-txt .up-p') && !bead.contains(e.target)) schliessen(); });
+  addEventListener('keydown', e => { if (offen && e.key === 'Escape') schliessen(); });
+  addEventListener('blur', () => schliessen());          /* Klick ins Werkzeug (iframe) */
+  addEventListener('resize', () => schliessen(true));
+  /* Reiterwechsel: zu, Hinweis neu prüfen */
+  new MutationObserver(() => { schliessen(true); hinweis(); }).observe($('#drow'), { attributes:true, subtree:true, attributeFilter:['class'] });
+  /* Das Werkzeug meldet Wechsel der Ansicht (auch aus seinem Inneren heraus). */
+  addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data || e.data.typ !== 'wb-unterpunkte') return;
+    hinweis();
+    if (offen) { const f = fest; box.hidden = true; offen = false; box.classList.remove('auf','zu'); oeffnen(f); }
+  });
+  return { oeffnen, schliessen, hinweis, get offen(){ return offen; } };
+})();
 
 /* ───────── Dock anpassen (seit 15.12.2026) ─────────
    Maik legt Reihenfolge und Farbe der Werkzeuge im Dock selbst fest –
