@@ -801,6 +801,30 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
 .ans-liz .dk-zurueck{margin:0;flex:none}
 #ansBtn .zahnrad{width:18px;height:18px;transition:transform .4s var(--kurve,ease)}
 #ansBtn[aria-expanded="true"] .zahnrad{transform:rotate(60deg)}
+/* Erinnerung an liegende Notizen (seit 16.12.2026, Maik): Karte unten rechts, dezent */
+.er-zeile{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;font-size:13.5px;font-weight:500}
+.er-zeile select{font:500 12.5px var(--mono);color:var(--text);background:none;border:1px solid var(--line);border-radius:8px;padding:3px 6px}
+.er-karte{position:fixed;right:62px;bottom:20px;z-index:60;width:min(340px,calc(100vw - 78px));padding:14px 16px 12px;
+  border:1px solid var(--glass-edge);border-left:3px solid var(--amber);border-radius:16px;background:var(--surface,var(--glass-2));box-shadow:var(--shadow-lg);
+  -webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);
+  animation:er-rein .5s var(--kurve,ease) both}
+html:not(.dock-links) .er-karte{bottom:calc(var(--dHt,108px) + 12px)}
+.er-karte[hidden]{display:none}
+@keyframes er-rein{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.er-karte{animation:none}}
+.er-karte h3{margin:0 26px 2px 0;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.er-karte>p{margin:0 0 8px;font-size:13px;line-height:1.4;color:var(--text-2)}
+.er-karte ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px}
+.er-karte li{display:flex;gap:8px;align-items:baseline;font-size:13px;line-height:1.35}
+.er-karte li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.er-karte li small{flex:none;font:500 11px var(--mono);color:var(--text-3)}
+.er-karte li i{flex:none;font:600 10.5px var(--mono);font-style:normal;color:var(--amber);text-transform:uppercase;letter-spacing:.06em}
+.er-karte .er-mehr{font-size:12px;color:var(--text-3)}
+.er-knoepfe{display:flex;gap:8px;justify-content:flex-end}
+.er-knoepfe button{padding:6px 14px;border-radius:999px;font:600 13px inherit;font-family:inherit;cursor:pointer;border:1px solid var(--line);background:none;color:var(--text)}
+.er-knoepfe .er-ja{background:var(--amber);border-color:var(--amber);color:#12171F}
+.er-zu{position:absolute;top:8px;right:8px;width:26px;height:26px;border:0;border-radius:50%;background:none;color:var(--text-3);font-size:18px;line-height:1;cursor:pointer}
+.er-zu:hover,.er-knoepfe button:not(.er-ja):hover{color:var(--text);background:var(--glass-2,rgba(127,127,127,.12))}
 .ans-fuss{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:12px;line-height:1.45;color:var(--text-3)}
 .ans-zeile{display:flex;align-items:center;gap:10px;padding:7px 0;cursor:pointer;font-size:14px;font-weight:500}
 /* Seit 15.12.2026: Reihenfolge und Farbe der Werkzeuge im Dock – je Gerät gemerkt. */
@@ -2343,6 +2367,10 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
           <button type="button" class="dk-zurueck" id="dockZurueck">Reihenfolge und Farben zurücksetzen</button>
           <p class="ans-kopf ans-kopf2" id="kastenKopf">Im Dashboard</p>
           <div id="kastenWahl"></div>
+          <p class="ans-kopf ans-kopf2">Erinnerungen</p>
+          <label class="ans-zeile"><span>An liegende Notizen erinnern<small>ohne Termin, noch offen</small></span><input type="checkbox" role="switch" id="erAn"></label>
+          <label class="er-zeile"><span>Liegt seit mindestens</span><select id="erTage" aria-label="Wie lange eine Notiz liegen muss"><option value="7">7 Tagen</option><option value="14">14 Tagen</option><option value="30">30 Tagen</option><option value="60">60 Tagen</option></select></label>
+          <label class="er-zeile"><span>Höchstens alle</span><select id="erAbstand" aria-label="Wie oft erinnert wird"><option value="2">2 Stunden</option><option value="4">4 Stunden</option><option value="8">8 Stunden</option><option value="24">Tag</option></select></label>
           <p class="ans-fuss">Ohne Lizenz bleibt eine Ansicht aus. Das Dashboard bleibt immer.</p>
         </div>
       </div>
@@ -2353,6 +2381,15 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
     </div>
   </div>
 </header>
+
+<!-- Seit 16.12.2026 (Maik): freundliche Erinnerung an Notizen, die lange ohne Termin liegen -->
+<aside class="er-karte" id="erKarte" role="status" aria-live="polite" hidden>
+  <button type="button" class="er-zu" id="erZu" aria-label="Später erinnern" title="Später">×</button>
+  <h3>Hast du ein paar Minuten?</h3>
+  <p id="erText"></p>
+  <ul id="erListe"></ul>
+  <div class="er-knoepfe"><button type="button" id="erSpaeter">Später</button><button type="button" class="er-ja" id="erAnsehen">Ansehen</button></div>
+</aside>
 
 <main>
   <div class="slides" id="slides">
@@ -6643,6 +6680,68 @@ document.addEventListener('click', e => { if (!ansPanel.hidden && !e.target.clos
 addEventListener('keydown', e => { if (e.key === 'Escape' && !ansPanel.hidden) { ansMenue(false); ansBtn.focus(); } });
 /* Falls die Prüfung hängt: nach anderthalb Sekunden trotzdem zeigen. */
 setTimeout(() => { if (ansErst) ansichtenAnwenden(); }, 1500);
+
+/* ───────── Erinnerung an liegende Notizen (seit 16.12.2026, Maik) ─────────
+   „Hast du ein paar Minuten? Hier warten To-dos auf dich.“ Ab und zu (höchstens
+   alle paar Stunden) eine Karte unten rechts mit den ältesten offenen Notizen,
+   die noch keinen Termin haben und länger als die eingestellte Zeit liegen.
+   Quellen: die Lesekopie des Notizbuchs (wb-noteos-stand → liegen, mit
+   Erstelldatum und Termin) und Schnellnotizen, die noch im Eingang warten.
+   Nie im Beispielmodus und nie bei der Vorführung – die Karte soll nicht stören.
+   Einstellung im Zahnrad: an/aus, Schwelle in Tagen, Abstand in Stunden.
+   localStorage 'wb-erinnerung' = { an, tage, abstand }, 'wb-erinnerung-zuletzt' = ms. */
+const ER_LS = 'wb-erinnerung', ER_ZULETZT = 'wb-erinnerung-zuletzt';
+const erCfg = () => { const d = WB.lesen(ER_LS) || {};
+  return { an:d.an !== false, tage:[7, 14, 30, 60].includes(+d.tage) ? +d.tage : 14, abstand:[2, 4, 8, 24].includes(+d.abstand) ? +d.abstand : 4 }; };
+function erLiegen(){
+  const c = erCfg(), grenze = Date.now() - c.tage * 864e5, liste = [];
+  const nb = WB.lesen(WB_NOTES_LS);
+  (nb && Array.isArray(nb.liegen) ? nb.liegen : []).forEach(x => {
+    if (!x || !x.t || x.s === 'erledigt' || x.f || !(+x.c) || +x.c > grenze) return;
+    liste.push({ t:x.t, a:x.a || '', c:+x.c, w:'notizbuch' }); });
+  const q = WB.lesen('wb-schnellnotizen');
+  (Array.isArray(q) ? q : []).forEach(x => {
+    if (!x || !x.text || !(+x.t) || +x.t > grenze) return;
+    liste.push({ t:String(x.text).split(/\r?\n/)[0].slice(0, 90), a:x.art || '', c:+x.t, w:'notizbuch' }); });
+  /* To-dos und Fragen zuerst, dann die ältesten */
+  const rang = x => (x.a === 'To-do' || x.a === 'Frage') ? 0 : 1;
+  return liste.sort((a, b) => rang(a) - rang(b) || a.c - b.c);
+}
+function erZeigen(liste){
+  const tage = x => Math.floor((Date.now() - x.c) / 864e5);
+  const todo = liste.filter(x => x.a === 'To-do' || x.a === 'Frage').length, rest = liste.length - todo;
+  const teile = [];
+  if (todo) teile.push(todo === 1 ? '1 To-do' : todo + ' To-dos');
+  if (rest) teile.push(rest === 1 ? '1 Notiz' : rest + ' Notizen');
+  $('#erText').textContent = 'Hier ' + (liste.length === 1 ? 'wartet ' : 'warten ') + teile.join(' und ') + ' auf dich – schon länger und noch ohne Termin.';
+  $('#erListe').innerHTML = liste.slice(0, 4).map(x => '<li>' + (x.a ? '<i>' + esc(x.a) + '</i>' : '') + '<span>' + esc(x.t) + '</span><small>'
+    + tage(x) + ' T</small></li>').join('') + (liste.length > 4 ? '<li class="er-mehr">und ' + (liste.length - 4) + ' weitere</li>' : '');
+  $('#erKarte').hidden = false;
+}
+function erPruefen(zwingen){
+  const k = $('#erKarte'); if (!k || !k.hidden) return;
+  const c = erCfg(); if (!c.an && !zwingen) return;
+  if (document.hidden || (window.APBeispiel && APBeispiel.an && APBeispiel.an()) || (window.WBTor && WBTor.beispiel && WBTor.beispiel())) return;
+  if (!zwingen && Date.now() - (+localStorage.getItem(ER_ZULETZT) || 0) < c.abstand * 36e5) return;
+  const liste = erLiegen(); if (!liste.length) return;
+  erZeigen(liste);
+}
+function erWeg(){ $('#erKarte').hidden = true; try { localStorage.setItem(ER_ZULETZT, String(Date.now())); } catch (e) {} }
+$('#erSpaeter').addEventListener('click', erWeg);
+$('#erZu').addEventListener('click', erWeg);
+$('#erAnsehen').addEventListener('click', e => { erWeg(); if (byId.notizbuch && !byId.notizbuch.gesperrt) { if (current) open('notizbuch'); else vmOeffnen('notizbuch', e.currentTarget); } else window.open('https://maikunverricht.github.io/NoteOS/', '_blank', 'noopener'); });
+(function erEinstellungen(){
+  const an = $('#erAn'), tage = $('#erTage'), abst = $('#erAbstand');
+  const zeigen = () => { const c = erCfg(); an.checked = c.an; tage.value = String(c.tage); abst.value = String(c.abstand); tage.disabled = abst.disabled = !c.an; };
+  const sichern = () => { WB.schreiben(ER_LS, { an:an.checked, tage:+tage.value, abstand:+abst.value }); zeigen(); if (!an.checked) $('#erKarte').hidden = true; };
+  [an, tage, abst].forEach(el => el.addEventListener('change', sichern));
+  addEventListener('storage', e => { if (e.key === ER_LS) zeigen(); });
+  zeigen();
+})();
+/* Erst nach einer Weile, dann alle zehn Minuten nachsehen */
+setTimeout(() => erPruefen(), /[?&]erinnerung=jetzt\b/.test(location.search) ? 1500 : 45000);
+setInterval(() => erPruefen(), 10 * 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => erPruefen(), 4000); });
 
 /* ───────── Start ───────── */
 meinBauen();
