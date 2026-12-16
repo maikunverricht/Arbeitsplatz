@@ -503,42 +503,45 @@ html[data-theme="light"] .wipe{mix-blend-mode:multiply}
    aus, zuletzt tauchen die Unterpunkte darin auf. Zwei Lagen: unten Kugel, Hals und Feld
    mit Goo-Filter (sie verfließen zu einer Form), darüber dasselbe Feld scharf mit Text. */
 .up-goo,.up-txt{position:fixed;inset:0;pointer-events:none}
-.up-goo{z-index:19;filter:url(#upGoo)}
+/* Seit 16.12.2026 (Maik: „abgehackt“): Der Goo-Filter rechnet nur noch im kleinen Kasten um
+   Kugel und Feld statt über den ganzen Bildschirm, der Schleier dunkelt ohne Weichzeichner ab.
+   Beides zusammen hatte die Bildrate beim Öffnen auf ein Drittel gedrückt. */
+.up-goo{z-index:19;inset:auto;filter:url(#upGoo);contain:strict}
 .up-txt{z-index:26}
 .up[hidden]{display:none}
-.up-schleier{position:fixed;inset:0;z-index:18;pointer-events:none;opacity:0;transition:opacity .35s;
-  background:rgba(6,9,14,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
-  -webkit-mask-image:radial-gradient(ellipse var(--uw,420px) 85% at var(--ux,0) var(--uy,50%),#000 35%,transparent 100%);
-  mask-image:radial-gradient(ellipse var(--uw,420px) 85% at var(--ux,0) var(--uy,50%),#000 35%,transparent 100%)}
-html[data-theme="light"] .up-schleier{background:rgba(236,241,246,.66)}
+.up-schleier{position:fixed;inset:0;z-index:18;pointer-events:none;opacity:0;transition:opacity .4s ease-out;
+  background:radial-gradient(ellipse var(--uw,420px) 85% at var(--ux,0) var(--uy,50%),rgba(6,9,14,.62) 30%,rgba(6,9,14,0) 100%)}
+html[data-theme="light"] .up-schleier{background:radial-gradient(ellipse var(--uw,420px) 85% at var(--ux,0) var(--uy,50%),rgba(236,241,246,.82) 30%,rgba(236,241,246,0) 100%)}
 .up.auf .up-schleier{opacity:1}
 /* Wasser: Anker in der Kugel, Hals, Feld */
-.up-anker,.up-hals,.up-wasser{position:absolute;background:var(--dacc)}
+.up-anker,.up-hals,.up-wasser{position:absolute;background:var(--dacc);will-change:transform}
 .up-anker{border-radius:50%;transform:translate(-50%,-50%)}
 .up-hals{border-radius:14px}
 .up-wasser{border-radius:24px}
-.up.auf .up-hals{animation:upHals .28s cubic-bezier(.4,0,.2,1) both}
-.up.auf .up-wasser{animation:upWasser .78s cubic-bezier(.25,.8,.3,1) .12s both}
-.up.auf .up-wasser.hoch{animation-name:upWasserH}
-.up.zu .up-wasser{animation:upEbbe .32s cubic-bezier(.5,0,.8,.3) both}
-.up.zu .up-hals{animation:upHalsZu .22s cubic-bezier(.5,0,.8,.3) .2s both}
-@keyframes upHals{from{transform:scale(0)}to{transform:none}}
-@keyframes upHalsZu{from{transform:none}to{transform:scale(0)}}
-/* Erst schießt es in Fließrichtung heraus, dann breitet es sich quer aus und schwappt nach. */
-@keyframes upWasser{0%{transform:scale(.06,.1)}38%{transform:scale(1.03,.22)}68%{transform:scale(.985,1.04)}84%{transform:scale(1.005,.99)}100%{transform:none}}
-@keyframes upWasserH{0%{transform:scale(.1,.06)}38%{transform:scale(.22,1.03)}68%{transform:scale(1.04,.985)}84%{transform:scale(.99,1.005)}100%{transform:none}}
-@keyframes upEbbe{from{transform:none}55%{transform:scale(.9,.2)}to{transform:scale(.05,.08)}}
+/* Ein Zug wie ein Tropfen, der sich ausbreitet: rund aus der Kugel, weich größer werdend,
+   am Ende ein kaum sichtbares Nachschwingen. Keine Phasen mit Pausen dazwischen. */
+.up.auf .up-hals{animation:upHals .34s cubic-bezier(.22,1,.36,1) both}
+.up.auf .up-wasser{animation:upTropfen .66s cubic-bezier(.22,1,.36,1) .05s both}
+.up.zu .up-wasser{animation:upEbbe .3s cubic-bezier(.55,0,.75,.2) both}
+.up.zu .up-hals{animation:upHalsZu .24s cubic-bezier(.55,0,.75,.2) .12s both}
+@keyframes upHals{from{transform:scale(0,.6)}to{transform:none}}
+@keyframes upHalsZu{from{transform:none}to{transform:scale(0,.6)}}
+@keyframes upTropfen{0%{transform:scale(.09);border-radius:50%}
+  55%{transform:scale(.97,.95);border-radius:34px}
+  80%{transform:scale(1.012,1.018);border-radius:25px}
+  100%{transform:none;border-radius:24px}}
+@keyframes upEbbe{from{transform:none;border-radius:24px}to{transform:scale(.08);border-radius:50%}}
 /* Scharfe Lage: Glanz, Unterpunkte */
 .up-feld{position:absolute;left:0;top:0;padding:10px 8px;border-radius:24px;display:flex;flex-direction:column;gap:1px;
   min-width:210px;box-sizing:border-box;pointer-events:none;
   background:radial-gradient(120% 60% at 30% 0%,rgba(255,255,255,.28),rgba(255,255,255,0) 60%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -10px 24px -12px rgba(0,0,0,.28);
   opacity:0;transition:opacity .25s linear}
-.up.auf .up-feld{opacity:1;transition-delay:.55s;pointer-events:auto}
+.up.auf .up-feld{opacity:1;transition-delay:.3s;pointer-events:auto}
 .up.zu .up-feld{transition:opacity .1s linear}
 .up-feld button{display:flex;align-items:center;gap:10px;width:100%;height:34px;padding:0 12px;border:0;border-radius:13px;
   background:transparent;color:var(--up-auf);font:600 13.5px/1 var(--body);text-align:left;cursor:pointer;white-space:nowrap;
-  opacity:0;transform:translate(var(--vx,-8px),var(--vy,0));transition:background .2s,opacity .3s linear,transform .45s cubic-bezier(.3,1.4,.5,1)}
+  opacity:0;transform:translate(var(--vx,-6px),var(--vy,0));transition:background .2s,opacity .3s ease-out,transform .5s cubic-bezier(.22,1,.36,1)}
 .up.auf .up-feld button{opacity:1;transform:none;transition-delay:0s,var(--d,0s),var(--d,0s)}
 .up.zu .up-feld button{opacity:0;transition-delay:0s}
 .up-feld button > b{flex:1;font-weight:inherit;opacity:.82}
@@ -6530,7 +6533,7 @@ const UP = (function(){
   const bead = $('#bead');
   const box = document.createElement('div'); box.className = 'up'; box.hidden = true;
   box.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="upGoo" x="-20%" y="-20%" width="140%" height="140%">'
-    + '<feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/>'
+    + '<feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/>'
     + '<feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g"/>'
     + '<feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></svg>'
     + '<div class="up-schleier" aria-hidden="true"></div><div class="up-goo" aria-hidden="true"></div><div class="up-txt"></div>';
@@ -6557,8 +6560,8 @@ const UP = (function(){
     let n = 0;
     const knopf = (html, cls, wahl) => {
       const b = el('button', cls); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.innerHTML = html;
-      b.style.setProperty('--d', (.5 + n++ * .03) + 's');
-      if (!links) { b.style.setProperty('--vx', '0px'); b.style.setProperty('--vy', '8px'); }
+      b.style.setProperty('--d', (.2 + n++ * .025) + 's');
+      if (!links) { b.style.setProperty('--vx', '0px'); b.style.setProperty('--vy', '6px'); }
       b.addEventListener('click', () => { schliessen(); try { wahl(); } catch (e) {} });
       feld.appendChild(b); return b;
     };
@@ -6580,14 +6583,18 @@ const UP = (function(){
     if (links) { L = rb.right + LUFT; T = Math.max(RAND, Math.min(innerHeight - RAND - H, cy - H * .42)); }
     else { T = Math.max(RAND, rb.top - LUFT - H); L = Math.max(RAND, Math.min(innerWidth - RAND - W, cx - W / 2)); }
     feld.style.left = L + 'px'; feld.style.top = T + 'px';
-    /* Wasser darunter: Anker in der Kugel, Hals zur Feldkante, Feld wächst von dort aus. */
-    goo.appendChild(el('div', 'up-anker', 'left:' + cx + 'px;top:' + cy + 'px;width:' + rb.width * .7 + 'px;height:' + rb.height * .7 + 'px'));
+    /* Wasser darunter: Anker in der Kugel, Hals zur Feldkante, Feld wächst von dort aus.
+       Der Filterkasten umschließt nur Kugel und Feld (plus Rand für die Unschärfe). */
+    const P = 36, gx = Math.min(L, rb.left) - P, gy = Math.min(T, rb.top) - P;
+    goo.style.cssText = 'left:' + gx + 'px;top:' + gy + 'px;width:' + (Math.max(L + W, rb.right) + P - gx) + 'px;height:' + (Math.max(T + H, rb.bottom) + P - gy) + 'px';
+    const X = v => (v - gx) + 'px', Y = v => (v - gy) + 'px';
+    goo.appendChild(el('div', 'up-anker', 'left:' + X(cx) + ';top:' + Y(cy) + ';width:' + rb.width * .7 + 'px;height:' + rb.height * .7 + 'px'));
     const hals = links
-      ? el('div', 'up-hals', 'left:' + cx + 'px;top:' + (cy - 13) + 'px;width:' + (L + 28 - cx) + 'px;height:26px;transform-origin:0 50%')
-      : el('div', 'up-hals', 'left:' + (cx - 13) + 'px;top:' + (T + H - 28) + 'px;width:26px;height:' + (cy - T - H + 28) + 'px;transform-origin:50% 100%');
+      ? el('div', 'up-hals', 'left:' + X(cx) + ';top:' + Y(cy - 13) + ';width:' + (L + 28 - cx) + 'px;height:26px;transform-origin:0 50%')
+      : el('div', 'up-hals', 'left:' + X(cx - 13) + ';top:' + Y(T + H - 28) + ';width:26px;height:' + (cy - T - H + 28) + 'px;transform-origin:50% 100%');
     goo.appendChild(hals);
     const ox = links ? 0 : cx - L, oy = links ? cy - T : H;
-    goo.appendChild(el('div', 'up-wasser' + (links ? '' : ' hoch'), 'left:' + L + 'px;top:' + T + 'px;width:' + W + 'px;height:' + H + 'px;transform-origin:' + ox + 'px ' + oy + 'px'));
+    goo.appendChild(el('div', 'up-wasser', 'left:' + X(L) + ';top:' + Y(T) + ';width:' + W + 'px;height:' + H + 'px;transform-origin:' + ox + 'px ' + oy + 'px'));
     box.style.setProperty('--ux', (L + W / 2) + 'px'); box.style.setProperty('--uy', (T + H / 2) + 'px'); box.style.setProperty('--uw', (W + 300) + 'px');
     return true;
   }
