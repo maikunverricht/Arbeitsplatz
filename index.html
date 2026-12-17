@@ -1871,6 +1871,23 @@ button.pdw-z:hover,button.pdw-z[aria-expanded=true]{background:color-mix(in srgb
   border:1px solid var(--glass-edge);border-radius:12px;background:var(--surface,var(--glass-2));box-shadow:var(--shadow-lg);
   font:500 11.5px/1.4 var(--mono);color:var(--text-2);white-space:normal;text-align:center}
 .pl-info .fe{color:var(--danger,#E5484D)}.pl-info .ok{color:var(--ok,#2FB27A)}.pl-info .wa{color:var(--teal)}
+/* Seit 17.12.2026 (Maik): Menü „Plandaten“ am Planungsdatei-Knopf. Der Inhalt von „Daten“ aus der
+   Tafel des KapazitätenPlaners (Sicherung, Urlaube, Feiertage, Planungsstand, Quelle) liegt jetzt hier. */
+.pl-kopf #pdDatenBtn{width:30px;padding:0;justify-content:center}
+.pl-kopf #pdDatenBtn .ans-pfeil{transition:transform var(--t-s)}
+.pl-kopf #pdDatenBtn[aria-expanded="true"]{background:var(--glass);border-color:var(--line-hi)}
+.pl-kopf #pdDatenBtn[aria-expanded="true"] .ans-pfeil{transform:rotate(180deg)}
+.pl-menue{right:auto;left:50%;transform:translateX(-50%);width:300px;background:linear-gradient(var(--surface,var(--glass-2)),var(--surface,var(--glass-2))),var(--void)}
+.pl-menue .pl-stand{margin:0 0 8px;font:500 11.5px/1.45 var(--mono);color:var(--text-2)}
+.pl-menue .pl-stand .fe{color:var(--danger,#E5484D)}.pl-menue .pl-stand .ok{color:var(--ok,#2FB27A)}.pl-menue .pl-stand .wa{color:var(--teal)}
+.pl-menue .ans-kopf{margin-top:10px}
+.pl-tun{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;margin:0 -8px;width:calc(100% + 16px);border:0;border-radius:9px;background:none;color:var(--text);
+  font:500 13.5px var(--sans,inherit);text-align:left;cursor:pointer}
+.pl-tun:hover,.pl-tun:focus-visible{background:var(--glass)}
+.pl-tun span{flex:1;min-width:0}
+.pl-tun small{font:500 11px var(--mono);color:var(--text-3);white-space:nowrap}
+.pl-tun small.wa{color:var(--amber-text,var(--amber))}
+.pl-menue .ans-fuss{font-size:11.5px}
 /* Ideensonne (wie die Mitte des IdeaHub) mit wechselnden Kerngedanken links und rechts */
 .pd-sonne{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(10px,1.4vw,26px);padding-top:4px}
 .pd-sb{--s:clamp(150px,10.5vw,184px);position:relative;width:var(--s);height:var(--s);border-radius:50%;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
@@ -2419,6 +2436,8 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
           <span class="hide-sm">Planungsdatei laden</span><i class="pl-punkt" aria-hidden="true"></i></button>
         <button type="button" class="pill icon-btn pl-x" id="pdDateiNeu" title="Dieselbe Datei neu einlesen (aktueller Stand auf der Platte)" aria-label="Dieselbe Datei neu einlesen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
         <button type="button" class="pill icon-btn pl-x hide-sm" id="pdDateiOrdner" title="Quellordner festlegen – die Auswahl öffnet dann immer dort" aria-label="Quellordner festlegen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+        <button type="button" class="pill icon-btn" id="pdDatenBtn" aria-haspopup="true" aria-expanded="false" aria-controls="pdDatenPanel" aria-label="Plandaten: Sicherung, Urlaube, Feiertage, Planungsstand" title="Plandaten: Planungsdatei, Sicherung, Urlaube, Feiertage, Planungsstand"><span class="ans-pfeil" aria-hidden="true">▾</span></button>
+        <div class="ans-panel pl-menue" id="pdDatenPanel" role="menu" aria-label="Plandaten" hidden></div>
         <p class="pl-info" id="pdDateiInfo" aria-live="polite" hidden></p>
         <input type="file" id="pdDateiIn" accept=".xlsx,.xls,.csv" hidden>
       </div>
@@ -3860,9 +3879,83 @@ const WBPlan = (() => {
     addEventListener('storage', e => { if (!e.key || e.key === LS || e.key === OK) zeigen(); });
     zeigen();
   }
-  return { binden, zeigen, laden };
+  /* Kurzstand für das Menü „Plandaten“ */
+  function stand(){
+    if (fehler) return `<span class="fe">${esc(fehler)}</span>`;
+    const m = meta(), ok = (() => { try { return localStorage.getItem(OK) || ''; } catch (e) { return ''; } })();
+    if (!m || !m.name) return 'Noch keine Planungsdatei geladen.' + (m && m.ordner ? ` Quelle <b>${esc(m.ordner)}</b>` : '');
+    return `${m.ordner ? esc(m.ordner) + ' / ' : ''}<b>${esc(m.name)}</b> · ${esc(wann(m.geladen))} · `
+      + (ok === m.geladen ? '<span class="ok">✓ im Planer</span>' : '<span class="wa">● Planer übernimmt beim Öffnen</span>');
+  }
+  return { binden, zeigen, laden, neu, ordner, stand, get kannNeu(){ const m = meta(); return !!(kann && m && m.name); }, kannOrdner };
 })();
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => WBPlan.binden()); else setTimeout(() => WBPlan.binden(), 0);
+
+/* ── Menü „Plandaten“ (seit 17.12.2026, Maik) ──
+   Was im KapazitätenPlaner unter „Daten“ lag (Tafel „Zoom, Suche, Daten“), steht jetzt hier im Kopf,
+   gleich neben der Planungsdatei. Die Handgriffe laufen im Planer: window.wbUnterpunkte.daten() liefert
+   die Liste (ab KP v3.68.0), datenTun(key) führt aus. Ist der Planer noch nicht geladen, öffnet das Menü
+   seinen Reiter und führt danach aus; Dateiauswahl braucht dann den Dialog im Planer (Browser-Sperre). */
+const PlanMenue = (() => {
+  const KP = 'kapazitaetenplaner';
+  const VORRAT = [
+    { key:'sicherung', gruppe:'Sicherung', name:'Sicherung speichern' },
+    { key:'sicherung-laden', gruppe:'Sicherung', name:'Sicherung laden', datei:true },
+    { key:'urlaube-export', gruppe:'Urlaube & Feiertage', name:'Urlaube exportieren' },
+    { key:'urlaube-import', gruppe:'Urlaube & Feiertage', name:'Urlaube importieren', datei:true },
+    { key:'feiertage', gruppe:'Urlaube & Feiertage', name:'Feiertage' },
+    { key:'stand-merken', gruppe:'Planungsstand', name:'Planungsstand merken' },
+    { key:'planist', gruppe:'Planungsstand', name:'Planungsstand vs. heute' },
+    { key:'quelle', gruppe:'Quelle', name:'Link zur Quelldatei' },
+    { key:'dialog', gruppe:'Quelle', name:'Datei im Planer einlesen …' } ];
+  const OHNE_REITER = new Set(['sicherung', 'urlaube-export']);   /* reine Downloads: Reiter bleibt */
+  const reiter = () => REITER.find(r => r.t && r.t.app.id === KP);
+  function api(){ const r = reiter(), f = r && r.t.iframe;
+    try { const a = f && f.contentWindow && f.contentWindow.wbUnterpunkte; return a && typeof a.daten === 'function' ? a : null; } catch (e) { return null; } }
+  const btn = $('#pdDatenBtn'), panel = $('#pdDatenPanel');
+  if (!btn || !panel) return {};
+  function tun(p){
+    auf(false);
+    const r = reiter(), a = api();
+    if (a && OHNE_REITER.has(p.key)) { try { a.datenTun(p.key); } catch (e) {} return; }
+    if (a) { try { a.datenTun(p.key); } catch (e) {} open(KP); return; }   /* sofort: Dateiauswahl behält die Nutzergeste */
+    if (!r) return;
+    open(KP);
+    const bis = Date.now() + 15000;
+    (function warte(){ const b = api(); if (b) { try { b.datenTun(p.datei ? 'dialog' : p.key); } catch (e) {} return; }
+      if (Date.now() < bis) setTimeout(warte, 250); })();
+  }
+  function knopf(html, titel, wahl){ const b = document.createElement('button'); b.type = 'button'; b.className = 'pl-tun'; b.setAttribute('role', 'menuitem');
+    b.innerHTML = html; if (titel) b.title = titel; b.addEventListener('click', e => { e.stopPropagation(); wahl(); }); panel.appendChild(b); return b; }
+  function kopf(t){ const k = document.createElement('p'); k.className = 'ans-kopf'; k.textContent = t; panel.appendChild(k); }
+  function bauen(){
+    panel.innerHTML = '<p class="ans-titel">Plandaten</p><p class="pl-stand">' + WBPlan.stand() + '</p>';
+    knopf('<span>Planungsdatei laden</span><small>.xlsx · .csv</small>', 'ClearQuest-Export wählen – der KapazitätenPlaner liest ihn ein', () => { auf(false); WBPlan.laden(); });
+    if (WBPlan.kannNeu) knopf('<span>Neu einlesen</span>', 'Dieselbe Datei neu einlesen (aktueller Stand auf der Platte)', () => { auf(false); WBPlan.neu(); });
+    if (WBPlan.kannOrdner) knopf('<span>Quellordner festlegen</span>', 'Die Auswahl öffnet dann immer dort', () => { auf(false); WBPlan.ordner(); });
+    const r = reiter();
+    if (!r || r.t.gesperrt) return;
+    let liste = null; const a = api();
+    try { liste = a ? a.daten() : null; } catch (e) {}
+    if (!Array.isArray(liste) || !liste.length) liste = VORRAT;
+    let g = '';
+    liste.forEach(p => {
+      if (p.gruppe !== g) { g = p.gruppe; kopf(g); }
+      knopf('<span>' + esc(p.name) + '</span>' + (p.zusatz ? '<small' + (p.warn ? ' class="wa"' : '') + '>' + esc(p.zusatz) + '</small>' : ''), p.titel || '', () => tun(p));
+    });
+    const f = document.createElement('p'); f.className = 'ans-fuss';
+    f.textContent = a ? 'Läuft im KapazitätenPlaner.' : 'Öffnet dazu den KapazitätenPlaner.'; panel.appendChild(f);
+  }
+  function auf(an){
+    if (an) bauen();
+    panel.hidden = !an; btn.setAttribute('aria-expanded', String(!!an));
+    if (an) { const b = panel.querySelector('button'); if (b) b.focus(); }
+  }
+  btn.addEventListener('click', e => { e.stopPropagation(); auf(panel.hidden); });
+  document.addEventListener('click', e => { if (!panel.hidden && !e.target.closest('#pdDatei')) auf(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { auf(false); btn.focus(); } });
+  return { auf };
+})();
 
 /* ── Auslastung diese Woche (seit 11.12.2026) ──
    Quelle: Lesekopie 'wb-kapa-woche' des KapazitätenPlaners (ab v3.50.0): je Person Kapazität,
@@ -6535,7 +6628,7 @@ Dock.aufbauen(); Dock.setzen(0,false,true);
    und aus der Dock-Kugel läuft ein Feld wie Wasser, in dem die Ansichten stehen:
    Kugel antippen oder mit der Maus kurz darauf zeigen. Das Werkzeug meldet sich über
    window.wbUnterpunkte (gleiche Herkunft): liste() → Gruppen mit Punkten, zeige(key),
-   tafel() für Zoom, Suche und Daten. */
+   tafel() für Zoom, Suche und Mehr (Daten seit 17.12.2026 im Kopf-Menü „Plandaten“). */
 const UP = (function(){
   const bead = $('#bead');
   const box = document.createElement('div'); box.className = 'up'; box.hidden = true;
@@ -6551,7 +6644,7 @@ const UP = (function(){
 
   const reiter = () => REITER.find(r => r.key === Dock.key);
   function api(){
-    const r = reiter(), f = r && r.t.iframe;
+    const r = reiter(), f = r && r.t && r.t.iframe;
     try { return f && f.contentWindow && f.contentWindow.wbUnterpunkte || null; } catch (e) { return null; }
   }
   function hinweis(){ bead.classList.toggle('hat-up', !!api()); }
@@ -6580,7 +6673,9 @@ const UP = (function(){
       });
     });
     feld.appendChild(el('hr'));
-    knopf(TAFEL + '<b>Zoom, Suche, Daten</b>', 'up-mehr', () => a.tafel(true));
+    /* Seit 17.12.2026: „Daten“ steht im Kopf (Menü „Plandaten“); die Tafel hat nur noch Zoom, Suche und Mehr.
+       Ältere Planer ohne daten() zeigen dort weiterhin „Daten“. */
+    knopf(TAFEL + '<b>' + (typeof a.daten === 'function' ? 'Zoom, Suche, Mehr' : 'Zoom, Suche, Daten') + '</b>', 'up-mehr', () => a.tafel(true));
     txt.appendChild(feld);
     const W = feld.offsetWidth, H = feld.offsetHeight;
     /* … dann legen: senkrechtes Dock → rechts neben der Kugel, sonst darüber. */
