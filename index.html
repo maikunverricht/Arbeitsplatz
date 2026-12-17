@@ -2109,6 +2109,8 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
 .pd-w2 i{width:8px;height:8px;border-radius:50%;background:var(--c)}
 .pd-w2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pd-w2 small{font:500 10.5px var(--mono);color:var(--text-2)}
+.pd-w2 .pd-wp{font-style:normal;color:var(--text-2);margin-right:4px}
+.pd-w2 .pd-wp::after{content:" ·"}
 .pd-w2.vor{background:none;border:1px dashed color-mix(in srgb,var(--teal) 60%,transparent);cursor:default}
 .pd-st .pd-hl{margin:auto 0 4px}
 .pd-such input{border:1px solid var(--glass-edge);background:var(--glass-2);color:inherit;border-radius:999px;padding:7px 14px;font:inherit;font-size:16px;width:200px;min-height:40px}
@@ -4099,9 +4101,14 @@ function pdAblauf(d, ziel){
       return `<span class="pd-eav" style="--c:${c}" title="${esc(m + (pdGleich(m, ich) ? ' (du)' : '') + ' · ' + ws.length + ' Workitem' + (ws.length > 1 ? 's' : '') + ' · ' + txt)}">${pdAv(m)}</span>`; });
     const vorm = v.map(w => `<button type="button" class="vor${w.id === PD.frisch ? ' frisch' : ''}" data-pd-weg="${esc(key)}|${esc(w.ma)}||" title="${esc(w.ma)} vorgemerkt – der KapazitätenPlaner legt das Workitem an. Klicken entfernt die Vormerkung." aria-label="Vormerkung ${esc(w.ma)} entfernen">${pdAv(w.ma)}</button>`);
     const alle = leute.concat(vorm), zeig = alle.length > 5 ? alle.slice(0, 4).concat(`<span class="mehr" title="${alle.length - 4} weitere">+${alle.length - 4}</span>`) : alle;
-    const liste = n.filter(w => !w.p).slice(0, 4).map(w => { const [c, txt] = PD_ST[w.lcs] || PD_ST.new;
-      return `<button type="button" class="pd-w2${w.um ? ' um' : ''}" style="--c:${c}" data-pd-wi="${esc(w.id)}" data-pd-wk="${esc(key)}|${esc(w.ma)}" title="${esc(w.id + ' · ' + w.titel + ' · ' + w.ma + ' · ' + txt + (w.um ? ' – hierher gezogen, der KapazitätenPlaner übernimmt es' : ' – auf einen Unterpunkt oder seine Raute ziehen, um es dort einzuordnen'))}"><i></i><span>${esc(pdKurz(w.ma))} · ${esc(w.titel)}</span><small>${nf1.format(w.ist)}${w.plan ? '/' + nf1.format(w.plan) : ''}h</small></button>`; }).join('')
-      + (n.filter(w => !w.p).length > 4 ? `<span class="pd-klein" style="font-size:11px">+${n.filter(w => !w.p).length - 4} weitere</span>` : '');
+    /* Seit 17.12.2026 (Maik): die Liste zeigt ALLE Workitems des Schritts – auch die im KapazitätenPlaner angelegten
+       (interne, mit Unterpunkt). Vorher nur Zeilen ohne Unterpunkt; die übrigen standen allein als Avatar am Punkt.
+       Mit Unterpunkt steht sein Name klein davor; offene zuerst. */
+    const pName = w => { const b = w.p && pk.find(x => x.k === w.p); return b ? (w.rev ? 'Review ' : '') + b.name : ''; };
+    const alleL = n.slice().sort((x, y) => (ST_RANG[x.lcs] ?? 1) - (ST_RANG[y.lcs] ?? 1) || (!!x.p - !!y.p)), MAXL = 6;
+    const liste = alleL.slice(0, MAXL).map(w => { const [c, txt] = PD_ST[w.lcs] || PD_ST.new, pn = pName(w);
+      return `<button type="button" class="pd-w2${w.um ? ' um' : ''}${pn ? ' mitp' : ''}" style="--c:${c}" data-pd-wi="${esc(w.id)}" data-pd-wk="${esc(key)}|${esc(w.ma)}" title="${esc(w.id + ' · ' + w.titel + ' · ' + w.ma + ' · ' + txt + (pn ? ' · am Unterpunkt ' + pn : '') + (w.um ? ' – hierher gezogen, der KapazitätenPlaner übernimmt es' : pn ? ' – auf einen anderen Unterpunkt oder eine Raute ziehen, um es umzuordnen' : ' – auf einen Unterpunkt oder seine Raute ziehen, um es dort einzuordnen'))}"><i></i><span>${pn ? `<em class="pd-wp">${esc(pn)}</em>` : ''}${esc(pdKurz(w.ma))}${pn && (w.titel === 'Review' || w.titel === (PD_NAME[key] || s.n)) ? '' : ' · ' + esc(w.titel)}</span><small>${nf1.format(w.ist)}${w.plan ? '/' + nf1.format(w.plan) : ''}h</small></button>`; }).join('')
+      + (alleL.length > MAXL ? `<span class="pd-klein" style="font-size:11px">+${alleL.length - MAXL} weitere</span>` : '');
     const istLeer = !istWeg && !n.length;
     return `<div class="pd-st${key === standK ? ' stand' : ''}${istWeg ? ' weg' : ''}${istLeer ? ' leer' : ''}" data-pd-drop="${key}" style="--b:${tiefe(i)}">
       <div class="pd-ecke">${zeig.join('')}</div>
