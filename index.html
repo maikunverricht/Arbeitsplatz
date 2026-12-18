@@ -249,7 +249,7 @@ pre.json{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-r
 .veil{position:absolute;inset:0;display:grid;place-items:center;gap:10px;align-content:center;text-align:center;padding:16px;
   background:linear-gradient(110deg,transparent 30%,var(--glass) 50%,transparent 70%) var(--void);background-size:250% 100%;
   animation:shimmer 1.6s linear infinite;transition:opacity .4s ease;font-family:var(--mono);font-size:12px;color:var(--text-3)}
-.veil.gone{opacity:0;pointer-events:none;animation:none}
+.veil.gone{opacity:0;pointer-events:none;animation:none;transition-duration:.7s}
 @keyframes shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
 /* Die Kachel zeigt nur Zeichen, Name und Bestand. Der Text kommt auf
    Wunsch – so bleibt Platz für die Leitungen dazwischen. */
@@ -6358,7 +6358,9 @@ function reiterMasse(){
   root.style.setProperty('--rUnten', Math.round(unten) + 'px');
 }
 /* Die Seite ist so hoch wie der Reiter vorne – nicht wie die längste Übersicht. */
+let uebergangEnde = 0, sprungAb = 0;   /* vom 3D-Seitenwechsel (zuSlide) gesetzt */
 function hoeheAnpassen(){
+  if (sprungAb && performance.now() < sprungAb) return;   /* erst beim Sprung, sonst springt die Seitenhöhe mitten im Wegklappen */
   const r = REITER.find(x => x.btn && x.btn.classList.contains('is-active'));
   slidesEl.style.height = r && !r.slide.hidden ? r.slide.offsetHeight + 'px' : '';
 }
@@ -6379,7 +6381,7 @@ function reiterGezeigt(btn){
     reiterMasse(); ensureLoaded(r.t);
     r.t.frame.classList.add('live');
     if (r.t.iframe) r.t.iframe.tabIndex = 0;
-  }, 220);
+  }, Math.max(220, uebergangEnde - performance.now() + 120));   /* Werkzeug erst nach dem 3D-Übergang laden – sonst ruckelt er */
 }
 function bereichSetzen(b, key){
   BEREICH = b; store.set(BER_LS, b);
@@ -6444,13 +6446,13 @@ function kachelnEinblenden(slide){
     .sort((a, b) => (Math.round(a[1].top / 40) - Math.round(b[1].top / 40)) || (a[1].left - b[1].left)).map(x => x[0]).slice(0, 24);
   const schritt = Math.min(70, 650 / Math.max(1, liste.length));
   liste.forEach((e, i) => kachelAnis.push(e.animate([
-    { opacity:0, translate:'0 18px', scale:'.96' },
+    { opacity:0, translate:'0 10px', scale:'.985' },
     { opacity:1, translate:'0 0', scale:'1' }
-  ], { duration:420, delay:200 + i * schritt, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards' })));
+  ], { duration:650, delay:250 + i * schritt, easing:'cubic-bezier(.22,.61,.36,1)', fill:'backwards' })));
 }
 function zuSlide(k, glatt = true){
   const w = Math.max(1, slidesEl.clientWidth), von = slideIdx();
-  const springen = () => slidesEl.scrollTo({ left: k * w, behavior:'auto' });
+  const springen = () => { sprungAb = 0; slidesEl.scrollTo({ left: k * w, behavior:'auto' }); hoeheAnpassen(); };
   blendeNr++;
   const alle = sichtbareSlides();
   alle.forEach(el => el.getAnimations().forEach(a => a.cancel()));
@@ -6459,10 +6461,14 @@ function zuSlide(k, glatt = true){
   if (!glatt || reduce || k === von || !alt || !neu || !alt.animate) { springen(); return; }
   const nr = blendeNr, dir = k > von ? 1 : -1, P = 'perspective(1400px) ';
   alt.style.transformOrigin = drehpunkt(alt, true);
+  /* 18.12.2026 (Maik: „zu ruckartig“): kleinere Winkel, weiche Kurven
+     ohne Knick, Deckkraft getrennt vom Drehen. */
+  uebergangEnde = performance.now() + 1550; sprungAb = performance.now() + 500;
   const weg = alt.animate([
     { transform:P + 'translateZ(0) rotateX(0deg)', opacity:1 },
-    { transform:P + 'translateZ(-220px) rotateX(58deg)', opacity:0 }
-  ], { duration:500, easing:'cubic-bezier(.55,0,.8,.4)', fill:'forwards' });
+    { opacity:.9, offset:.35 },
+    { transform:P + 'translateZ(-160px) rotateX(22deg)', opacity:0 }
+  ], { duration:500, easing:'cubic-bezier(.45,0,.55,1)', fill:'forwards' });
   weg.onfinish = () => {
     if (nr !== blendeNr) return;
     springen();
@@ -6470,10 +6476,10 @@ function zuSlide(k, glatt = true){
     kachelnEinblenden(neu);   /* vor dem Drehen messen, sonst sind die Kästen verzerrt */
     neu.style.transformOrigin = drehpunkt(neu, false);
     const rein = neu.animate([
-      { transform:P + 'translateZ(-640px) rotateY(' + (dir * 38) + 'deg) rotateX(28deg)', opacity:0 },
-      { transform:P + 'translateZ(-240px) rotateY(' + (dir * 10) + 'deg) rotateX(22deg)', opacity:1, offset:.55 },
+      { transform:P + 'translateZ(-280px) rotateY(' + (dir * 14) + 'deg) rotateX(14deg)', opacity:0 },
+      { opacity:1, offset:.45 },
       { transform:P + 'translateZ(0) rotateY(0deg) rotateX(0deg)', opacity:1 }
-    ], { duration:1000, easing:'cubic-bezier(.25,.75,.3,1)' });
+    ], { duration:1000, easing:'cubic-bezier(.22,.61,.36,1)' });
     rein.onfinish = rein.oncancel = () => { neu.style.transformOrigin = ''; };
   };
 }
