@@ -6412,6 +6412,7 @@ function slideIdx(){ return Math.round(slidesEl.scrollLeft / Math.max(1, slidesE
    (kein Durchscrollen mehr) und die neue Seite kommt gedreht aus der
    Tiefe herein und klappt flach auf den Bildschirm. Gilt für Dock,
    Kugel und Pfeiltasten; Wischen bleibt das normale Gleiten.
+   Dauer zusammen 1,5 s (Maik): 0,5 s weg, 1 s herein.
    Werkzeugfenster im Reiter sind position:relative, ein transform
    verschiebt sie also nicht. Bei reduzierter Bewegung: sofortiger Sprung. */
 let blendeNr = 0;
@@ -6421,12 +6422,39 @@ function drehpunkt(el, unten){
   const o = Math.max(0, -r.top), u = Math.min(r.height, H - r.top);
   return '50% ' + Math.round(unten ? u : (o + u) / 2) + 'px';
 }
+/* Seit 18.12.2026 (Maik): Die Kacheln der neuen Seite blenden während
+   des Hereindrehens nach und nach ein – oben links zuerst. Kachel = Kasten
+   mit runder Ecke und eigenem Hintergrund, nicht in einer anderen Kachel,
+   im sichtbaren Ausschnitt. Nur opacity/translate/scale, damit ein
+   vorhandener transform der Kachel (z. B. Uhr) unberührt bleibt. */
+const kachelAnis = [];
+function kachelnEinblenden(slide){
+  const H = innerHeight, gewaehlt = [];
+  const istKachel = e => {
+    const r = e.getBoundingClientRect(), a = r.width * r.height;
+    if (a < 12000 || r.bottom < 0 || r.top > H || r.width > innerWidth * .97) return false;
+    const cs = getComputedStyle(e);
+    return parseFloat(cs.borderTopLeftRadius) >= 8 && cs.visibility !== 'hidden'
+      && (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none' || parseFloat(cs.borderTopWidth) > 0);
+  };
+  (function gehe(el){ for (const c of el.children) { if (c.hidden) continue; if (istKachel(c)) gewaehlt.push(c); else gehe(c); } })(slide);
+  let liste = gewaehlt;
+  if (liste.length < 2) liste = [...slide.children].filter(c => !c.hidden);
+  liste = liste.map(e => [e, e.getBoundingClientRect()])
+    .sort((a, b) => (Math.round(a[1].top / 40) - Math.round(b[1].top / 40)) || (a[1].left - b[1].left)).map(x => x[0]).slice(0, 24);
+  const schritt = Math.min(70, 650 / Math.max(1, liste.length));
+  liste.forEach((e, i) => kachelAnis.push(e.animate([
+    { opacity:0, translate:'0 18px', scale:'.96' },
+    { opacity:1, translate:'0 0', scale:'1' }
+  ], { duration:420, delay:200 + i * schritt, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards' })));
+}
 function zuSlide(k, glatt = true){
   const w = Math.max(1, slidesEl.clientWidth), von = slideIdx();
   const springen = () => slidesEl.scrollTo({ left: k * w, behavior:'auto' });
   blendeNr++;
   const alle = sichtbareSlides();
   alle.forEach(el => el.getAnimations().forEach(a => a.cancel()));
+  kachelAnis.splice(0).forEach(a => a.cancel());
   const alt = alle[von], neu = alle[k];
   if (!glatt || reduce || k === von || !alt || !neu || !alt.animate) { springen(); return; }
   const nr = blendeNr, dir = k > von ? 1 : -1, P = 'perspective(1400px) ';
@@ -6434,17 +6462,18 @@ function zuSlide(k, glatt = true){
   const weg = alt.animate([
     { transform:P + 'translateZ(0) rotateX(0deg)', opacity:1 },
     { transform:P + 'translateZ(-220px) rotateX(58deg)', opacity:0 }
-  ], { duration:260, easing:'cubic-bezier(.55,0,.8,.4)', fill:'forwards' });
+  ], { duration:500, easing:'cubic-bezier(.55,0,.8,.4)', fill:'forwards' });
   weg.onfinish = () => {
     if (nr !== blendeNr) return;
     springen();
     weg.cancel(); alt.style.transformOrigin = '';
+    kachelnEinblenden(neu);   /* vor dem Drehen messen, sonst sind die Kästen verzerrt */
     neu.style.transformOrigin = drehpunkt(neu, false);
     const rein = neu.animate([
       { transform:P + 'translateZ(-640px) rotateY(' + (dir * 38) + 'deg) rotateX(28deg)', opacity:0 },
       { transform:P + 'translateZ(-240px) rotateY(' + (dir * 10) + 'deg) rotateX(22deg)', opacity:1, offset:.55 },
       { transform:P + 'translateZ(0) rotateY(0deg) rotateX(0deg)', opacity:1 }
-    ], { duration:520, easing:'cubic-bezier(.25,.75,.3,1)' });
+    ], { duration:1000, easing:'cubic-bezier(.25,.75,.3,1)' });
     rein.onfinish = rein.oncancel = () => { neu.style.transformOrigin = ''; };
   };
 }
