@@ -1794,6 +1794,27 @@ main{max-width:none}
 .pd-leer{margin:0;font-size:13px;color:var(--text-2)}
 .pd-klein{margin:0;font-size:13px;color:var(--text-2)}
 .pd-kap{display:grid;gap:7px;max-height:300px;overflow:auto;padding-right:4px}
+/* Meine Woche und Tagesring (seit 18.12.2026, Maik: Vorschläge A und B) */
+.pdo-wk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.pdo-tg{position:relative;border:1px solid var(--glass-edge);border-radius:10px;background:color-mix(in srgb,var(--text) 3%,transparent);overflow:hidden}
+.pdo-tg.heute{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 8%,transparent)}.pdo-tg.alt{opacity:.55}
+.pdo-n{font:600 11px var(--mono);color:var(--text-2);padding:4px 6px 0;height:20px;white-space:nowrap}.pdo-tg.heute .pdo-n{color:var(--teal)}
+.pdo-f{position:relative}
+.pdo-b{position:absolute;left:3px;right:3px;border-radius:4px;font-size:9.5px;line-height:1.15;padding:0 3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pdo-ol{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--text) 12%,transparent) 0 4px,color-mix(in srgb,var(--text) 6%,transparent) 4px 8px);color:var(--text-2)}
+.pdo-ol.vb{opacity:.6}
+.pdo-w{border:1px solid var(--f);border-left-width:3px;background:color-mix(in srgb,var(--f) 18%,transparent);color:var(--text);cursor:pointer}
+.pdo-w:hover{background:color-mix(in srgb,var(--f) 30%,transparent)}
+.pdo-jetzt{position:absolute;left:0;right:0;height:2px;background:#E8646E;z-index:2}
+.pdo-fei{position:absolute;inset:40% 0 auto;text-align:center;font-size:11px;color:var(--text-3)}
+.pdo-nx{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--text) 4%,transparent);border:1px solid var(--glass-edge)}
+.pdo-nx i{width:4px;align-self:stretch;border-radius:2px;background:var(--f)}
+.pdo-nx div{flex:1;min-width:0}.pdo-nx b{display:block;font-size:13px}.pdo-nx small{display:block;font-size:12px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdo-nx button{border:0;border-radius:999px;background:var(--amber);color:#1b1200;font:inherit;font-weight:700;font-size:12.5px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.pdo-warn{margin:0;font-size:12px;color:var(--amber)}
+.pdo-ring{position:absolute;pointer-events:none;overflow:visible;z-index:0}
+.pdo-ring path.w{pointer-events:stroke;cursor:pointer}.pdo-ring path.w:hover{stroke-width:13}
+.pdo-tagk{position:absolute;left:50%;transform:translateX(-50%);z-index:3;border:1px solid var(--glass-edge);background:var(--glass);color:var(--teal);border-radius:999px;font:inherit;font-size:12px;font-weight:600;padding:3px 10px;cursor:pointer;white-space:nowrap;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 /* Auslastung diese Woche und BC Planung (seit 11.12.2026, Entwurf von Maik freigegeben) */
 .pdw-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pdw-kpi > div{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--text) 4%,transparent)}
@@ -2405,6 +2426,20 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
       kern('Testabdeckung sichtbar', 'Qualität', 'chart', ['test'], [['Traceability im TestcaseManager', 'offen'], ['Bericht je Release', 'offen']]),
       kern('Statusbericht automatisch', 'Werkzeuge', 'rocket', ['tools'], [['Daten aus dem Planer ziehen', 'offen']])
     ]);
+    /* Seit 18.12.2026: Wochenplan aus der Zeiterfassung („Einplanen“) für Kachel „Meine Woche“ und Tagesring */
+    (function () {
+      function um(n, min) { var d = new Date(mo); d.setDate(d.getDate() + n); d.setHours(0, min, 0, 0); return d.getTime(); }
+      var T = [], B = [], WI = { r:['WI-BSP-101', 'SWE3 · Feinentwurf SCR-Dosierung', '#E8697D', 3], a:['WI-BSP-102', 'SWE1 · Review NOx-Sensor', '#E0A21F', 1], v:['WI-BSP-103', 'SWE4 · Unit-Test Abgastemperatur', '#8B6CF0', 8] };
+      for (var t = 0; t < 5; t++) T.push({ titel:'Daily Stand-up', von:um(t, 540), bis:um(t, 555) });
+      T.push({ titel:'BC-Review Release 2.0', von:um(0, 600), bis:um(0, 660) }, { titel:'1:1 mit Teamleitung', von:um(0, 840), bis:um(0, 900) },
+        { titel:'Workshop Architektur SCR', von:um(1, 570), bis:um(1, 690) }, { titel:'Kundentermin', von:um(1, 780), bis:um(1, 840), vb:true }, { titel:'Sprint-Planung', von:um(1, 900), bis:um(1, 945) },
+        { titel:'Retro', von:um(2, 900), bis:um(2, 945) }, { titel:'Lieferantenabstimmung', von:um(3, 630), bis:um(3, 720) }, { titel:'FMEA-Runde', von:um(3, 810), bis:um(3, 870) });
+      [[0,480,540,'r'],[0,565,600,'a'],[0,670,720,'r'],[0,765,840,'r'],[0,910,990,'r'],[1,480,540,'a'],[1,700,720,'r'],[1,850,900,'r'],[1,955,990,'v'],
+       [2,480,540,'r'],[2,565,720,'r'],[2,765,900,'v'],[2,955,990,'v'],[3,480,540,'v'],[3,565,630,'v'],[3,765,810,'v'],[3,880,990,'v'],[4,480,540,'v'],[4,565,720,'v'],[4,765,990,'r']]
+        .forEach(function (x) { var w = WI[x[3]]; B.push({ wiId:w[0], titel:w[1], farbe:w[2], von:um(x[0], x[1]), bis:um(x[0], x[2]), ende:tag(w[3]) }); });
+      out['ptool_outlook_plan'] = JSON.stringify({ v:2, mo:iso(mo), beispiel:true, quelle:'Beispiel', regeln:{ ab:'08:00', bis:'16:30', mAb:'12:00', mBis:'12:45' }, bloecke:B, termine:T,
+        warn:[{ titel:WI.a[1], ende:tag(1), geplant:3600, rest:9000 }] });
+    })();
     return out;
   }
 
@@ -2516,6 +2551,13 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
             <div class="pd-feld" id="pdFeld"><div class="pd-werk" id="pdWerk"></div></div>
           </div>
           <div class="pd-seite pd-rr">
+            <!-- Seit 18.12.2026 (Maik): Meine Woche – Plan aus der Zeiterfassung („Einplanen“): Outlook-Termine grau, eingeplante Workitems farbig -->
+            <article class="pd-karte pd-wo" style="--c:var(--teal)">
+              <div class="pd-kk"><span class="pd-ic" data-pd-plan role="button" tabindex="0" aria-label="Woche planen"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 14.5l2 2 4-4"/></svg></span>
+                <button type="button" class="pd-nm" data-pd-plan><small id="pdWoKw">Outlook</small><b>Meine Woche</b></button>
+                <div class="pd-r"><button type="button" class="pd-chip an" data-pd-plan>Woche planen</button></div></div>
+              <div id="pdWo"></div>
+            </article>
             <article class="pd-karte" style="--c:var(--violet,#B79CF2)">
               <div class="pd-kk"><span class="pd-ic" data-pd-w="kapazitaetenplaner" role="button" tabindex="0" aria-label="KapazitätenPlaner öffnen"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="16" r="3"/></svg></span>
                 <button type="button" class="pd-nm" data-pd-w="kapazitaetenplaner"><small>Ziel gegen Prognose</small><b>BC Planung</b></button>
@@ -3253,6 +3295,8 @@ const vmOeffnen = (id, shot, tab) => { const t = byId[id]; if (!t || current) re
   if (tab && id === 'testcasemanager') { const k = ['system','cluster','komponente','matrix'].indexOf(tab);
     if (k >= 0) { try { localStorage.setItem('wb-wirkkette-ebene', String(k)); } catch (e) {}
       const f = t.loaded && t.vp && t.vp.querySelector('iframe'); if (f) { try { f.contentWindow.tcmEbene(k); } catch (e) {} } } }
+  else if (tab && id === 'zeiterfassung') { t.startHash = tab;
+    const f = t.loaded && t.vp && t.vp.querySelector('iframe'); if (f) { try { f.contentWindow.location.hash = tab; } catch (e) {} } }
   else if (tab && id === 'anforderungsbuch') { t.startHash = tab;
     const f = t.loaded && t.vp && t.vp.querySelector('iframe'); if (f) { try { f.contentWindow.location.hash = tab; } catch (e) {} } }
   else if (tab) { try { localStorage.setItem('ap-tab', tab); } catch (e) {}
@@ -3790,6 +3834,7 @@ function pdBauen(){
   try { pdWerk(d, ziel); } catch (e) { console.warn('pdWerk', e); }
   try { pdLinks(d, a); } catch (e) { console.warn('pdLinks', e); }
   try { pdBcPlanung(); } catch (e) { console.warn('pdBcPlanung', e); }
+  try { pdMeineWoche(); pdTagesring(); } catch (e) { console.warn('pdMeineWoche', e); }
   try { pdRechts(d, a); } catch (e) { console.warn('pdRechts', e); }
   try { pdAblauf(d, ziel); } catch (e) { console.warn('pdAblauf', e); }
   try { pdKerbe(); pdLinien(); } catch (e) { console.warn('pdKerbe', e); }
@@ -4056,6 +4101,79 @@ function pdBcPlanung(){
       <span class="pdb-i"><span>${b.geschlossen || 0} von ${alle} Workitems erledigt</span><span>${b.fcs || 0} FCs</span>${hin ? `<em>${esc(hin)}</em>` : ''}</span></button>`
       + (offen ? `<div class="pdb-fc">${fc || '<p class="pd-leer">Keine FCs in der Lesekopie – KapazitätenPlaner ab v3.50.0 öffnen.</p>'}<button type="button" data-pd-w="kapazitaetenplaner">In der BC-Planung öffnen</button></div>` : '') + '</div>'; }).join('')
     + '</div>' + (bcs.length > 4 ? `<button type="button" class="pd-chip" data-pd-bcmehr style="justify-self:start">${PD.bcAlle ? 'nur die nächsten 4' : 'alle ' + bcs.length + ' BCs'}</button>` : '');
+}
+
+/* ── Meine Woche und Tagesring (seit 18.12.2026, Maik) ──
+   Quelle: 'ptool_outlook_plan' der Zeiterfassung (Reiter „Einplanen“, ab KP v3.72.0 mit Titeln,
+   Terminen und Arbeitszeit). Kachel rechts oben: Mo–Fr als Mini-Kalender, Termine grau, Blöcke
+   farbig, darunter „Als Nächstes“ mit Start. An der Uhr: der heutige Tag als Ring.
+   „Woche planen“ / „Tag planen“ öffnen die Zeiterfassung mit #einplanen. */
+const PDO = { min:m => { const x = /^(\d{1,2}):(\d{2})$/.exec(m || ''); return x ? +x[1] * 60 + +x[2] : 0; },
+  hm:t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); },
+  farbe:f => /^#[0-9a-f]{3,8}$/i.test(f || '') ? f : 'var(--teal)' };
+function pdoPlan(){ const p = lsJson('ptool_outlook_plan'); return p && Array.isArray(p.bloecke) ? p : null; }
+function pdoPlanen(el){ const t = byId['zeiterfassung'];
+  if (!t || t.gesperrt) { window.open('https://maikunverricht.github.io/KapazitaetenPlaner/zeit.html#einplanen', '_blank', 'noopener'); return; }
+  vmOeffnen('zeiterfassung', el, 'einplanen'); }
+function pdoStart(id){ const p = pdoPlan(), k = p && p.bloecke.find(b => b.wiId === id); if (!k || !(window.WBZeit && WBZeit.starten)) return;
+  WBZeit.starten({ id:'', wi:k.wiId, titel:k.titel || k.wiId }, 'Arbeitsplatz'); try { pdBauen(); } catch (e) {} }
+function pdoBereich(p, tage){ let a = PDO.min((p.regeln || {}).ab || '08:00'), b = PDO.min((p.regeln || {}).bis || '16:30');
+  (p.termine || []).concat(p.bloecke).forEach(x => { if (x.ganz) return; const v = new Date(x.von), e = new Date(x.bis);
+    if (!tage.includes(isoTag(v))) return; a = Math.min(a, Math.max(6 * 60, v.getHours() * 60)); b = Math.max(b, Math.min(20 * 60, e.getHours() * 60 + e.getMinutes())); });
+  return [Math.floor(a / 60) * 60, Math.ceil(b / 60) * 60]; }
+function pdoKw(s){ const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const j = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - j) / 864e5 - 3 + (j.getDay() + 6) % 7) / 7); }
+function pdMeineWoche(){
+  const box = $('#pdWo'), kw = $('#pdWoKw'); if (!box) return;
+  const p = pdoPlan(), jetzt = Date.now(), heute = kpHeute();
+  if (!p) { kw.textContent = 'Outlook'; box.innerHTML = '<p class="pd-leer">Noch keine Woche geplant. <b>Woche planen</b> holt deine Outlook-Termine und verteilt deine offenen Workitems in die Lücken.</p>'; return; }
+  const tage = []; { const d = new Date(p.mo + 'T12:00:00'); for (let i = 0; i < 5; i++) { tage.push(isoTag(d)); d.setDate(d.getDate() + 1); } }
+  const alt = tage[4] < heute, kwN = pdoKw(p.mo);
+  kw.textContent = (p.beispiel ? 'Beispiel' : p.quelle === 'Outlook' ? 'Outlook' : p.quelle ? 'ICS' : 'Plan') + ' · KW ' + kwN;
+  const [a0, b0] = pdoBereich(p, tage), H = 132, px = H / (b0 - a0);
+  const y = (ds, t) => { const m = (t - new Date(ds + 'T00:00:00').getTime()) / 6e4; return Math.max(0, Math.min(H, (m - a0) * px)); };
+  const tag = ds => { const d = new Date(ds + 'T12:00:00'); return d.toLocaleDateString('de-DE', { weekday:'short' }) + ' ' + d.getDate() + '.'; };
+  let h = '<div class="pdo-wk">' + tage.map(ds => {
+    let c = `<div class="pdo-tg${ds === heute ? ' heute' : ''}${ds < heute ? ' alt' : ''}"><div class="pdo-n">${esc(tag(ds))}</div><div class="pdo-f" style="height:${H}px">`;
+    const ganz = (p.termine || []).filter(t => t.ganz && !t.frei && isoTag(new Date(t.von)) === ds);
+    (p.termine || []).forEach(t => { if (t.ganz || t.frei || isoTag(new Date(t.von)) !== ds) return; const a = y(ds, t.von), b = y(ds, t.bis); if (b - a < 1) return;
+      c += `<div class="pdo-b pdo-ol${t.vb ? ' vb' : ''}" style="top:${a}px;height:${Math.max(3, b - a - 1)}px" title="${esc(PDO.hm(t.von) + '–' + PDO.hm(t.bis) + ' ' + t.titel)}">${b - a > 11 ? esc(t.titel) : ''}</div>`; });
+    p.bloecke.forEach(k => { if (!k.wiId || isoTag(new Date(k.von)) !== ds) return; const a = y(ds, k.von), b = y(ds, k.bis); if (b - a < 1) return;
+      c += `<div class="pdo-b pdo-w" data-pdo-start="${esc(k.wiId)}" style="--f:${PDO.farbe(k.farbe)};top:${a}px;height:${Math.max(3, b - a - 1)}px" title="${esc(PDO.hm(k.von) + '–' + PDO.hm(k.bis) + ' ' + (k.titel || k.wiId))} · Klick startet die Uhr">${b - a > 11 ? esc(k.titel || k.wiId) : ''}</div>`; });
+    if (ganz.length && !p.bloecke.some(k => k.wiId && isoTag(new Date(k.von)) === ds)) c += `<div class="pdo-fei">${esc(ganz[0].titel)}</div>`;
+    if (ds === heute) { const t = y(ds, jetzt); if (t > 0 && t < H) c += `<div class="pdo-jetzt" style="top:${t}px"></div>`; }
+    return c + '</div></div>'; }).join('') + '</div>';
+  const nx = p.bloecke.filter(k => k.wiId && k.bis > jetzt).sort((x, z) => x.von - z.von)[0];
+  if (alt) h += `<p class="pd-leer">Der Plan ist von KW ${kwN}. <b>Woche planen</b> für die neue Woche.</p>`;
+  else if (nx) { const lauf = nx.von <= jetzt, d = isoTag(new Date(nx.von)), wann = lauf ? 'Laut Plan jetzt' : (d === heute ? 'Als Nächstes · ' : tag(d) + ' · ') + PDO.hm(nx.von);
+    h += `<div class="pdo-nx" style="--f:${PDO.farbe(nx.farbe)}"><i></i><div><b>${esc(wann)}</b><small title="${esc(nx.titel || nx.wiId)}">${esc(nx.titel || nx.wiId)} · bis ${PDO.hm(nx.bis)}</small></div><button type="button" data-pdo-start="${esc(nx.wiId)}">▶ Starten</button></div>`; }
+  else h += '<p class="pd-leer">In dieser Woche ist nichts mehr eingeplant.</p>';
+  const w = (p.warn || [])[0]; if (w && !alt) h += `<p class="pdo-warn">⚠ ${esc(w.titel)}: bis ${esc(tag(w.ende))} nur ${nf1.format((w.geplant || 0) / 3600)} von ${nf1.format((w.rest || 0) / 3600)} h eingeplant</p>`;
+  box.innerHTML = h;
+}
+/* Tagesring: heute von Arbeitsbeginn bis -ende über 300° um die Uhr, Lücke unten für „Tag planen“ */
+function pdTagesring(){
+  const orb = $('#pdWerk .wbz-orb'); if (!orb) return;
+  let svg = orb.querySelector('.pdo-ring'), kn = orb.querySelector('.pdo-tagk');
+  const p = pdoPlan(), heute = kpHeute(), jetzt = Date.now(), r0 = orb.offsetWidth / 2; if (!r0) return;
+  const R = r0 + 10, S = R + 20;
+  if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'pdo-ring'); svg.setAttribute('aria-hidden', 'true'); orb.appendChild(svg);
+    svg.addEventListener('click', e => { const t = e.target.closest('[data-pdo-start]'); if (t) pdoStart(t.getAttribute('data-pdo-start')); }); }
+  if (!kn) { kn = document.createElement('button'); kn.type = 'button'; kn.className = 'pdo-tagk'; kn.textContent = '📅 Tag planen'; kn.title = 'Termine aus Outlook holen und Workitems einplanen';
+    kn.addEventListener('click', e => { e.stopPropagation(); pdoPlanen(kn); }); orb.appendChild(kn); }
+  kn.style.top = (2 * r0 - 24) + 'px'; kn.title = 'Arbeitstag ' + ((p && p.regeln) || { ab:'08:00' }).ab + '–' + ((p && p.regeln) || { bis:'16:30' }).bis + ' · Termine aus Outlook holen und Workitems einplanen';
+  svg.setAttribute('width', 2 * S); svg.setAttribute('height', 2 * S); svg.setAttribute('viewBox', `0 0 ${2 * S} ${2 * S}`);
+  svg.style.left = (r0 - S) + 'px'; svg.style.top = (r0 - S) + 'px';
+  const rg = (p && p.regeln) || { ab:'08:00', bis:'16:30' }, a0 = PDO.min(rg.ab), b0 = PDO.min(rg.bis), t0 = new Date(heute + 'T00:00:00').getTime();
+  const wink = t => { const m = Math.max(a0, Math.min(b0, (t - t0) / 6e4)); return (210 + (m - a0) / Math.max(1, b0 - a0) * 300) * Math.PI / 180; };
+  const pt = (w, rr) => [(S + rr * Math.sin(w)).toFixed(1), (S - rr * Math.cos(w)).toFixed(1)];
+  const bogen = (a, b, rr) => { const w1 = wink(a), w2 = wink(b); if (w2 - w1 < .004) return ''; const [x1, y1] = pt(w1, rr), [x2, y2] = pt(w2, rr); return `M${x1} ${y1}A${rr} ${rr} 0 ${w2 - w1 > Math.PI ? 1 : 0} 1 ${x2} ${y2}`; };
+  let h = `<path d="${bogen(t0 + a0 * 6e4, t0 + b0 * 6e4, R)}" stroke="var(--line)" stroke-width="9" fill="none" stroke-linecap="round" opacity=".8"/>`;
+  if (p) {
+    (p.termine || []).forEach(t => { if (t.ganz || t.frei || isoTag(new Date(t.von)) !== heute) return; const d = bogen(t.von, t.bis, R); if (d) h += `<path d="${d}" stroke="var(--text-3)" stroke-width="9" fill="none" opacity="${t.vb ? .3 : .55}"><title>${esc(PDO.hm(t.von) + '–' + PDO.hm(t.bis) + ' ' + t.titel)}</title></path>`; });
+    p.bloecke.forEach(k => { if (!k.wiId || isoTag(new Date(k.von)) !== heute) return; const d = bogen(k.von, k.bis, R); if (d) h += `<path class="w" data-pdo-start="${esc(k.wiId)}" d="${d}" stroke="${PDO.farbe(k.farbe)}" stroke-width="9" fill="none"><title>${esc(PDO.hm(k.von) + '–' + PDO.hm(k.bis) + ' ' + (k.titel || k.wiId))} · Klick startet die Uhr</title></path>`; });
+  }
+  const m = (jetzt - t0) / 6e4; if (m >= a0 && m <= b0) { const w = wink(jetzt), [x1, y1] = pt(w, R - 8), [x2, y2] = pt(w, R + 8); h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#E8646E" stroke-width="3" stroke-linecap="round"/>`; }
+  svg.innerHTML = h;
 }
 
 function pdLinks(d, a){
@@ -4358,6 +4476,8 @@ function pdBinden(){
   /* Karten: Kopf öffnet das Werkzeug, Umschalter */
   box.addEventListener('click', e => {
     const w = e.target.closest('[data-pd-w]'); if (w) { pdAuf(w.dataset.pdW, w); return; }
+    const pl = e.target.closest('[data-pd-plan]'); if (pl) { pdoPlanen(pl); return; }
+    const ps = e.target.closest('#pdWo [data-pdo-start]'); if (ps) { pdoStart(ps.dataset.pdoStart); return; }
     const k = e.target.closest('[data-pd-kap]'); if (k) { PD.kap = k.dataset.pdKap; if (PD.kap === 'team') PD.kt = ''; pdMerken(); pdBauen(); return; }
     const kz = e.target.closest('[data-pd-kz]'); if (kz) { PD.kz = PD.kz === kz.dataset.pdKz ? '' : kz.dataset.pdKz; pdBauen(); return; }
     const kt = e.target.closest('[data-pd-kt]'); if (kt) { PD.kt = kt.dataset.pdKt; PD.kap = 'person'; PD.kz = ''; pdBauen(); return; }
@@ -4419,10 +4539,11 @@ function pdBinden(){
   addEventListener('pointercancel', () => wEnde(true));
   /* Linien bei Größenänderung neu legen */
   let rz = 0; const neuLinien = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { try { pdKerbe(); pdLinien(); } catch (e) {} }); };
-  addEventListener('resize', neuLinien); if (window.ResizeObserver) { const ro = new ResizeObserver(neuLinien); ro.observe($('#pdRaster')); ro.observe($('.pd-buehne')); }
+  addEventListener('resize', neuLinien); addEventListener('resize', () => { try { pdTagesring(); } catch (e) {} });
+  setInterval(() => { if (!document.hidden && !current) { try { pdMeineWoche(); pdTagesring(); } catch (e) {} } }, 60000); if (window.ResizeObserver) { const ro = new ResizeObserver(neuLinien); ro.observe($('#pdRaster')); ro.observe($('.pd-buehne')); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(neuLinien);
   /* frisch halten */
-  const neu = ev => { if (!ev || !ev.key || /^(wb-kapazitaetenplaner-auftraege|wb-aktiver-auftrag|ptool_time_|ptool_accounts|wb-zeit-eingang|wb-schnellnotizen|wb-noteos-stand|ideahub:cores|wb-produktiv-|wb-impact-analyse|wb-kapa-woche|wb-kapa-bc)/.test(ev.key)) { if (!current) pdBauen(); } };
+  const neu = ev => { if (!ev || !ev.key || /^(wb-kapazitaetenplaner-auftraege|wb-aktiver-auftrag|ptool_time_|ptool_accounts|wb-zeit-eingang|wb-schnellnotizen|wb-noteos-stand|ideahub:cores|wb-produktiv-|wb-impact-analyse|wb-kapa-woche|wb-kapa-bc|ptool_outlook_plan)/.test(ev.key)) { if (!current) pdBauen(); } };
   addEventListener('storage', neu); addEventListener('wb-schnellnotiz', () => pdBauen());
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !current) pdBauen(); });
   try { const bc = new BroadcastChannel('werkbank'); bc.addEventListener('message', m => { if (m.data && (m.data.thema === 'zeit' || m.data.thema === 'schnellnotiz')) setTimeout(() => pdBauen(), 60); }); } catch (e) {}
