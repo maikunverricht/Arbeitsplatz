@@ -3246,16 +3246,17 @@ ansichtBauen(BUERO, $('#gridBuero'));
    Ein Werkzeug darf zweimal stehen (TestcaseManager: Integrationstest SWE.5, Qualifikation SWE.6);
    die zweite Rolle ist gestrichelt. Geöffnet wird wie aus der Kachel. */
 const VM_STUFEN = [
-  /* Reihenfolge links (seit 18.11.2026): ① L1/L2 → ② Wirkkette → ③ Interfaces, L3/L4 → ④ Funktionsebene → ⑤ Feinentwurf.
+  /* Reihenfolge links (seit 18.11.2026): ③ L1/L2 → ④ Wirkkette → ⑤ Interfaces, L3/L4 → ⑥ Funktionen im Cluster → ⑦ Feinentwurf.
+     Seit 18.12.2026 (Maik, Review): Nummern wie die Schritte 1–11 im Ablauf des Produktiv-Dashboards (VF_SCHRITTE).
      Je Teil öffnet das Werkzeug nur den betroffenen Abschnitt – klare Informationsgrenzen. */
   { x:15, y:22, id:'anforderungsbuch', stufe:'SWE.1 · Anforderung', tab:'auftraege',
-    teile:[{ nr:'①', name:'System L1·L2', tab:'auftraege/system', titel:'Teil 1 – vor der Wirkkettenanalyse: Kundenanforderung (L1) und Systemanforderung (L2)' },
-           { nr:'③', name:'Interfaces·L3·L4', tab:'auftraege/software', titel:'Teil 2 – nach der Wirkkettenanalyse: Interfaces an System- und Clustergrenzen, Cluster- (L3) und Funktionsanforderungen (L4)' }] },
+    teile:[{ nr:'③', name:'System L1·L2', tab:'auftraege/system', titel:'Teil 1 – vor der Wirkkettenanalyse: Kundenanforderung (L1) und Systemanforderung (L2)' },
+           { nr:'⑤', name:'Interfaces·L3·L4', tab:'auftraege/software', titel:'Teil 2 – nach der Wirkkettenanalyse: Interfaces an System- und Clustergrenzen, Cluster- (L3) und Funktionsanforderungen (L4)' }] },
   { x:27, y:44, id:'schaltplan',  stufe:'SWE.2 · Architektur', tab:'arch',
-    teile:[{ nr:'②', name:'Wirkkette', tab:'arch', titel:'Teil 1 – Wirkkettenanalyse über die Cluster: liefert die Signale an System- und Clustergrenzen' },
-           { nr:'④', name:'im Cluster', tab:'fn', titel:'Teil 2 – Funktionsebene innerhalb des Clusters' }] },
+    teile:[{ nr:'④', name:'Wirkkette', tab:'arch', titel:'Teil 1 – Wirkkettenanalyse über die Cluster: liefert die Signale an System- und Clustergrenzen' },
+           { nr:'⑥', name:'Funktionen im Cluster', tab:'fn', titel:'Teil 2 – Funktionsebene innerhalb des Clusters' }] },
   /* CodeCompare ist kein eigener Prozessschritt: Review des Funktionsentwurfs auf C-Code-Ebene (seit 18.11.2026) */
-  { x:38, y:66, id:'funktionsentwurf', stufe:'SWE.3 · Feinentwurf', nr:'⑤',
+  { x:38, y:66, id:'funktionsentwurf', stufe:'SWE.3 · Feinentwurf', nr:'⑦',
     teile:[{ nr:'', id:'codecompare', name:'Review · CodeCompare', titel:'Review des Funktionsentwurfs auf C-Code-Ebene: bleibt das Verhalten gleich?' }] },
   { x:50, y:86, code:true, name:'C-Code' },
   { x:62, y:66, id:'testcasemanager', stufe:'SWE.4 · Unit-/Weakspottest', zweit:true, tab:'komponente' },
@@ -3360,7 +3361,7 @@ const IA_NEBEN = ['Diagnose / DTC', 'OBD', 'ASIL', 'Abgas / Zulassung', 'Variant
    Vorschlag: Punkt 2 „nicht betroffen“ → SWE.1-Teile, Punkt 3 → SWE.2-Teile. Tests nur von Hand. */
 const IA_ZUSCHNITT = [
   { k:'s1', t:'System L1·L2', key:'SWE.1', vor:2 }, { k:'s2', t:'Wirkkette', key:'SWE.2', vor:3 },
-  { k:'s3', t:'Interfaces · L3 · L4', key:'SWE.1', vor:2 }, { k:'s4', t:'im Cluster', key:'SWE.2', vor:3 },
+  { k:'s3', t:'Interfaces · L3 · L4', key:'SWE.1', vor:2 }, { k:'s4', t:'Funktionen im Cluster', key:'SWE.2', vor:3 },
   { k:'s5', t:'Feinentwurf', key:'SWE.3' }, { k:'t4', t:'Unit-/Weakspottest', key:'SWE.4' },
   { k:'t5', t:'Integrationstest', key:'SWE.5' }, { k:'t6', t:'Qualifikation', key:'SWE.6' }
 ];
@@ -3962,7 +3963,7 @@ const PlanMenue = (() => {
     { key:'stand-merken', gruppe:'Planungsstand', name:'Planungsstand merken' },
     { key:'planist', gruppe:'Planungsstand', name:'Planungsstand vs. heute' },
     { key:'quelle', gruppe:'Quelle', name:'Link zur Quelldatei' },
-    { key:'dialog', gruppe:'Quelle', name:'Datei im Planer einlesen …' } ];
+    { key:'dialog', gruppe:'Quelle', name:'Import-Dialog des Planers öffnen …' } ];
   const OHNE_REITER = new Set(['sicherung', 'urlaube-export']);   /* reine Downloads: Reiter bleibt */
   const reiter = () => REITER.find(r => r.t && r.t.app.id === KP);
   function api(){ const r = reiter(), f = r && r.t.iframe;
@@ -3995,7 +3996,9 @@ const PlanMenue = (() => {
     let g = '';
     liste.forEach(p => {
       if (p.gruppe !== g) { g = p.gruppe; kopf(g); }
-      knopf('<span>' + esc(p.name) + '</span>' + (p.zusatz ? '<small' + (p.warn ? ' class="wa"' : '') + '>' + esc(p.zusatz) + '</small>' : ''), p.titel || '', () => tun(p));
+      /* 18.12.2026 (Review): „Datei hier einlesen“ klang wie „Planungsdatei laden“ – es ist der Import-Dialog des Planers */
+      const nm = p.key === 'dialog' ? 'Import-Dialog des Planers öffnen …' : p.name;
+      knopf('<span>' + esc(nm) + '</span>' + (p.zusatz ? '<small' + (p.warn ? ' class="wa"' : '') + '>' + esc(p.zusatz) + '</small>' : ''), p.titel || '', () => tun(p));
     });
     const f = document.createElement('p'); f.className = 'ans-fuss';
     f.textContent = a ? 'Läuft im KapazitätenPlaner.' : 'Öffnet dazu den KapazitätenPlaner.'; panel.appendChild(f);
@@ -4584,7 +4587,7 @@ const VF_SCHRITTE = [
   { k:'s1', z:3, r:'entw', id:'anforderungsbuch', nr:'3', name:'System L1·L2', key:'SWE.1', tab:'auftraege/system', art:'Anforderungsbuch', rev:true },
   { k:'s2', z:4, r:'entw', id:'schaltplan', nr:'4', name:'Wirkkette', key:'SWE.2', tab:'arch', art:'Schaltplan', rev:true },
   { k:'s3', z:5, r:'entw', id:'anforderungsbuch', nr:'5', name:'Interfaces · L3 · L4', key:'SWE.1', tab:'auftraege/software', art:'Anforderungsbuch', rev:true },
-  { k:'s4', z:6, r:'entw', id:'schaltplan', nr:'6', name:'im Cluster', key:'SWE.2', tab:'fn', art:'Schaltplan', rev:true },
+  { k:'s4', z:6, r:'entw', id:'schaltplan', nr:'6', name:'Funktionen im Cluster', key:'SWE.2', tab:'fn', art:'Schaltplan', rev:true },
   { k:'s5', z:7, r:'swe3', id:'funktionsentwurf', nr:'7', name:'Feinentwurf', key:'SWE.3', art:'Funktionsentwurf', rev:{ id:'codecompare', name:'CodeCompare' } },
   { k:'code', z:8, r:'kod', nr:'8', name:'C-Code', art:'Stand', form:'tor' },
   { k:'t4', z:9, r:'kod', id:'testcasemanager', nr:'9', name:'Unit-/Weakspottest', key:'SWE.4', tab:'komponente', art:'TestcaseManager', rev:true },
@@ -6339,7 +6342,8 @@ function reiterBauen(bereich, liste){
     const s = document.createElement('div');
     s.className = 'slide w-slide'; s.id = 's-w-' + w.id; s.setAttribute('aria-label', w.name);
     s.innerHTML = '<div class="w-kopf"><span class="w-zeichen" style="color:' + farbe + '">' + zeichen + '</span>'
-      + '<span class="w-nm"><small>' + pad2(n + 1) + ' · ' + esc(w.tag || '') + '</small><b>' + esc(w.name) + '</b></span>'
+      /* 18.12.2026 (Maik, Review): keine Dock-Position als Nummer mehr – sie sah aus wie ein Prozessschritt */
+      + '<span class="w-nm"><small>' + esc(w.tag || '') + '</small><b>' + esc(w.name) + '</b></span>'
       + '<a class="pill" target="_blank" rel="noopener" title="Im eigenen Browser-Tab öffnen"><span class="hide-sm">Neuer Tab</span> ↗</a></div>';
     const a = $('a', s); a.href = w.url;
     a.addEventListener('click', () => { a.href = frisch(w.url); });
@@ -6364,36 +6368,38 @@ reiterHaupt('produktiv', 's-ablauf');
    die Frage, die sie beantwortet, was man dort tut und mit welchem Werkzeug.
    Knöpfe führen per open() auf den Reiter des Werkzeugs, „dashboard“ auf die Übersicht.
    Schritte und Unterpunkte wie im Ablauf des Produktiv-Dashboards (EIN, SWE.1–6, ABS). */
+/* Seit 18.12.2026 (Maik, Review „eine Nummerierung“): Phasen tragen Buchstaben A–E,
+   Zahlen gehören allein den Schritten 1–11 des Produktiv-Dashboards. */
 const EA_PHASEN = [
-  { nr:'1', kurz:'EIN', titel:'Auftrag & Anforderung', c:'var(--info)', y:0,
+  { nr:'A', kurz:'EIN', titel:'Auftrag & Anforderung', c:'var(--info)', y:0,
     frage:'Was genau ist gefordert – und was hat sich geändert?',
     tun:['Das Issue kommt aus <b>ClearQuest</b> (RQONE) und steht in der Planungsdatei.',
          '<b>DOORS</b>-Export als ReqIF oder Excel einlesen, gegen die letzte Baseline vergleichen.',
          'Neue und geänderte Anforderungen mit Befund prüfen; die Zahl steht an der Kachel.'],
     wz:['anforderungsbuch'], swe:['Eingang & Bewertung'],
     raus:'Geprüfte Anforderungen und klarer Umfang des Issues.' },
-  { nr:'2', kurz:'Planung', titel:'Planen & zuordnen', c:'var(--amber)', y:46,
+  { nr:'B', kurz:'Planung', titel:'Planen & zuordnen', c:'var(--amber)', y:46,
     frage:'Wer macht welchen Schritt, bis wann – und passt das in die Woche?',
     tun:['<b>Planungsdatei laden</b> (CQ-Export) oben in der Kopfzeile.',
          'Mitarbeiter-Avatare auf Schritte und Reviews <b>ziehen</b>; der Planer legt die Workitems an.',
          '<b>Auslastung</b> je Person und Team, <b>BC-Planung</b> und Termin-Radar mit Ampel prüfen.'],
     wz:['dashboard', 'kapazitaetenplaner'], swe:['Workitems', 'BC-Termin'],
     raus:'Workitems je Schritt mit Bearbeiter, Termin und Forecast.' },
-  { nr:'3', kurz:'SWE.1–3', titel:'Spezifizieren & umsetzen', c:'var(--teal)', y:92,
+  { nr:'C', kurz:'SWE.1–3', titel:'Spezifizieren & umsetzen', c:'var(--teal)', y:92,
     frage:'Wie ändere ich die Funktion, ohne etwas anderes zu brechen?',
     tun:['<b>Schaltplan</b>: Aufrufketten und Schnittstellen (Imports/Exports) klären.',
          '<b>Funktionsentwurf</b>: C und PaVaSt anpassen, Änderung als Blockschaltbild – Modell, Doku, Testspec.',
          '<b>CodeCompare</b> im Review: Ist die Änderung funktionsneutral, wo sie es sein soll?'],
     wz:['schaltplan', 'funktionsentwurf', 'codecompare', 'testcasemanager'], swe:['Spezifikation', 'Coding · FCI', 'je mit Review'],
     raus:'Geänderter, reviewter Code und Testspezifikation.' },
-  { nr:'4', kurz:'SWE.4–6', titel:'Testen & qualifizieren', c:'var(--lila, #B79CF2)', y:46,
+  { nr:'D', kurz:'SWE.4–6', titel:'Testen & qualifizieren', c:'var(--lila, #B79CF2)', y:46,
     frage:'Ist jede Anforderung durch einen Test abgedeckt – und bestanden?',
     tun:['<b>TestcaseManager</b>: vom SW-Requirement über die Wirkkette zu Komponenten-, Cluster- und Systemtests.',
          'Abdeckung und Traceability-Matrix zeigen Lücken, bevor das Review sie findet.',
          'Integrationstest und <b>BCI Check</b>, danach <b>SwQT</b> für BC und FC.'],
     wz:['testcasemanager'], swe:['Integrationstest', 'BCI Check', 'SwQT BC · FC'],
     raus:'Nachgewiesene Testabdeckung je Anforderung.' },
-  { nr:'5', kurz:'ABS', titel:'Abschließen & berichten', c:'var(--geld)', y:0,
+  { nr:'E', kurz:'ABS', titel:'Abschließen & berichten', c:'var(--geld)', y:0,
     frage:'Was hat es gekostet – und weiß das Projekt Bescheid?',
     tun:['<b>Metric Check</b>: Kennzahlen aus Planer und Testständen prüfen.',
          '<b>Auswertung</b>: Plan/Ist je Monat, Anteile und Durchlaufzeiten.',
@@ -7722,7 +7728,7 @@ if (byId[startId]) {
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
   function tag(t){ var d = new Date(t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function hm(sek){ var m = Math.max(0, Math.round(sek / 60)); return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); }
-  function hms(sek){ sek = Math.max(0, Math.round(sek)); var p = function(n){ return ('0' + n).slice(-2); }; return p(Math.floor(sek / 3600)) + ':' + p(Math.floor(sek % 3600 / 60)) + ':' + p(sek % 60); }
+  function hms(sek){ sek = Math.max(0, Math.round(sek)); var p = function(n){ return ('0' + n).slice(-2); }; return Math.floor(sek / 3600) + ':' + p(Math.floor(sek % 3600 / 60)) + ':' + p(sek % 60); }
   function gleich(a, b){ return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
   /* Seit 15.12.2026 (Maik): Issue-Titel an der Uhr kurz, ohne vorangestellte RQONE-Nummer bzw. Issue-ID */
   function kurz(t, id){ return kurz1(t, id, true); }
@@ -7983,7 +7989,9 @@ if (byId[startId]) {
     if (!I || !I.feld) return;
     var feld = I.feld, S = I.S, z = laeuft(), orb = feld.querySelector('.wbz-orb'), sek = heuteSek(), zi = ziel(I);
     orb.className = 'wbz-orb' + (z ? ' an' : ''); orb.style.setProperty('--p', Math.min(1, sek / soll()).toFixed(3));
-    orb.querySelector('.wbz-zu span').textContent = I.frage ? 'gestoppt' : z ? (z.vor ? 'läuft · vorgemerkt' : 'läuft') : 'Uhr steht';
+    orb.querySelector('.wbz-zu span').textContent = I.frage ? 'gestoppt' : z ? (z.vor ? 'läuft · noch nicht gebucht' : 'läuft') : 'Uhr steht';
+    /* 18.12.2026 (Review): „vorgemerkt“ war unklar – die Zeiterfassung übernimmt die Zeit, sobald sie offen ist */
+    orb.querySelector('.wbz-zu').title = z && z.vor ? 'Die Zeiterfassung bucht diese Zeit, sobald sie geöffnet ist.' : '';
     orb.querySelector('.wbz-zeit').innerHTML = I.frage ? hms(I.frage.sek) : z ? hms(z.sek) : hm(sek) + '<small> h</small>';
     var le = laufEintrag(I, z), anders = !!(z && zi && !istLauf(z, zi)), wt = z ? (le ? le.titel : kurz(z.titel || z.id, z.auftrag) || z.id) : '';
     orb.querySelector('.wbz-seit').textContent = z ? wt : zi ? '▶ ' + zi.titel : 'heute gebucht';
