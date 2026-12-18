@@ -863,6 +863,13 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
 .ans-panel[hidden]{display:none}
 .ans-panel{max-height:calc(100svh - 110px);overflow-y:auto;overscroll-behavior:contain}
 .ans-kopf2{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+/* Seit 18.12.2026 (Review: Menü war 1565 px hoch): Abschnitte klappen auf, nur „Ansichten im Dock“ ist offen */
+.ans-ab>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ans-ab>summary::-webkit-details-marker{display:none}
+.ans-ab>summary::after{content:'';width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.ans-ab[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.ans-ab>summary:hover{color:var(--text)}
+.ans-ab[hidden]{display:none}
 #kastenWahl .ans-zeile{padding:5px 0;font-size:13.5px}
 .ans-kopf{margin:0 0 6px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-3)}
 .ans-titel{margin:0 0 10px;font-size:15px;font-weight:700;letter-spacing:-.01em}
@@ -1730,6 +1737,21 @@ dialog.bus-dlg.ia-dlg{max-width:min(780px,94vw)}
 .w-kopf .w-nm{display:flex;flex-direction:column;line-height:1.15;min-width:0;margin-right:auto}
 .w-kopf .w-nm small{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3)}
 .w-kopf .w-nm b{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-bsp{display:flex;align-items:center;gap:6px;flex:none;padding:3px 3px 3px 11px;border-radius:999px;font:600 11px/1 var(--display,system-ui,sans-serif);color:#1A1204;background:var(--amber,#F2B33D)}
+.w-bsp[hidden]{display:none}
+.w-bsp i{width:7px;height:7px;border-radius:50%;background:#1A1204;animation:wbbP 1.8s ease-in-out infinite}
+.w-bsp b{letter-spacing:.08em;text-transform:uppercase;margin-right:2px}
+.w-bsp button{font:inherit;font-weight:500;cursor:pointer;border-radius:999px;padding:5px 10px;min-height:24px;border:1px solid rgba(26,18,4,.35);background:rgba(255,255,255,.28);color:#1A1204}
+.w-bsp button:hover{background:rgba(255,255,255,.5)}
+.w-bsp button.w-bsp-l{background:#1A1204;color:var(--amber,#F2B33D);border-color:transparent}
+/* Eigenes Band der Dashboards: neben dem senkrechten Dock, auf dem Handy über dem Dock (Review 18.12.2026) */
+html.dock-links body .wbb{left:134px;max-width:calc(100vw - 148px)}
+@media (max-width:760px){html body .wbb{bottom:calc(104px + env(safe-area-inset-bottom,0px));padding:4px 4px 4px 10px;gap:6px}html body .wbb b{display:none}}
+@keyframes wbbP{50%{opacity:.25}}
+.w-kopf:has(.w-bsp:not([hidden])) .w-nm{flex-shrink:0}
+@media (max-width:1500px){.w-bsp [data-bsp="leeren"]{display:none}}
+@media (max-width:1100px){.w-bsp b{display:none}.w-bsp{padding-left:9px}}
+@media (max-width:700px){.w-bsp [data-bsp="leeren"]{display:none}.w-kopf:has(.w-bsp:not([hidden])) .w-nm{flex-shrink:1}}
 .frame.im-reiter{position:relative;left:auto;top:auto;width:100%;z-index:auto;opacity:1;visibility:visible;pointer-events:auto;
   height:max(360px,calc(100dvh - var(--rOben,150px) - var(--rUnten,108px)));/* 18.12.2026 (Maik): kein Rahmen um das Werkzeug – es liegt frei auf der Seite wie das Dashboard */
   border:0;border-radius:0;box-shadow:none;background:transparent}
@@ -1741,7 +1763,7 @@ dialog.bus-dlg.ia-dlg{max-width:min(780px,94vw)}
    Skript (dockLinks), damit Gestaltung und Dock-Rechnung dieselbe Grenze nutzen.
    Das Dock wird dafür als Ganzes um 90° gedreht: die Kugel wölbt sich zur Seite. */
 html.dock-links{--rail:92px}
-html.dock-links .slide{padding-left:calc(var(--rail) + var(--pad))}
+html.dock-links .slide{padding-left:calc(var(--rail) + var(--pad));padding-right:calc(var(--pad) + 26px)} /* rechts Platz für die Laschen Notiz/Zeit (Review 18.12.2026) */
 html.dock-links footer{padding-left:calc(var(--rail) + var(--pad));padding-bottom:calc(24px + env(safe-area-inset-bottom))!important;max-width:none}
 html.dock-links .nav{left:auto;padding-left:0}
 html.dock-links .nav-in{max-width:none}
@@ -1754,6 +1776,12 @@ html.dock-links .dock{left:12px;top:50%;bottom:auto;transform-origin:0 0;
 html.dock-links body.zoomed .dock{transform:translate(calc(var(--dHt,108px) - 24px),calc(var(--dW,600px) / -2)) rotate(90deg)}
 html.dock-links .dock-btn svg,html.dock-links .dock-bead svg{transform:rotate(-90deg)}
 html.dock-links .dock-name,html.dock-links .dock-hint{display:none}
+.dock-namen{position:fixed;inset:0;pointer-events:none;z-index:60}
+.dock-namen span{position:absolute;transform:translate(-6px,-50%);opacity:0;padding:4px 10px;border-radius:999px;white-space:nowrap;
+  font-size:12.5px;font-weight:500;color:var(--text);background:var(--glass-2,var(--glass));border:1px solid var(--glass-edge,var(--line));
+  box-shadow:0 6px 18px -10px rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:opacity .22s ease,transform .22s ease}
+.dock-namen.auf span{opacity:1;transform:translate(0,-50%)}
+.dock-namen span.an{color:var(--ink,#12171F);background:var(--dacc,#63D9C4);border-color:transparent;font-weight:600}
 .bereich-wahl{display:inline-flex;gap:4px;padding:3px;border-radius:100px;border:1px solid var(--line);background:var(--glass)}
 .bereich-wahl[hidden]{display:none}
 .bereich-wahl button{height:28px;padding:0 12px;border:0;border-radius:100px;background:none;color:var(--text-2);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
@@ -1801,7 +1829,8 @@ main{max-width:none}
 .pdo-tg.heute{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 8%,transparent)}.pdo-tg.alt{opacity:.55}
 .pdo-n{font:600 11px var(--mono);color:var(--text-2);padding:4px 6px 0;height:20px;white-space:nowrap}.pdo-tg.heute .pdo-n{color:var(--teal)}
 .pdo-f{position:relative}
-.pdo-b{position:absolute;left:3px;right:3px;border-radius:4px;font-size:9.5px;line-height:1.15;padding:0 3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* 18.12.2026 (Review): Blöcke zeigten nur „SWE3 · …“ – jetzt ohne Präfix und mehrzeilig, so weit die Höhe reicht */
+.pdo-b{position:absolute;left:3px;right:3px;border-radius:4px;font-size:9.5px;line-height:1.15;padding:0 3px;overflow:hidden;white-space:normal;overflow-wrap:anywhere}
 .pdo-ol{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--text) 12%,transparent) 0 4px,color-mix(in srgb,var(--text) 6%,transparent) 4px 8px);color:var(--text-2)}
 .pdo-ol.vb{opacity:.6}
 .pdo-w{border:1px solid var(--f);border-left-width:3px;background:color-mix(in srgb,var(--f) 18%,transparent);color:var(--text);cursor:pointer}
@@ -1825,7 +1854,8 @@ main{max-width:none}
 .pdw-kpi .rot{background:color-mix(in srgb,#F07067 13%,transparent)}.pdw-kpi .rot b{color:#F07067}
 .pdw-kpi .luft{background:color-mix(in srgb,var(--info) 13%,transparent)}.pdw-kpi .luft b{color:var(--info)}
 .pdw-filter{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2)}.pdw-filter b{color:var(--text)}
-.pdw-z{display:grid;grid-template-columns:minmax(0,1fr) repeat(5,34px) 70px;gap:4px;align-items:center}
+/* 18.12.2026 (Maik, Review): Namen waren bis auf „A…“ gekürzt – schmalere Tageszellen, Kurzname, kein „Ohne Abteilung“ */
+.pdw-z{display:grid;grid-template-columns:minmax(0,1fr) repeat(5,30px) 58px;gap:3px;align-items:center}
 .pdw-kopf{padding:0 6px;font:500 10.5px var(--mono);color:var(--text-3)}.pdw-kopf span{text-align:center}.pdw-kopf .heute{color:var(--amber-text,var(--amber))}.pdw-kopf span:last-child{text-align:right}
 .pdw-liste{display:grid;gap:2px;max-height:430px;overflow:auto;padding-right:4px}
 button.pdw-z{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:10px;padding:4px 6px;cursor:pointer}
@@ -1942,10 +1972,15 @@ button.pdw-z:hover,button.pdw-z[aria-expanded=true]{background:color-mix(in srgb
 .pd-kgo svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pd-kgo::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--q,0) * 1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 30px,#000 31px);mask:radial-gradient(circle,transparent 30px,#000 31px);opacity:.8}
 .pd-kgt{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.2}
-.pd-kgt b{font-size:14.5px;font-weight:750;overflow-wrap:normal;hyphens:auto}
+/* 18.12.2026 (Review): keine Silbentrennung mehr („ro-buster“) – ganze Wörter, ausgewogen umbrochen */
+.pd-kgt b{font-size:14.5px;font-weight:750;overflow-wrap:normal;hyphens:manual;text-wrap:balance}
 .pd-kgt small{font:500 11px var(--mono);color:var(--text-3)}
 .pd-kgt em{font-style:normal;font-size:12px;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (prefers-reduced-motion:reduce){.pd-sb::before,.pd-kgb,.pd-kgb.weg{animation:none}}
+/* Handy (Review 18.12.2026): neben dem IdeaHub ist kein Platz für den Titel – er brach silbenweise um. Titel steht im Tooltip. */
+@media (max-width:600px){.pd-kgt{display:none}}
+@media (max-width:480px){.pdw-z{grid-template-columns:minmax(0,1fr) repeat(5,26px) 58px;gap:2px}.pdw-z .pd-av.k{display:none}.pdw-c{font-size:10.5px}
+  .dock-name{display:none}}
 @media (max-width:1599px){.pd-kgt em,.pd-kgt small{display:none}.pd-kgo{width:48px;height:48px}.pd-kgo::after{-webkit-mask:radial-gradient(circle,transparent 25px,#000 26px);mask:radial-gradient(circle,transparent 25px,#000 26px)}.pd-kgt b{font-size:13px}}
 .pd-werk .wbz-fest{--r:clamp(100px,7.6vw,150px)}
 @media (max-width:1599px){.pd-buehne{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}}
@@ -2208,6 +2243,8 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
 .ea-knoten small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
 .ea-knoten b{display:block;font-size:17px;line-height:1.2}
 .ea-knoten > span:last-child{text-shadow:0 0 4px var(--void),0 0 8px var(--void),0 0 12px var(--void)}
+/* Seit 18.12.2026 (Review): die gestrichelte Linie läuft unter der Beschriftung durch, nicht durch „SWE.4–6“ */
+.ea-knoten > span:last-child{position:relative;padding:3px 10px 4px;margin-left:-6px;border-radius:12px;background:color-mix(in srgb,var(--void) 88%,transparent);box-shadow:0 0 10px 4px color-mix(in srgb,var(--void) 70%,transparent)}
 .ea-karte{border:1px solid var(--glass-edge);border-top:3px solid var(--c);border-radius:18px;background:var(--glass);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow);padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
 .ea-frage{margin:0;font-size:16px;line-height:1.35;font-weight:600}
@@ -2261,13 +2298,13 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
     var st = document.createElement('style'); st.id = 'wbb-stil';
     st.textContent =
       '.wbb{position:fixed;left:14px;bottom:14px;z-index:2147482000;' +
-      'display:flex;align-items:center;gap:10px;white-space:nowrap;justify-content:center;max-width:calc(50vw - 160px);' +
+      'display:flex;align-items:center;gap:10px;white-space:nowrap;justify-content:center;max-width:calc(100vw - 28px);' +
       'padding:7px 8px 7px 14px;border-radius:999px;font:600 12.5px/1.25 var(--display,system-ui,sans-serif);' +
       'color:#1A1204;background:var(--amber,var(--accent,#F2B33D));' +
       'box-shadow:0 10px 30px -10px rgba(0,0,0,.55),0 0 0 3px color-mix(in srgb,var(--amber,var(--accent,#F2B33D)) 28%,transparent)}' +
       '.wbb .wbb-p{width:8px;height:8px;border-radius:50%;background:#1A1204;flex:none;animation:wbbP 1.8s ease-in-out infinite}' +
       '.wbb b{letter-spacing:.08em;text-transform:uppercase;font-size:11.5px}' +
-      '.wbb .wbb-t{font-weight:500;opacity:.85;overflow:hidden;text-overflow:ellipsis;min-width:0}' +
+      '.wbb .wbb-t{font-weight:500;opacity:.85;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:min(30vw,380px)}' +
       '.wbb b,.wbb button,.wbb .wbb-p{flex:none}' +
       '.wbb button{font:inherit;font-size:12px;cursor:pointer;border-radius:999px;padding:5px 11px;min-height:26px;' +
       'border:1px solid rgba(26,18,4,.35);background:rgba(255,255,255,.28);color:#1A1204}' +
@@ -2296,9 +2333,23 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
     });
     document.body.appendChild(el);
   }
+  /* Seit 18.12.2026 (Review): im Arbeitsplatz zeigt das Werkzeug kein eigenes Band mehr.
+     Es meldet den Zustand nach oben; der Arbeitsplatz zeigt ihn schmal im Werkzeugkopf und
+     ruft über WBBeispiel.tun('laden'|'leeren') zurück. So verdeckt nichts den Inhalt. */
+  var imAp = false, an0 = false, t0 = '';
+  try { imAp = /[?&]im=arbeitsplatz(&|$)/.test(location.search) && window.parent !== window && !!window.parent.document; } catch (e) { imAp = false; }
+  function melden() {
+    try { window.parent.postMessage({ typ:'wb-beispiel', an:an0, text:t0, laden:typeof o.laden === 'function', leeren:typeof o.leeren === 'function' }, location.origin); } catch (e) {}
+  }
   function setzen(an, opt) {
     o = opt || o || {};
     if (an && schaufenster()) an = false;
+    if (imAp) {
+      var t = an ? (o.text || '') : '';
+      if (an !== an0 || t !== t0) { an0 = !!an; t0 = t; melden(); }
+      document.documentElement.classList.toggle('wbb-an', an0);
+      return;
+    }
     if (!an) { if (el) { el.remove(); el = null; } return; }
     if (!document.body) { document.addEventListener('DOMContentLoaded', function () { setzen(an, o); }, { once: true }); return; }
     if (!el) bauen();
@@ -2307,7 +2358,9 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
     el.querySelector('[data-wbb="laden"]').hidden = typeof o.laden !== 'function';
     el.querySelector('[data-wbb="leeren"]').hidden = typeof o.leeren !== 'function';
   }
-  window.WBBeispiel = { setzen: setzen, an: function () { return !!el; } };
+  window.WBBeispiel = { setzen: setzen, an: function () { return imAp ? an0 : !!el; },
+    info: function () { return { an:imAp ? an0 : !!el, text:imAp ? t0 : (o.text || ''), laden:typeof o.laden === 'function', leeren:typeof o.leeren === 'function' }; },
+    tun: function (k) { var f = o[k]; if (typeof f === 'function') f(); } };
 })();
 /* ═══ WBBeispiel-Ende ═══ */
 </script>
@@ -2492,17 +2545,21 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
           <p class="ans-titel">Einstellungen</p>
           <p class="ans-kopf">Lizenz</p>
           <div class="ans-liz"><span id="ansLizText">Keine Lizenz</span><button type="button" class="dk-zurueck" id="ansLizBtn" data-liz title="Andere Lizenz setzen">Ändern</button></div>
-          <p class="ans-kopf ans-kopf2">Ansichten im Dock</p>
-          <div id="ansWahl"></div>
-          <p class="ans-kopf ans-kopf2">Reihenfolge und Farbe</p>
-          <ol class="dk-liste" id="dockWahl" aria-label="Werkzeuge im Dock, zum Umsortieren ziehen"></ol>
-          <button type="button" class="dk-zurueck" id="dockZurueck">Reihenfolge und Farben zurücksetzen</button>
-          <p class="ans-kopf ans-kopf2" id="kastenKopf">Im Dashboard</p>
-          <div id="kastenWahl"></div>
-          <p class="ans-kopf ans-kopf2">Erinnerungen</p>
-          <label class="ans-zeile"><span>An liegende Notizen erinnern<small>ohne Termin, noch offen</small></span><input type="checkbox" role="switch" id="erAn"></label>
-          <label class="er-zeile"><span>Liegt seit mindestens</span><select id="erTage" aria-label="Wie lange eine Notiz liegen muss"><option value="7">7 Tagen</option><option value="14">14 Tagen</option><option value="30">30 Tagen</option><option value="60">60 Tagen</option></select></label>
-          <label class="er-zeile"><span>Höchstens alle</span><select id="erAbstand" aria-label="Wie oft erinnert wird"><option value="2">2 Stunden</option><option value="4">4 Stunden</option><option value="8">8 Stunden</option><option value="24">Tag</option></select></label>
+          <details class="ans-ab" open><summary class="ans-kopf ans-kopf2">Ansichten im Dock</summary>
+            <div id="ansWahl"></div>
+          </details>
+          <details class="ans-ab"><summary class="ans-kopf ans-kopf2">Reihenfolge und Farbe</summary>
+            <ol class="dk-liste" id="dockWahl" aria-label="Werkzeuge im Dock, zum Umsortieren ziehen"></ol>
+            <button type="button" class="dk-zurueck" id="dockZurueck">Reihenfolge und Farben zurücksetzen</button>
+          </details>
+          <details class="ans-ab" id="kastenKopf"><summary class="ans-kopf ans-kopf2">Im Dashboard</summary>
+            <div id="kastenWahl"></div>
+          </details>
+          <details class="ans-ab"><summary class="ans-kopf ans-kopf2">Erinnerungen</summary>
+            <label class="ans-zeile"><span>An liegende Notizen erinnern<small>ohne Termin, noch offen</small></span><input type="checkbox" role="switch" id="erAn"></label>
+            <label class="er-zeile"><span>Liegt seit mindestens</span><select id="erTage" aria-label="Wie lange eine Notiz liegen muss"><option value="7">7 Tagen</option><option value="14">14 Tagen</option><option value="30">30 Tagen</option><option value="60">60 Tagen</option></select></label>
+            <label class="er-zeile"><span>Höchstens alle</span><select id="erAbstand" aria-label="Wie oft erinnert wird"><option value="2">2 Stunden</option><option value="4">4 Stunden</option><option value="8">8 Stunden</option><option value="24">Tag</option></select></label>
+          </details>
           <p class="ans-fuss">Ohne Lizenz bleibt eine Ansicht aus. Das Dashboard bleibt immer.</p>
         </div>
       </div>
@@ -3771,6 +3828,8 @@ const PD_ZUO = 'wb-produktiv-zuordnung', PD_ZIEL = 'wb-produktiv-zeitziel';
 const PD_NAME = { EIN:'Eingang & Bewertung', ABS:'Abgeschlossen' };
 const PD_ST_TXT = { new:'new', started:'started', closed:'closed', blocked:'blocked' };
 const PD_ST = { closed:['#5BD39A','erledigt'], started:['var(--amber)','in Arbeit'], blocked:['#F07067','blockiert'], new:['#F07067','offen'], canceled:['var(--text-3)','abgebrochen'] };
+/* Kurzname für enge Spalten: „Anna Mueller“ → „Anna M.“ (voller Name im title) */
+const pdKurzName = n => { const t = String(n || '').trim().split(/\s+/); return t.length > 1 ? t[0] + ' ' + t[t.length - 1][0] + '.' : t[0] || ''; };
 const pdGleich = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 const pdHue = n => { let h = 0; for (const c of String(n || '')) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 const pdKurz = n => String(n || '').replace(/,/g, ' ').trim().split(/\s+/).filter(Boolean).map(w => w[0]).join('').toUpperCase().slice(0, 3) || '?';
@@ -4070,7 +4129,7 @@ function pdAuslastung(d){
       const abwT = l.abw ? l.abw.map((a, i) => a ? tagTxt(W.tage[i]).slice(0, 2) : '').filter(Boolean) : [];
       const wis = (l.wis || []).slice(0, 8).map(w => `<div class="pdw-wi"><span><b>${esc(w.id)}</b> ${esc(w.titel || '')}</span><span>${nf1.format(w.h)} h${w.bc ? ' · ' + esc(w.bc) : ''}</span></div>`).join('');
       const fuss = (abwT.length ? 'abwesend ' + abwT.join(', ') + ' · ' : '') + (plan > kap + .05 ? nf1.format(Math.round(plan - kap)) + ' h zu viel geplant – im KapazitätenPlaner umplanen' : nf1.format(Math.round(kap - plan)) + ' h frei diese Woche');
-      return `<div><button type="button" class="pdw-z${pdGleich(l.name, ich) ? ' ich' : ''}" data-pd-kz="${esc(l.name)}" aria-expanded="${offen}"><span class="pdw-n">${pdAv(l.name, true)}<span><span class="n">${esc(l.name)}${pdGleich(l.name, ich) ? ' (ich)' : ''}</span><small>${esc([l.team, l.rolle].filter(Boolean).join(' · '))}</small></span></span>${pdZellen(l.plan, l.kap, l.abw, heuteI)}${summe(plan, kap)}</button>`
+      return `<div><button type="button" class="pdw-z${pdGleich(l.name, ich) ? ' ich' : ''}" data-pd-kz="${esc(l.name)}" aria-expanded="${offen}"><span class="pdw-n">${pdAv(l.name, true)}<span><span class="n" title="${esc(l.name + (pdGleich(l.name, ich) ? ' (ich)' : '') + [l.team, l.rolle].filter(t => t && !/^ohne abteilung$/i.test(t)).map(t => ' · ' + t).join(''))}">${esc(pdKurzName(l.name))}</span><small>${esc([l.team, l.rolle].filter(t => t && !/^ohne abteilung$/i.test(t)).join(' · '))}</small></span></span>${pdZellen(l.plan, l.kap, l.abw, heuteI)}${summe(plan, kap)}</button>`
         + (offen ? `<div class="pdw-wis">${wis || '<small>Keine Workitems mit Plan in dieser Woche.</small>'}<small>${esc(fuss)}</small></div>` : '') + '</div>'; }).join('');
   }
   box.innerHTML = `<div class="pdw-kpi"><div><b>${kapA ? Math.round(planA / kapA * 100) : 0}<span> %</span></b><small>${nf1.format(Math.round(planA))} von ${nf1.format(Math.round(kapA))} h geplant</small></div><div class="rot"><b>${ueber}</b><small>über 100 %</small></div><div class="luft"><b>${luft}</b><small>mit Luft (&lt; 70 %)</small></div></div>`
@@ -4110,6 +4169,8 @@ function pdBcPlanung(){
     + '</div>' + (bcs.length > 4 ? `<button type="button" class="pd-chip" data-pd-bcmehr style="justify-self:start">${PD.bcAlle ? 'nur die nächsten 4' : 'alle ' + bcs.length + ' BCs'}</button>` : '');
 }
 
+/* Blocktitel ohne Prozess-Präfix: „SWE3 · Review NOx-Sensor“ → „Review NOx-Sensor“ (voller Titel im title) */
+const pdoKurz = t => { const k = String(t || '').replace(/^(Fokus:\s*)?[A-Z][A-Za-z]*[0-9][0-9._]*\s*[·\-–:]+\s*/, ''); return k || String(t || ''); };
 /* ── Meine Woche und Tagesring (seit 18.12.2026, Maik) ──
    Quelle: 'ptool_outlook_plan' der Zeiterfassung (Reiter „Einplanen“, ab KP v3.72.0 mit Titeln,
    Terminen und Arbeitszeit). Kachel rechts oben: Mo–Fr als Mini-Kalender, Termine grau, Blöcke
@@ -4145,7 +4206,7 @@ function pdMeineWoche(){
     (p.termine || []).forEach(t => { if (t.ganz || t.frei || isoTag(new Date(t.von)) !== ds) return; const a = y(ds, t.von), b = y(ds, t.bis); if (b - a < 1) return;
       c += `<div class="pdo-b pdo-ol${t.vb ? ' vb' : ''}" style="top:${a}px;height:${Math.max(3, b - a - 1)}px" title="${esc(PDO.hm(t.von) + '–' + PDO.hm(t.bis) + ' ' + t.titel)}">${b - a > 11 ? esc(t.titel) : ''}</div>`; });
     p.bloecke.forEach(k => { if (!k.wiId || isoTag(new Date(k.von)) !== ds) return; const a = y(ds, k.von), b = y(ds, k.bis); if (b - a < 1) return;
-      c += `<div class="pdo-b pdo-w" data-pdo-start="${esc(k.wiId)}" style="--f:${PDO.farbe(k.farbe)};top:${a}px;height:${Math.max(3, b - a - 1)}px" title="${esc(PDO.hm(k.von) + '–' + PDO.hm(k.bis) + ' ' + (k.titel || k.wiId))} · Klick startet die Uhr">${b - a > 11 ? esc(k.titel || k.wiId) : ''}</div>`; });
+      c += `<div class="pdo-b pdo-w" data-pdo-start="${esc(k.wiId)}" style="--f:${PDO.farbe(k.farbe)};top:${a}px;height:${Math.max(3, b - a - 1)}px" title="${esc(PDO.hm(k.von) + '–' + PDO.hm(k.bis) + ' ' + (k.titel || k.wiId))} · Klick startet die Uhr">${b - a > 11 ? esc(pdoKurz(k.titel || k.wiId)) : ''}</div>`; });
     if (ganz.length && !p.bloecke.some(k => k.wiId && isoTag(new Date(k.von)) === ds)) c += `<div class="pdo-fei">${esc(ganz[0].titel)}</div>`;
     if (ds === heute) { const t = y(ds, jetzt); if (t > 0 && t < H) c += `<div class="pdo-jetzt" style="top:${t}px"></div>`; }
     return c + '</div></div>'; }).join('') + '</div>';
@@ -6344,6 +6405,9 @@ function reiterBauen(bereich, liste){
     s.innerHTML = '<div class="w-kopf"><span class="w-zeichen" style="color:' + farbe + '">' + zeichen + '</span>'
       /* 18.12.2026 (Maik, Review): keine Dock-Position als Nummer mehr – sie sah aus wie ein Prozessschritt */
       + '<span class="w-nm"><small>' + esc(w.tag || '') + '</small><b>' + esc(w.name) + '</b></span>'
+      + '<span class="w-bsp" hidden role="status"><i aria-hidden="true"></i><b>Beispieldaten</b>'
+      + '<button type="button" class="w-bsp-l" data-bsp="laden">Eigene Daten laden</button>'
+      + '<button type="button" data-bsp="leeren" title="Beispiel ausblenden und leer beginnen">Ausblenden</button></span>'
       + '<a class="pill" target="_blank" rel="noopener" title="Im eigenen Browser-Tab öffnen"><span class="hide-sm">Neuer Tab</span> ↗</a></div>';
     const a = $('a', s); a.href = w.url;
     a.addEventListener('click', () => { a.href = frisch(w.url); });
@@ -6830,6 +6894,28 @@ const Dock = (function(){
 })();
 Dock.aufbauen(); Dock.setzen(0,false,true);
 
+/* ───────── Beispieldaten im Werkzeugkopf (seit 18.12.2026, Review) ─────────
+   Eingebettete Werkzeuge zeigen ihr gelbes Band nicht mehr unten links über dem Inhalt.
+   Sie melden { typ:'wb-beispiel', an, text } – der Arbeitsplatz zeigt es schmal im Kopf des
+   Reiters, die Knöpfe rufen WBBeispiel.tun() im Werkzeug auf. */
+(function(){
+  function zuReiter(win){ return REITER.find(r => r.t && r.t.iframe && r.t.iframe.contentWindow === win); }
+  function zeigen(r, d){
+    const p = r && r.slide.querySelector('.w-bsp'); if (!p) return;
+    p.hidden = !d.an; p.title = d.an ? 'Beispieldaten: ' + (d.text || 'erfunden · wird nicht gespeichert') : '';
+    $('[data-bsp="laden"]', p).hidden = !d.laden; $('[data-bsp="leeren"]', p).hidden = !d.leeren;
+  }
+  addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data || e.data.typ !== 'wb-beispiel') return;
+    zeigen(zuReiter(e.source), e.data);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.w-bsp [data-bsp]'); if (!b) return;
+    const r = REITER.find(x => x.slide.contains(b)), w = r && r.t && r.t.iframe && r.t.iframe.contentWindow;
+    try { w.WBBeispiel.tun(b.dataset.bsp); } catch (err) {}
+  });
+})();
+
 /* ───────── Unterpunkte am Dock (seit 16.12.2026, Maik) ─────────
    Bringt ein Werkzeug eigene Ansichten mit (bisher der KapazitätenPlaner), stand
    im Reiter eine zweite Leiste neben dem Dock. Jetzt ruht sie dort (?im=arbeitsplatz),
@@ -6837,6 +6923,35 @@ Dock.aufbauen(); Dock.setzen(0,false,true);
    Kugel antippen oder mit der Maus kurz darauf zeigen. Das Werkzeug meldet sich über
    window.wbUnterpunkte (gleiche Herkunft): liste() → Gruppen mit Punkten, zeige(key),
    tafel() für Zoom, Suche und Mehr (Daten seit 17.12.2026 im Kopf-Menü „Plandaten“). */
+/* ───────── Namen am Dock (seit 18.12.2026, Review: 14 Symbole ohne Beschriftung) ─────────
+   Mit der Maus kurz auf dem senkrechten Dock verweilen (oder per Tastatur hineinspringen):
+   neben jedem Symbol erscheint sein Name, das aktive Werkzeug hervorgehoben. */
+(function(){
+  const dock = $('#dock'); if (!dock) return;
+  const lage = document.createElement('div'); lage.className = 'dock-namen'; lage.setAttribute('aria-hidden', 'true'); document.body.appendChild(lage);
+  let t = null;
+  function zeigen(){
+    if (!root.classList.contains('dock-links') || root.classList.contains('up-offen')) return;
+    const d = dock.getBoundingClientRect(), x = d.right + 10;
+    lage.innerHTML = '';
+    [...document.querySelectorAll('#drow .dock-btn')].forEach(b => {
+      const r = b.getBoundingClientRect(); if (!r.height || getComputedStyle(b).display === 'none') return;
+      const s = document.createElement('span'); s.textContent = b.dataset.label || '';
+      if (b.classList.contains('is-active')) s.className = 'an';
+      s.style.left = x + 'px'; s.style.top = (r.top + r.height / 2) + 'px';
+      lage.appendChild(s);
+    });
+    lage.classList.add('auf');
+  }
+  function weg(){ clearTimeout(t); lage.classList.remove('auf'); }
+  dock.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; clearTimeout(t); t = setTimeout(zeigen, 380); });
+  dock.addEventListener('pointerleave', weg);
+  dock.addEventListener('pointerdown', weg);
+  dock.addEventListener('focusin', () => { clearTimeout(t); t = setTimeout(zeigen, 120); });
+  dock.addEventListener('focusout', e => { if (!dock.contains(e.relatedTarget)) weg(); });
+  addEventListener('resize', weg);
+})();
+
 const UP = (function(){
   const bead = $('#bead');
   const box = document.createElement('div'); box.className = 'up'; box.hidden = true;
@@ -6880,10 +6995,13 @@ const UP = (function(){
         if (p.an) b.setAttribute('aria-current', 'page');
       });
     });
-    feld.appendChild(el('hr'));
     /* Seit 17.12.2026: „Daten“ steht im Kopf (Menü „Plandaten“); die Tafel hat nur noch Zoom, Suche und Mehr.
-       Ältere Planer ohne daten() zeigen dort weiterhin „Daten“. */
-    knopf(TAFEL + '<b>' + (typeof a.daten === 'function' ? 'Zoom, Suche, Mehr' : 'Zoom, Suche, Daten') + '</b>', 'up-mehr', () => a.tafel(true));
+       Ältere Planer ohne daten() zeigen dort weiterhin „Daten“. Seit 18.12.2026 ist die Tafel freiwillig:
+       Schaltplan, TestcaseManager und Auswertung melden nur ihre Ansichten (ihre Kugel-Leiste ruht dann). */
+    if (typeof a.tafel === 'function') {
+      feld.appendChild(el('hr'));
+      knopf(TAFEL + '<b>' + (typeof a.daten === 'function' ? 'Zoom, Suche, Mehr' : 'Zoom, Suche, Daten') + '</b>', 'up-mehr', () => a.tafel(true));
+    }
     txt.appendChild(feld);
     const W = feld.offsetWidth, H = feld.offsetHeight;
     /* … dann legen: senkrechtes Dock → rechts neben der Kugel, sonst darüber. */
@@ -7849,7 +7967,9 @@ if (byId[startId]) {
     + 'transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s}'
     + '.wbz-bogen.r .wbz-pt{left:0;transform-origin:0 50%}.wbz-bogen.l .wbz-pt{right:0;flex-direction:row-reverse;text-align:right;transform-origin:100% 50%}'
     + '.wbz-pt i{flex:none;width:11px;height:11px;border-radius:50%;border:2px solid var(--c);background:#0A0E14}'
-    + '.wbz-pt span{min-width:0;line-height:1.25}.wbz-pt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13.5px;font-weight:600;line-height:1.22;white-space:normal;overflow:hidden;overflow-wrap:anywhere}'
+    + '.wbz-pt span{min-width:0;line-height:1.25}.wbz-pt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13.5px;font-weight:600;line-height:1.22;white-space:normal;overflow:hidden;overflow-wrap:break-word;hyphens:auto}'
+    /* 18.12.2026 (Review): hintere Einträge nur mit Titel – Kürzel und Status lagen sonst über den Knöpfen unter der Uhr */
+    + '.wbz-pt.weit small{display:none}'
     + '.wbz-tag,.wbz-st{display:inline-block;font:600 10px/1.5 "JetBrains Mono",ui-monospace,monospace;font-style:normal;padding:0 6px;margin:2px 4px 0 0;border-radius:5px;background:rgba(167,177,188,.16);color:#B5C0CB;vertical-align:middle}'
     + '.wbz-st{border-radius:999px;background:none;border:1px solid rgba(167,177,188,.45)}'
     + 'html[data-theme="light"] .wbz-tag{background:#E1E7ED;color:#3A4654}html[data-theme="light"] .wbz-st{color:#3A4654;border-color:#9AA7B4}'
@@ -7962,7 +8082,7 @@ if (byId[startId]) {
       var platz = function(i){ return tr && i >= mn0 ? i + 1 : i; }, vorn = platz(S[s]);
       [].slice.call(feld.querySelectorAll('.wbz-bogen.' + s + ' .wbz-pt')).concat(tr ? [tr] : []).forEach(function(p, i){
         var istT = p === tr, d = (istT ? mn0 : platz(i)) - vorn, ad = Math.abs(d), sicht = ad <= 2;
-        if (!istT) { p.classList.toggle('vorn', d === 0); p.setAttribute('aria-selected', String(d === 0 && S.seite === s)); }
+        if (!istT) { p.classList.toggle('vorn', d === 0); p.classList.toggle('weit', ad >= 2); p.setAttribute('aria-selected', String(d === 0 && S.seite === s)); }
         if (schmal){ p.style.transform = ''; if (d === 0 && ziehen && S.seite === s && !I.fest) try { p.scrollIntoView({ block:'nearest', inline:'center' }); } catch(e){} return; }
         var w = d * 26 * Math.PI / 180, R = r + 20, x = R * Math.cos(w) - R, y = R * Math.sin(w);
         if (s === 'l') x = -x;
