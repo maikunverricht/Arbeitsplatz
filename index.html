@@ -7492,12 +7492,32 @@ if (byId[startId]) {
   function hms(sek){ sek = Math.max(0, Math.round(sek)); var p = function(n){ return ('0' + n).slice(-2); }; return p(Math.floor(sek / 3600)) + ':' + p(Math.floor(sek % 3600 / 60)) + ':' + p(sek % 60); }
   function gleich(a, b){ return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
   /* Seit 15.12.2026 (Maik): Issue-Titel an der Uhr kurz, ohne vorangestellte RQONE-Nummer bzw. Issue-ID */
-  function kurz(t, id){
+  function kurz(t, id){ return kurz1(t, id, true); }
+  function kurz0(t, id){ return kurz1(t, id, false); }
+  function kurz1(t, id, z){
     var s = String(t == null ? '' : t).trim(), roh = s, i = String(id || '').trim();
     if (i && s.toLowerCase().indexOf(i.toLowerCase()) === 0) s = s.slice(i.length);
     s = s.replace(/^[\s\[\(]*RQ\s*ONE[\s#_\-]*\d+[\]\)]?/i, '').replace(/[\s\[\(]*\bRQ\s*ONE[\s#_\-]*\d+[\]\)]?/ig, ' ')
       .replace(/^[\s:;,.\-–—|·_\/]+/, '').replace(/\s{2,}/g, ' ').trim();
-    return s || roh || i;
+    s = s || roh || i; return z ? zerlegen(s).t || s : s;
+  }
+  /* Seit 18.12.2026 (Maik, Variante A): Titel aufräumen, Kennungen als Chips. Aus
+     „##[SupCh-75019784] ReUse_von_2940766_Weiterentwicklung der Konzern-Lambdaregelung %O2Bal+#40-2026#2981035 #EGSDia“
+     wird „Weiterentwicklung der Konzern-Lambdaregelung“ mit SupCh · ReUse · EGSDia. */
+  function zerlegen(t){
+    var s = String(t == null ? '' : t).trim(), tags = [], dazu = function(x){ x = String(x || '').trim(); if (x && tags.indexOf(x) < 0 && tags.length < 4) tags.push(x); };
+    s = s.replace(/\[([^\]]{1,40})\]/g, function(m, k){ dazu(k.replace(/[-_ ]?\d{4,}$/, '')); return ' '; });
+    s = s.split(/\s+/).filter(function(w){
+      if (/^#[A-Za-zÄÖÜäöü][\wÄÖÜäöü-]{1,24}$/.test(w) && s.indexOf(w) > 0) { dazu(w.slice(1)); return false; }
+      return !/^%/.test(w) && !/#\d/.test(w);
+    }).join(' ');
+    s = s.replace(/^[#\s]+/, '').replace(/\s+#+\s*$/, '');
+    var re = s.match(/^\s*(re-?use)[_\s]+(?:von[_\s]+)?\d+[_\s]*/i); if (re) { dazu('ReUse'); s = s.slice(re[0].length); }
+    var dp = s.match(/^([^:\s][^:]{0,22}):\s+(.{4,})$/); if (dp && dp[1].split(/\s+/).length <= 3 && /\d|_|[A-Z]{2}/.test(dp[1])) { dazu(dp[1].replace(/_/g, ' ')); s = dp[2]; }
+    var teile = s.split(/\s+[-–—|]\s+/);
+    while (teile.length > 1 && /^[A-Z0-9][\w\/.]*(\s+[A-Z0-9][\w\/.]*){0,2}$/.test(teile[0]) && !/^[A-Z][a-zäöü]{3,}/.test(teile[0])) dazu(teile.shift());
+    s = teile.join(' – ').replace(/_/g, ' ').replace(/\s{2,}/g, ' ').replace(/^[\s:;,.\-–—|·]+|[\s:;,.\-–—|·]+$/g, '').trim();
+    return { t:s, tags:tags };
   }
   function plan(){ var d = lies(KP, null); return d && Array.isArray(d.auftraege) ? d : null; }
   function ich(){ var d = plan(); if (d && d.angemeldet) return d.angemeldet; var l = lies('ptool_login_tag', null); return l && l.n && l.tag === tag(Date.now()) ? l.n : ''; }
@@ -7549,8 +7569,8 @@ if (byId[startId]) {
     /* Seit 14.12.2026 (Maik): erst meine Issues, dahinter alle übrigen offenen Issues der Planung (gedämpft) */
     var mein = function(a){ return (n && (a.beteiligt || []).some(function(b){ return gleich(b, n); })) || String(a.id) === akId; };
     var zu = function(a){ return /^(closed|canceled|cancelled|resolved)$/i.test(a.lcs || '') || (a.stand && a.stand.phase === 'fertig'); };
-    var eintrag = function(a, m){ var st = a.stand && (a.stand.text || a.stand.k);
-      return { id:String(a.id), wi:m ? wiFuer(a, n) : '', titel:kurz(a.titel, a.id) || a.id, voll:a.titel || a.id, sub:a.id + (st ? ' · ' + st : '') + '', c:m ? '#63D9C4' : '#6F8796', mein:m }; };
+    var eintrag = function(a, m){ var st = a.stand && (a.stand.text || a.stand.k), z = zerlegen(kurz0(a.titel, a.id));
+      return { id:String(a.id), wi:m ? wiFuer(a, n) : '', titel:z.t || kurz(a.titel, a.id) || a.id, voll:a.titel || a.id, tags:z.tags, st:st || '', sub:a.id + (st ? ' · ' + st : ''), c:m ? '#63D9C4' : '#6F8796', mein:m, a:a }; };
     var l = d.auftraege.filter(function(a){ return a && a.id; });
     return l.filter(mein).map(function(a){ return eintrag(a, true); })
       .concat(l.filter(function(a){ return !mein(a) && !zu(a); }).map(function(a){ return eintrag(a, false); }));
@@ -7569,7 +7589,7 @@ if (byId[startId]) {
     + '.wbz-knopf:focus-visible{outline:2px solid #63D9C4;outline-offset:2px}.wbz-knopf svg{width:18px;height:18px}'
     + '.wbz-knopf i{position:absolute;top:-4px;left:-4px;width:11px;height:11px;border-radius:50%;background:#E8646E;box-shadow:0 0 0 3px rgba(232,100,110,.25)}'
     /* Feld: Bogen links · Uhr · Bogen rechts, darunter Schnellbuchung */
-    + '.wbz-feld{--r:132px;position:fixed;right:46px;top:50%;transform:translateY(-50%);z-index:2147483001;width:min(860px,calc(100vw - 62px));max-height:calc(100vh - 24px);overflow:auto;'
+    + '.wbz-feld{--r:132px;position:fixed;right:46px;top:50%;transform:translateY(-50%);z-index:2147483001;width:min(980px,calc(100vw - 62px));max-height:calc(100vh - 24px);overflow:auto;'
     + 'box-sizing:border-box;padding:18px 18px 14px;border:0;background:none;color:#EDF0F3;'
     + 'box-shadow:none;font:14px/1.45 "Archivo","Helvetica Neue",Arial,sans-serif;'
     + 'animation:wbzRein .38s cubic-bezier(.2,.8,.2,1) both;overscroll-behavior:contain}'
@@ -7585,17 +7605,20 @@ if (byId[startId]) {
     + '.wbz-nr{letter-spacing:.06em;color:#6F7A86;pointer-events:auto}'
     + '.wbz-bogen.r .wbz-bt{left:22px}.wbz-bogen.l .wbz-bt{right:22px}'
     + '.wbz-leer{position:absolute;top:50%;transform:translateY(-50%);max-width:220px;font-size:12.5px;color:#8E99A6}.wbz-bogen.r .wbz-leer{left:18px}.wbz-bogen.l .wbz-leer{right:18px;text-align:right}'
-    + '.wbz-pt{position:absolute;top:50%;display:flex;align-items:center;gap:10px;width:min(230px,100%);padding:5px 9px;border:0;border-radius:13px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;'
+    + '.wbz-pt{position:absolute;top:50%;display:flex;align-items:center;gap:10px;width:min(290px,100%);padding:5px 9px;border:0;border-radius:13px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;'
     + 'transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s}'
     + '.wbz-bogen.r .wbz-pt{left:0;transform-origin:0 50%}.wbz-bogen.l .wbz-pt{right:0;flex-direction:row-reverse;text-align:right;transform-origin:100% 50%}'
     + '.wbz-pt i{flex:none;width:11px;height:11px;border-radius:50%;border:2px solid var(--c);background:#0A0E14}'
     + '.wbz-pt span{min-width:0;line-height:1.25}.wbz-pt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13.5px;font-weight:600;line-height:1.22;white-space:normal;overflow:hidden;overflow-wrap:anywhere}'
+    + '.wbz-tag,.wbz-st{display:inline-block;font:600 10px/1.5 "JetBrains Mono",ui-monospace,monospace;font-style:normal;padding:0 6px;margin:2px 4px 0 0;border-radius:5px;background:rgba(167,177,188,.16);color:#B5C0CB;vertical-align:middle}'
+    + '.wbz-st{border-radius:999px;background:none;border:1px solid rgba(167,177,188,.45)}'
+    + 'html[data-theme="light"] .wbz-tag{background:#E1E7ED;color:#3A4654}html[data-theme="light"] .wbz-st{color:#3A4654;border-color:#9AA7B4}'
     + '.wbz-pt small{display:block;font:500 11px "JetBrains Mono",ui-monospace,monospace;color:#8E99A6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     + '.wbz-trenn{position:absolute;top:50%;left:0;display:flex;align-items:center;gap:8px;width:min(230px,100%);padding:0 9px;box-sizing:border-box;transform-origin:0 50%;pointer-events:none;'
     + 'font:500 10px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#8E99A6;white-space:nowrap;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s}'
     + '.wbz-trenn::before,.wbz-trenn::after{content:"";flex:1;min-width:10px;border-top:1px dashed rgba(167,177,188,.45)}.wbz-trenn::before{flex:0 0 14px}'
     + 'html[data-theme="light"] .wbz-trenn{color:#4A5563}'
-    + '.wbz-pt.vorn b{font-size:15px;font-weight:800;-webkit-line-clamp:3}.wbz-bogen.an .wbz-pt.vorn{background:color-mix(in srgb,var(--c) 11%,transparent)}'
+    + '.wbz-pt.vorn b{font-size:15px;font-weight:800}.wbz-bogen.an .wbz-pt.vorn{background:color-mix(in srgb,var(--c) 11%,transparent)}'
     + '.wbz-bogen.an .wbz-pt.vorn i{background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent),0 0 16px var(--c)}'
     + '.wbz-bogen:not(.an) .wbz-pt.vorn b{font-weight:600}'
     /* Uhr */
@@ -7621,6 +7644,9 @@ if (byId[startId]) {
     + '.wbz-pt.lauf small::before{content:"● läuft · ";color:#E8646E;font-weight:700}'
     + '@keyframes wbzLauf{50%{box-shadow:0 0 0 7px rgba(232,100,110,.08),0 0 6px #E8646E}}'
     + '@media (prefers-reduced-motion:reduce){.wbz-pt.lauf i{animation:none}}'
+    + '.wbz-frage{margin:2px auto 8px;max-width:640px;text-align:center;padding:10px 12px;border-radius:16px;background:rgba(99,217,196,.08);border:1px solid rgba(99,217,196,.35)}.wbz-frage[hidden]{display:none}'
+    + '.wbz-frage p{margin:0 0 8px;font-size:13px}.wbz-frage .k small{font:500 10px "JetBrains Mono",ui-monospace,monospace;opacity:.7;margin-left:4px}'
+    + '.wbz-frage .k.akt{border-color:#63D9C4}.wbz-frage .k.zu{opacity:.6}.wbz-frage .k:hover{background:#63D9C4;border-color:#63D9C4;color:#12171F}'
     + '.wbz-unten{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:6px}.wbz-zeile{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}'
     + '.wbz-unten button.k{min-height:32px}.wbz-unten [data-art][aria-pressed="true"]{background:rgba(242,179,61,.2);border-color:#F2B33D}'
     + '.wbz-unten [data-min]{font-family:"JetBrains Mono",ui-monospace,monospace;min-width:46px}.wbz-unten [data-min]:hover:not(:disabled){background:#63D9C4;border-color:#63D9C4;color:#12171F}'
@@ -7657,7 +7683,8 @@ if (byId[startId]) {
     knopf.setAttribute('aria-label', 'Zeit buchen (Alt+Z)' + (z ? ' – Timer läuft auf ' + z.id : ''));
   }
   function zu(){
-    if (!ov.feld) return; var f = ov.feld, sl = schleier; ov.feld = null; schleier = null;
+    if (!ov.feld) return; if (ov.frage) { frageZu(ov, ''); return; }
+    var f = ov.feld, sl = schleier; ov.feld = null; schleier = null;
     if (sl) { sl.classList.add('zu'); setTimeout(function(){ if (sl.parentNode) sl.remove(); }, 320); } clearInterval(ov.takt); knopf.setAttribute('aria-expanded', 'false');
     var weg = function(){ if (f.parentNode) f.remove(); };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) weg(); else { f.classList.add('zu'); f.addEventListener('animationend', weg); setTimeout(weg, 450); }
@@ -7675,7 +7702,7 @@ if (byId[startId]) {
       /* Seit 15.12.2026 (Maik): meine Issues und die übrigen sichtbar getrennt – ein Trenner sitzt als eigener Platz im Bogen */
       var mn = s === 'r' ? L.filter(function(x){ return x.mein; }).length : 0, trenn = s === 'r' && mn > 0 && mn < L.length;
       box.innerHTML = '<span class="wbz-bt"><span class="wbz-gr">' + (s === 'r' ? (mn ? 'Meine Issues' : 'Weitere Issues') : 'Eigene Aufträge') + '</span>' + (L.length > 1 ? ' <span class="wbz-nr"></span>' : '') + '</span>' + (L.length ? L.map(function(x, i){
-        return (trenn && i === mn ? '<div class="wbz-trenn" aria-hidden="true"><span>Weitere offene Issues · ' + (L.length - mn) + '</span></div>' : '') + '<button type="button" class="wbz-pt" data-s="' + s + '" data-i="' + i + '" role="option" style="--c:' + x.c + '" title="' + esc((x.voll || x.titel) + ' – ' + x.sub) + '"><i></i><span><b>' + esc(x.titel) + '</b><small>' + esc(x.sub) + '</small></span></button>'; }).join('')
+        return (trenn && i === mn ? '<div class="wbz-trenn" aria-hidden="true"><span>Weitere offene Issues · ' + (L.length - mn) + '</span></div>' : '') + '<button type="button" class="wbz-pt" data-s="' + s + '" data-i="' + i + '" role="option" style="--c:' + x.c + '" title="' + esc((x.voll || x.titel) + '\n' + x.sub) + '"><i></i><span><b>' + esc(x.titel) + '</b><small' + (x.tags ? ' class="tg"' : '') + '>' + (x.tags ? x.tags.map(function(g){ return '<em class="wbz-tag">' + esc(g) + '</em>'; }).join('') + (x.st ? '<em class="wbz-st">' + esc(x.st) + '</em>' : '') : esc(x.sub)) + '</small></span></button>'; }).join('')
         : '<p class="wbz-leer">' + (s === 'r' ? (plan() ? (ich() ? 'Keine offenen Issues.' : 'Im KapazitätenPlaner anmelden.') : 'KapazitätenPlaner einmal öffnen.') : 'Eigene Aufträge legst du in der Zeiterfassung an (⚙).') + '</p>');
     });
     lage(I);
@@ -7717,13 +7744,15 @@ if (byId[startId]) {
     if (!I || !I.feld) return;
     var feld = I.feld, S = I.S, z = laeuft(), orb = feld.querySelector('.wbz-orb'), sek = heuteSek(), zi = ziel(I);
     orb.className = 'wbz-orb' + (z ? ' an' : ''); orb.style.setProperty('--p', Math.min(1, sek / soll()).toFixed(3));
-    orb.querySelector('.wbz-zu span').textContent = z ? (z.vor ? 'läuft · vorgemerkt' : 'läuft') : 'Uhr steht';
-    orb.querySelector('.wbz-zeit').innerHTML = z ? hms(z.sek) : hm(sek) + '<small> h</small>';
+    orb.querySelector('.wbz-zu span').textContent = I.frage ? 'gestoppt' : z ? (z.vor ? 'läuft · vorgemerkt' : 'läuft') : 'Uhr steht';
+    orb.querySelector('.wbz-zeit').innerHTML = I.frage ? hms(I.frage.sek) : z ? hms(z.sek) : hm(sek) + '<small> h</small>';
     var le = laufEintrag(I, z), anders = !!(z && zi && !istLauf(z, zi)), wt = z ? (le ? le.titel : kurz(z.titel || z.id, z.auftrag) || z.id) : '';
     orb.querySelector('.wbz-seit').textContent = z ? wt : zi ? '▶ ' + zi.titel : 'heute gebucht';
     orb.querySelector('.wbz-seit').title = z ? 'Läuft auf ' + (le && le.voll ? le.voll : wt) : zi ? zi.voll || zi.titel : '';
     [].slice.call(feld.querySelectorAll('.wbz-pt')).forEach(function(p){ var x = I.B[p.dataset.s][+p.dataset.i]; p.classList.toggle('lauf', istLauf(z, x)); });
     var b = feld.querySelector('[data-los]'), wb = feld.querySelector('[data-wechsel]');
+    if (I.frage) { b.className = 'k klein'; b.textContent = 'Wie gestartet'; b.title = 'Ohne Wahl auf das Workitem buchen, auf dem die Uhr lief'; b.disabled = false; wb.hidden = true;
+      feld.querySelector('.wbz-fuss').innerHTML = 'Gestoppt um ' + new Date(I.frage.zeit).toTimeString().slice(0, 5) + ' · Workitem oben antippen'; return; }
     b.className = 'k ' + (z ? 'stopp' : 'voll') + (anders ? ' klein' : ''); b.textContent = z ? '■ Stoppen' : '▶ Starten'; b.disabled = !z && !zi;
     b.title = z ? 'Zeit auf ' + wt + ' stoppen' : zi ? 'Zeit auf ' + zi.titel + ' starten' : '';
     wb.hidden = !anders; wb.className = 'k voll klein'; if (anders) { wb.textContent = '⇄ Wechseln'; wb.title = 'Stoppt ' + wt + ' und startet ' + zi.titel; }
@@ -7737,7 +7766,7 @@ if (byId[startId]) {
   function alle(){ stand(ov); if (fest) stand(fest); }
   function buchen(I, x, text){
     var w = I.fest ? (I.w || werkzeug()) : (fuerW || werkzeug());
-    x.id = 'zl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); x.w = w; x.von = w; x.zeit = new Date().toISOString();
+    x.id = 'zl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); x.w = w; x.von = w; x.zeit = x.zeit || new Date().toISOString();
     var all = eingang(); all.push(x);
     try { localStorage.setItem(LS, JSON.stringify(all.slice(-80))); }
     catch(err) { I.feld.querySelector('.wbz-fuss').textContent = 'Speichern fehlgeschlagen – Browser-Speicher voll?'; return; }
@@ -7766,12 +7795,46 @@ if (byId[startId]) {
     return eintragen({ art:'Arbeit', auftrag:zi.id || '', wiId:zi.wi || '', start:true }, 'Timer läuft auf ' + (zi.titel || zi.id), w);
   }
   function stoppen(w){ return laeuft() ? eintragen({ art:'Arbeit', stop:true }, 'Timer gestoppt', w) : false; }
+  /* Seit 18.12.2026 (Maik): beim Stoppen nachträglich wählen, an welchem Workitem des Issues gearbeitet wurde.
+     Der Stopp zählt ab dem Klick (zeit fest); die Wahl reist als wiId am Stopp mit – die Zeiterfassung bucht
+     die Zeit dann auf dieses Workitem. Ohne Wahl nach 45 s oder beim Schließen bleibt es beim gestarteten. */
+  function schrittName(k){ return String(k || '').replace(/^swe\.?(\d)$/i, 'SWE.$1').replace(/^ein$/i, 'Eingang').replace(/^abs$/i, 'Abschluss'); }
+  function meineWis(a){
+    var n = ich(), out = []; if (!a || !a.schritte) return out;
+    for (var k in a.schritte) { var x = a.schritte[k]; (Array.isArray(x.wis) ? x.wis : []).forEach(function(w){
+      if (w && w.id && (!n || gleich(w.ma, n)) && w.lcs !== 'canceled') out.push({ id:String(w.id), k:k, zu:w.lcs === 'closed',
+        t:(w.teil || w.titel || schrittName(k)) + (w.rolle === 'review' && !/review/i.test(w.teil || w.titel || '') ? ' · Review' : ''), s:schrittName(k) }); }); }
+    return out.sort(function(p, q){ return p.zu - q.zu; }).slice(0, 8);
+  }
+  function frageZu(I, wiId){
+    var f = I.frage; if (!f) return; I.frage = null; clearTimeout(f.uhr);
+    var fb = I.feld && I.feld.querySelector('.wbz-frage'); if (fb) { fb.hidden = true; fb.innerHTML = ''; }
+    var x = { art:'Arbeit', stop:true, zeit:f.zeit }; if (wiId) x.wiId = wiId;
+    var wn = wiId ? (f.wis.filter(function(w){ return w.id === wiId; })[0] || {}).t : '';
+    if (!I.feld) { eintragen(x, 'Timer gestoppt'); return; }
+    if (f.dann) { eintragen(x, 'Timer gestoppt' + (wn ? ' · ' + wn : ''), I.fest ? (I.w || werkzeug()) : (fuerW || werkzeug())); var y = { art:'Arbeit', auftrag:f.dann.id, wiId:f.dann.wi, start:true }; buchen(I, y, 'Gewechselt – Timer läuft auf ' + f.dann.titel); }
+    else buchen(I, x, 'Timer gestoppt' + (wn ? ' – gebucht auf ' + wn : ''));
+  }
+  function frageAuf(I, dann){
+    var z = laeuft(), le = laufEintrag(I, z), wis = le && le.a ? meineWis(le.a) : [];
+    if (!z || wis.length < 2) return false;
+    I.frage = { zeit:new Date().toISOString(), sek:z.sek, wis:wis, akt:z.id, titel:le.titel, dann:dann || null };
+    I.frage.uhr = setTimeout(function(){ frageZu(I, ''); }, 45000);
+    var box = I.feld.querySelector('.wbz-frage');
+    box.innerHTML = '<p>Woran hast du an <b>' + esc(le.titel) + '</b> gearbeitet?</p><div class="wbz-zeile">' + wis.map(function(w){
+      return '<button type="button" class="k klein' + (w.id === z.id ? ' akt' : '') + (w.zu ? ' zu' : '') + '" data-wi="' + esc(w.id) + '" title="' + esc(w.s + ' · ' + w.id) + '">' + esc(w.t) + ' <small>' + esc(w.s) + '</small></button>'; }).join('')
+      + '</div>';
+    box.hidden = false; stand(I);
+    var b0 = box.querySelector('.akt') || box.querySelector('button'); if (b0) try { b0.focus(); } catch(e){}
+    return true;
+  }
   function markup(kopf){
     return (kopf ? '<div class="wbz-kopfz"><b>Zeit buchen</b><small>Alt+Z · Mausrad blättert, Klick wählt</small><span class="sp"></span><a href="' + ZEIT_URL + '" target="_blank" rel="noopener">Zeiterfassung öffnen</a></div>' : '')
       + '<div class="wbz-werk"><div class="wbz-bogen l" role="listbox" aria-label="Eigene Aufträge" tabindex="0"></div>'
       + '<div class="wbz-mitte"><div class="wbz-orb"><div class="wbz-ring"></div><div class="wbz-skala"></div><div class="wbz-kopf"><i></i></div><div class="wbz-scheibe"></div>'
       + '<div class="wbz-in"><div class="wbz-zu"><i></i><span></span></div><div class="wbz-zeit"></div><p class="wbz-seit"></p><div class="wbz-knoepfe"><button type="button" class="k voll" data-wechsel hidden></button><button type="button" class="k" data-los></button></div></div></div></div>'
       + '<div class="wbz-bogen r" role="listbox" aria-label="Meine Issues" tabindex="0"></div></div>'
+      + '<div class="wbz-frage" role="group" aria-label="Workitem wählen" hidden></div>'
       + '<div class="wbz-unten"><div class="wbz-zeile">' + ARTEN.map(function(a){ return '<button type="button" class="k" data-art="' + a + '" aria-pressed="false">' + a + '</button>'; }).join('') + '</div>'
       + '<div class="wbz-zeile">' + [5, 15, 30].map(function(m){ return '<button type="button" class="k" data-min="' + m + '">' + m + '</button>'; }).join('') + '</div><p class="wbz-fuss"></p></div>';
   }
@@ -7781,13 +7844,16 @@ if (byId[startId]) {
       var p = e.target.closest('.wbz-pt'); if (p){ I.S[p.dataset.s] = +p.dataset.i; I.S.seite = p.dataset.s; lage(I, true, true); return; }
       var a = e.target.closest('[data-art]'); if (a){ I.S.art = I.S.art === a.dataset.art ? '' : a.dataset.art; stand(I); return; }
       var b = e.target.closest('button'); if (!b || b.disabled) return;
+      if (b.hasAttribute('data-wi')) { frageZu(I, b.dataset.wi); return; }
+      if (I.frage) { frageZu(I, ''); return; }
       var zi = ziel(I), x = { art:'Arbeit' };
       if (b.hasAttribute('data-wechsel')) {
         if (!zi) return;
+        if (frageAuf(I, zi)) return;
         if (laeuft()) eintragen({ art:'Arbeit', stop:true }, 'Timer gestoppt', I.fest ? (I.w || werkzeug()) : (fuerW || werkzeug()));
         x.auftrag = zi.id; x.wiId = zi.wi; x.start = true; buchen(I, x, 'Gewechselt – Timer läuft auf ' + zi.titel);
       } else if (b.hasAttribute('data-los')) {
-        if (laeuft()) { x.stop = true; buchen(I, x, 'Timer gestoppt'); return; }
+        if (laeuft()) { if (frageAuf(I)) return; x.stop = true; buchen(I, x, 'Timer gestoppt'); return; }
         if (!zi) return;
         x.auftrag = zi.id; x.wiId = zi.wi; x.start = true; buchen(I, x, 'Timer läuft auf ' + zi.titel);
       } else if (b.hasAttribute('data-min')) {
