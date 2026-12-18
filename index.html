@@ -7163,10 +7163,10 @@ if (byId[startId]) {
 
   /* Karten: Höhe vorher merken, nach dem Klick weich hinüber. */
   const vormerken = e => {
-    nutzerT = performance.now();
-    if (lauf) return;
     const t = e.target && e.target.closest ? e.target : null;
-    if (!t || fremd(t) || !t.closest('#slides, .ans-panel, main, .wrap')) return;
+    if (!t || fremd(t)) return;   /* Uhr, Laschen, Dock: haben eigene Bewegung – nichts nachblenden */
+    nutzerT = performance.now();
+    if (lauf || !t.closest('#slides, .ans-panel, main, .wrap')) return;
     const kette = []; let k = t.closest(KASTEN);
     while (k && kette.length < 4 && !fremd(k)) { kette.push([k, k.getBoundingClientRect().height]); k = k.parentElement && k.parentElement.closest(KASTEN); }
     if (!kette.length) return;
@@ -7695,6 +7695,7 @@ if (byId[startId]) {
     + '.wbz-nr{letter-spacing:.06em;color:#6F7A86;pointer-events:auto}'
     + '.wbz-bogen.r .wbz-bt{left:22px}.wbz-bogen.l .wbz-bt{right:22px}'
     + '.wbz-leer{position:absolute;top:50%;transform:translateY(-50%);max-width:220px;font-size:12.5px;color:#8E99A6}.wbz-bogen.r .wbz-leer{left:18px}.wbz-bogen.l .wbz-leer{right:18px;text-align:right}'
+    + '.wbz-still .wbz-pt{transition:none!important}'
     + '.wbz-pt{position:absolute;top:50%;display:flex;align-items:center;gap:10px;width:min(290px,100%);padding:5px 9px;border:0;border-radius:13px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;'
     + 'transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s}'
     + '.wbz-bogen.r .wbz-pt{left:0;transform-origin:0 50%}.wbz-bogen.l .wbz-pt{right:0;flex-direction:row-reverse;text-align:right;transform-origin:100% 50%}'
@@ -7783,7 +7784,7 @@ if (byId[startId]) {
   function ziel(I){ var l = I.B[I.S.seite]; return l.length ? l[Math.min(I.S[I.S.seite], l.length - 1)] : null; }
   function boegen(I){
     if (!I || !I.feld) return;
-    var B = I.B, S = I.S;
+    var B = I.B, S = I.S, neu = false;
     B.r = issues(); B.l = auftraege();
     ['l', 'r'].forEach(function(s){ if (S[s] >= B[s].length) S[s] = 0; });
     if (!B[S.seite].length && B[S.seite === 'r' ? 'l' : 'r'].length) S.seite = S.seite === 'r' ? 'l' : 'r';
@@ -7791,11 +7792,16 @@ if (byId[startId]) {
       var box = I.feld.querySelector('.wbz-bogen.' + s), L = B[s];
       /* Seit 15.12.2026 (Maik): meine Issues und die übrigen sichtbar getrennt – ein Trenner sitzt als eigener Platz im Bogen */
       var mn = s === 'r' ? L.filter(function(x){ return x.mein; }).length : 0, trenn = s === 'r' && mn > 0 && mn < L.length;
-      box.innerHTML = '<span class="wbz-bt"><span class="wbz-gr">' + (s === 'r' ? (mn ? 'Meine Issues' : 'Weitere Issues') : 'Eigene Aufträge') + '</span>' + (L.length > 1 ? ' <span class="wbz-nr"></span>' : '') + '</span>' + (L.length ? L.map(function(x, i){
+      var h = '<span class="wbz-bt"><span class="wbz-gr">' + (s === 'r' ? (mn ? 'Meine Issues' : 'Weitere Issues') : 'Eigene Aufträge') + '</span>' + (L.length > 1 ? ' <span class="wbz-nr"></span>' : '') + '</span>' + (L.length ? L.map(function(x, i){
         return (trenn && i === mn ? '<div class="wbz-trenn" aria-hidden="true"><span>Weitere offene Issues · ' + (L.length - mn) + '</span></div>' : '') + '<button type="button" class="wbz-pt" data-s="' + s + '" data-i="' + i + '" role="option" style="--c:' + x.c + '" title="' + esc((x.voll || x.titel) + '\n' + x.sub) + '"><i></i><span><b>' + esc(x.titel) + '</b><small' + (x.tags ? ' class="tg"' : '') + '>' + (x.tags ? x.tags.map(function(g){ return '<em class="wbz-tag">' + esc(g) + '</em>'; }).join('') + (x.st ? '<em class="wbz-st">' + esc(x.st) + '</em>' : '') : esc(x.sub)) + '</small></span></button>'; }).join('')
         : '<p class="wbz-leer">' + (s === 'r' ? (plan() ? (ich() ? 'Keine offenen Issues.' : 'Im KapazitätenPlaner anmelden.') : 'KapazitätenPlaner einmal öffnen.') : 'Eigene Aufträge legst du in der Zeiterfassung an (⚙).') + '</p>');
+      /* 18.12.2026 (Maik: Uhr blinkt beim Starten): nur neu bauen, wenn sich etwas geändert hat –
+         sonst fliegen bei jedem Speichern eines anderen Werkzeugs alle Münzen neu ein. */
+      if (box._h !== h) { box._h = h; box.innerHTML = h; neu = true; }
     });
-    lage(I);
+    /* Neu gebaute Münzen springen ohne Flug an ihren Platz. */
+    if (neu) { I.feld.classList.add('wbz-still'); lage(I); void I.feld.offsetWidth; requestAnimationFrame(function(){ if (I.feld) I.feld.classList.remove('wbz-still'); }); }
+    else lage(I);
   }
   function lage(I, ziehen, waehlen){
     var feld = I.feld, S = I.S; if (!feld) return;
