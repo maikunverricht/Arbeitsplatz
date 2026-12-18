@@ -2986,9 +2986,11 @@ function open(id, opt){
   const r = REITER.find(x => x.t && x.t.app.id === id);
   if (!r) return openUeberlagert(id, opt);
   if (r.t.gesperrt) return;
-  scrollTo({ top:0, behavior:'auto' });
-  if (r.bereich !== BEREICH) { bereichSetzen(r.bereich, r.key); return; }
+  if (r.bereich !== BEREICH) { scrollTo({ top:0, behavior:'auto' }); bereichSetzen(r.bereich, r.key); return; }
   const k = Dock.indexVon(r.key);
+  /* Nach oben erst im Sprung des Seitenwechsels, wenn die alte Seite weg ist – sonst springt die Seite sichtbar. */
+  if (k >= 0 && k !== Dock.active && !reduce) { obenBeimSprung = true; Dock.gehe(k); return; }
+  scrollTo({ top:0, behavior:'auto' });
   if (k >= 0) Dock.gehe(k);
 }
 function openUeberlagert(id, { push = true, animate = true } = {}){
@@ -3002,11 +3004,14 @@ function openUeberlagert(id, { push = true, animate = true } = {}){
   measure();
   t.frame.classList.add('fixed');
   applyRect(t, a);
-  ensureLoaded(t);            /* erst sichtbar, dann laden – sonst bleibt der Rahmen in Safari leer */
+  /* 18.12.2026: erst nach dem Aufzoomen laden – Laden während der Fahrt ruckelt (Maik).
+     Sichtbar ist der Rahmen dann schon, Safari bleibt also nicht leer. */
+  if (!animate || !DUR) ensureLoaded(t);
   setBar(t);
   document.body.classList.add('zoomed');
   if (push) history.pushState({ cockpit:id }, '', '#'+id);
   tween(t, a, target(), animate ? DUR : 0, () => {
+    ensureLoaded(t);
     t.frame.classList.add('live'); focusApp(t, true); busy = false;
     $('#backBtn').focus({ preventScroll:true });
   });
@@ -6358,7 +6363,7 @@ function reiterMasse(){
   root.style.setProperty('--rUnten', Math.round(unten) + 'px');
 }
 /* Die Seite ist so hoch wie der Reiter vorne – nicht wie die längste Übersicht. */
-let uebergangEnde = 0, sprungAb = 0;   /* vom 3D-Seitenwechsel (zuSlide) gesetzt */
+let uebergangEnde = 0, sprungAb = 0, obenBeimSprung = false;   /* vom 3D-Seitenwechsel (zuSlide) gesetzt */
 function hoeheAnpassen(){
   if (sprungAb && performance.now() < sprungAb) return;   /* erst beim Sprung, sonst springt die Seitenhöhe mitten im Wegklappen */
   const r = REITER.find(x => x.btn && x.btn.classList.contains('is-active'));
@@ -6452,7 +6457,7 @@ function kachelnEinblenden(slide){
 }
 function zuSlide(k, glatt = true){
   const w = Math.max(1, slidesEl.clientWidth), von = slideIdx();
-  const springen = () => { sprungAb = 0; slidesEl.scrollTo({ left: k * w, behavior:'auto' }); hoeheAnpassen(); };
+  const springen = () => { sprungAb = 0; slidesEl.scrollTo({ left: k * w, behavior:'auto' }); if (obenBeimSprung) { obenBeimSprung = false; scrollTo({ top:0, behavior:'auto' }); } hoeheAnpassen(); };
   blendeNr++;
   const alle = sichtbareSlides();
   alle.forEach(el => el.getAnimations().forEach(a => a.cancel()));
@@ -7121,7 +7126,92 @@ if (byId[startId]) {
   const warte = () => ansErst ? setTimeout(warte, 80) : open(startId, { animate:false });
   requestAnimationFrame(warte);
 }
+/* ───────── Weiches Öffnen und Ausklappen ─────────
+   Seit 18.12.2026 (Maik: „beim Öffnen und Ausklappen von mehr Infos zu
+   ruckartig“). Gilt für alles, was ein Klick aufklappt, ohne dass jede
+   Stelle eigenen Code braucht:
+   · Die Karte, in der geklickt wurde, wächst/schrumpft weich auf ihre neue
+     Höhe (statt zu springen), der Rest der Seite rückt mit.
+   · Was neu erscheint (neu gebaut, hidden weg, details offen), blendet ein.
+   · Aufgehende Menüs und Felder (hidden weg) blenden kurz ein.
+   Nur opacity/translate/height – vorhandene transforms bleiben unberührt.
+   Bei reduzierter Bewegung: aus. */
+(() => {
+  if (reduce || !Element.prototype.animate) return;
+  const KASTEN = '.pd-karte, .pv-w, .pdb, .pdb-l, details, article, section, .ea-karte, .mein-i, .er-karte, .tile, .karte, [class$="-karte"]';
+  const FREMD = '.slide-x, .dock, .frame, .up, .wipe, .scrim, .bar, [class*="wbz-"], [class*="wbs-"], .pd-geist';
+  const fremd = e => !e || !e.isConnected || e.matches('.slide, .dock-btn, #slides') || !!e.closest(FREMD);
+  const EASE = 'cubic-bezier(.22,.61,.36,1)';
+  let nutzerT = -1e9, lauf = null;
+  /* Erkennung „gab es schon“: Tag, erste Klasse, Textanfang (Zustandsklassen wie „auf“ zählen nicht). */
+  const sig = e => e.tagName + '|' + (typeof e.className === 'string' ? e.className.split(' ')[0] : '') + '|' + (e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const sichtbar = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight; };
+  const einblenden = (e, verz = 40) => e.animate([{ opacity:0, translate:'0 6px' }, { opacity:1, translate:'0 0' }],
+    { duration:320, delay:verz, easing:EASE, fill:'backwards' });
+
+  /* Aufgehende Menüs, Felder, Hinweise: nur kurz nach einer Nutzeraktion. */
+  new MutationObserver(ms => {
+    if (performance.now() - nutzerT > 700) return;
+    const neu = new Set();
+    ms.forEach(m => {
+      const e = m.target;
+      if (m.attributeName === 'hidden' && !e.hidden) neu.add(e);
+      if (m.attributeName === 'open' && e.tagName === 'DETAILS' && e.open) [...e.children].forEach(c => { if (c.tagName !== 'SUMMARY') neu.add(c); });
+    });
+    neu.forEach(e => { if (!fremd(e) && sichtbar(e) && !e.getAnimations().length) einblenden(e, 0); });
+  }).observe(document.body, { subtree:true, attributes:true, attributeFilter:['hidden', 'open'] });
+
+  /* Karten: Höhe vorher merken, nach dem Klick weich hinüber. */
+  const vormerken = e => {
+    nutzerT = performance.now();
+    if (lauf) return;
+    const t = e.target && e.target.closest ? e.target : null;
+    if (!t || fremd(t) || !t.closest('#slides, .ans-panel, main, .wrap')) return;
+    const kette = []; let k = t.closest(KASTEN);
+    while (k && kette.length < 4 && !fremd(k)) { kette.push([k, k.getBoundingClientRect().height]); k = k.parentElement && k.parentElement.closest(KASTEN); }
+    if (!kette.length) return;
+    const aussen = kette[kette.length - 1][0];
+    const alt = new Set(); let n = 0;
+    for (const d of aussen.querySelectorAll('*')) { if (++n > 1500) break; alt.add(sig(d)); }
+    const dazu = [];
+    const mo = new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(x => { if (x.nodeType === 1) dazu.push(x); })));
+    mo.observe(aussen, { subtree:true, childList:true });
+    lauf = { kette, alt, dazu, mo };
+    requestAnimationFrame(nachher);
+  };
+  function nachher(){
+    const { kette, alt, dazu, mo } = lauf; lauf = null;
+    mo.takeRecords().forEach(m => m.addedNodes.forEach(x => { if (x.nodeType === 1) dazu.push(x); }));
+    mo.disconnect();
+    /* äußerste noch vorhandene Karte, deren Höhe sich geändert hat */
+    let ziel = null;
+    for (const [k, h] of kette) {
+      if (!k.isConnected) continue;
+      const h2 = k.getBoundingClientRect().height;
+      if (Math.abs(h2 - h) > 4 && Math.abs(h2 - h) < innerHeight * 2.5) ziel = [k, h, h2];
+    }
+    if (ziel) {
+      const [k, h, h2] = ziel;
+      k.getAnimations().forEach(a => { if (a.id === 'weich-h') a.cancel(); });
+      const a = k.animate([{ height:h + 'px', overflow:'clip' }, { height:h2 + 'px', overflow:'clip' }],
+        { duration:Math.min(520, 260 + Math.abs(h2 - h) * .6), easing:EASE });
+      a.id = 'weich-h';
+    }
+    /* Neues einblenden – nur oberste neue Knoten, die es vorher nicht gab. */
+    const neu = [];
+    const sammeln = (x, tiefe) => {
+      if (neu.length >= 20 || fremd(x)) return;
+      if (!alt.has(sig(x))) { neu.push(x); return; }
+      if (tiefe < 8) for (const c of x.children) sammeln(c, tiefe + 1);
+    };
+    dazu.filter(x => x.isConnected && !dazu.some(y => y !== x && y.contains(x))).forEach(x => sammeln(x, 0));
+    neu.forEach((x, i) => { if (sichtbar(x)) einblenden(x, 40 + i * 25); });
+  }
+  document.addEventListener('click', vormerken, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') vormerken(e); }, true);
 })();
+})();
+
 </script>
 <script>/* ═══ WBUmschlag-Block */
 /* Hell/Dunkel radial vom Knopf aus (seit 19.11.2026).
