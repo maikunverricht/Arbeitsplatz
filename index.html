@@ -7736,7 +7736,7 @@ if (byId[startId]) {
     + '@media (prefers-reduced-motion:reduce){.wbz-pt.lauf i{animation:none}}'
     + '.wbz-frage{margin:2px auto 8px;max-width:640px;text-align:center;padding:10px 12px;border-radius:16px;background:rgba(99,217,196,.08);border:1px solid rgba(99,217,196,.35)}.wbz-frage[hidden]{display:none}'
     + '.wbz-frage p{margin:0 0 8px;font-size:13px}.wbz-frage .k small{font:500 10px "JetBrains Mono",ui-monospace,monospace;opacity:.7;margin-left:4px}'
-    + '.wbz-frage .k.akt{border-color:#63D9C4}.wbz-frage .k.zu{opacity:.6}.wbz-frage .k:hover{background:#63D9C4;border-color:#63D9C4;color:#12171F}'
+    + '.wbz-frage .k.sup{border-style:dashed}.wbz-frage .k.akt{border-color:#63D9C4}.wbz-frage .k.zu{opacity:.6}.wbz-frage .k:hover{background:#63D9C4;border-color:#63D9C4;color:#12171F}'
     + '.wbz-unten{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:6px}.wbz-zeile{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}'
     + '.wbz-unten button.k{min-height:32px}.wbz-unten [data-art][aria-pressed="true"]{background:rgba(242,179,61,.2);border-color:#F2B33D}'
     + '.wbz-unten [data-min]{font-family:"JetBrains Mono",ui-monospace,monospace;min-width:46px}.wbz-unten [data-min]:hover:not(:disabled){background:#63D9C4;border-color:#63D9C4;color:#12171F}'
@@ -7841,7 +7841,7 @@ if (byId[startId]) {
     orb.querySelector('.wbz-seit').title = z ? 'Läuft auf ' + (le && le.voll ? le.voll : wt) : zi ? zi.voll || zi.titel : '';
     [].slice.call(feld.querySelectorAll('.wbz-pt')).forEach(function(p){ var x = I.B[p.dataset.s][+p.dataset.i]; p.classList.toggle('lauf', istLauf(z, x)); });
     var b = feld.querySelector('[data-los]'), wb = feld.querySelector('[data-wechsel]');
-    if (I.frage) { b.className = 'k klein'; b.textContent = 'Wie gestartet'; b.title = 'Ohne Wahl auf das Workitem buchen, auf dem die Uhr lief'; b.disabled = false; wb.hidden = true;
+    if (I.frage) { b.className = 'k klein'; var wie = I.frage.wis.some(function(w){ return w.id === I.frage.akt; }); b.textContent = wie ? 'Wie gestartet' : 'Nur Issue · Support'; b.title = wie ? 'Ohne Wahl auf das Workitem buchen, auf dem die Uhr lief' : 'Auf das Issue buchen, Kommentar „Support“'; b.disabled = false; wb.hidden = true;
       feld.querySelector('.wbz-fuss').innerHTML = 'Gestoppt um ' + new Date(I.frage.zeit).toTimeString().slice(0, 5) + ' · Workitem oben antippen'; return; }
     b.className = 'k ' + (z ? 'stopp' : 'voll') + (anders ? ' klein' : ''); b.textContent = z ? '■ Stoppen' : '▶ Starten'; b.disabled = !z && !zi;
     b.title = z ? 'Zeit auf ' + wt + ' stoppen' : zi ? 'Zeit auf ' + zi.titel + ' starten' : '';
@@ -7896,24 +7896,30 @@ if (byId[startId]) {
         t:(w.teil || w.titel || schrittName(k)) + (w.rolle === 'review' && !/review/i.test(w.teil || w.titel || '') ? ' · Review' : ''), s:schrittName(k) }); }); }
     return out.sort(function(p, q){ return p.zu - q.zu; }).slice(0, 8);
   }
+  /* Seit 18.12.2026 abends (Maik): beim Stoppen immer die Liste meiner Workitems des Issues; dazu „Nur Issue · Support“.
+     Habe ich keine Workitems im Issue, geht der Stopp ohne Frage auf das Issue selbst mit Kommentar „Support“. */
+  var SUPPORT = '__support';
   function frageZu(I, wiId){
     var f = I.frage; if (!f) return; I.frage = null; clearTimeout(f.uhr);
     var fb = I.feld && I.feld.querySelector('.wbz-frage'); if (fb) { fb.hidden = true; fb.innerHTML = ''; }
-    var x = { art:'Arbeit', stop:true, zeit:f.zeit }; if (wiId) x.wiId = wiId;
-    var wn = wiId ? (f.wis.filter(function(w){ return w.id === wiId; })[0] || {}).t : '';
+    if (!wiId && !f.wis.some(function(w){ return w.id === f.akt; })) wiId = SUPPORT;
+    var x = { art:'Arbeit', stop:true, zeit:f.zeit }, wn = '';
+    if (wiId === SUPPORT) { x.wiId = f.issue; x.kommentar = 'Support'; wn = f.titel + ' · Support'; }
+    else if (wiId) { x.wiId = wiId; wn = (f.wis.filter(function(w){ return w.id === wiId; })[0] || {}).t || ''; }
     if (!I.feld) { eintragen(x, 'Timer gestoppt'); return; }
     if (f.dann) { eintragen(x, 'Timer gestoppt' + (wn ? ' · ' + wn : ''), I.fest ? (I.w || werkzeug()) : (fuerW || werkzeug())); var y = { art:'Arbeit', auftrag:f.dann.id, wiId:f.dann.wi, start:true }; buchen(I, y, 'Gewechselt – Timer läuft auf ' + f.dann.titel); }
     else buchen(I, x, 'Timer gestoppt' + (wn ? ' – gebucht auf ' + wn : ''));
   }
   function frageAuf(I, dann){
-    var z = laeuft(), le = laufEintrag(I, z), wis = le && le.a ? meineWis(le.a) : [];
-    if (!z || wis.length < 2) return false;
-    I.frage = { zeit:new Date().toISOString(), sek:z.sek, wis:wis, akt:z.id, titel:le.titel, dann:dann || null };
+    var z = laeuft(), le = laufEintrag(I, z); if (!z || !le || !le.a) return false;
+    var wis = meineWis(le.a);
+    I.frage = { zeit:new Date().toISOString(), sek:z.sek, wis:wis, akt:z.id, issue:le.id, titel:le.titel, dann:dann || null };
+    if (!wis.length) { frageZu(I, SUPPORT); return true; }
     I.frage.uhr = setTimeout(function(){ frageZu(I, ''); }, 45000);
     var box = I.feld.querySelector('.wbz-frage');
     box.innerHTML = '<p>Woran hast du an <b>' + esc(le.titel) + '</b> gearbeitet?</p><div class="wbz-zeile">' + wis.map(function(w){
       return '<button type="button" class="k klein' + (w.id === z.id ? ' akt' : '') + (w.zu ? ' zu' : '') + '" data-wi="' + esc(w.id) + '" title="' + esc(w.s + ' · ' + w.id) + '">' + esc(w.t) + ' <small>' + esc(w.s) + '</small></button>'; }).join('')
-      + '</div>';
+      + '<button type="button" class="k klein sup' + (wis.some(function(w){ return w.id === z.id; }) ? '' : ' akt') + '" data-wi="' + SUPPORT + '" title="Ohne Workitem auf das Issue buchen, Kommentar „Support“">Nur Issue <small>Support</small></button></div>';
     box.hidden = false; stand(I);
     var b0 = box.querySelector('.akt') || box.querySelector('button'); if (b0) try { b0.focus(); } catch(e){}
     return true;
