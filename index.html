@@ -6422,7 +6422,7 @@ function slideIdx(){ return Math.round(slidesEl.scrollLeft / Math.max(1, slidesE
    Dauer zusammen 1,5 s (Maik): 0,5 s weg, 1 s herein.
    Werkzeugfenster im Reiter sind position:relative, ein transform
    verschiebt sie also nicht. Bei reduzierter Bewegung: sofortiger Sprung. */
-let blendeNr = 0;
+let blendeNr = 0, laufendeSeiten = [];
 const sichtbareSlides = () => [...slidesEl.querySelectorAll(':scope > .slide')].filter(el => !el.hidden);
 function drehpunkt(el, unten){
   const r = el.getBoundingClientRect(), H = innerHeight;
@@ -6462,31 +6462,49 @@ function zuSlide(k, glatt = true){
   const alle = sichtbareSlides();
   alle.forEach(el => el.getAnimations().forEach(a => a.cancel()));
   kachelAnis.splice(0).forEach(a => a.cancel());
+  laufendeSeiten.forEach(el => { el.style.transform = el.style.transformOrigin = el.style.clipPath = el.style.opacity = ''; }); laufendeSeiten = [];
   const alt = alle[von], neu = alle[k];
   if (!glatt || reduce || k === von || !alt || !neu || !alt.animate) { springen(); return; }
-  const nr = blendeNr, dir = k > von ? 1 : -1, P = 'perspective(1400px) ';
-  alt.style.transformOrigin = drehpunkt(alt, true);
-  /* 18.12.2026 (Maik: „zu ruckartig“): kleinere Winkel, weiche Kurven
-     ohne Knick, Deckkraft getrennt vom Drehen. */
-  uebergangEnde = performance.now() + 1550; sprungAb = performance.now() + 500;
-  const weg = alt.animate([
-    { transform:P + 'translateZ(0) rotateX(0deg)', opacity:1 },
-    { opacity:.9, offset:.35 },
-    { transform:P + 'translateZ(-160px) rotateX(22deg)', opacity:0 }
-  ], { duration:500, easing:'cubic-bezier(.45,0,.55,1)', fill:'forwards' });
-  weg.onfinish = () => {
-    if (nr !== blendeNr) return;
-    springen();
-    weg.cancel(); alt.style.transformOrigin = '';
-    kachelnEinblenden(neu);   /* vor dem Drehen messen, sonst sind die Kästen verzerrt */
-    neu.style.transformOrigin = drehpunkt(neu, false);
-    const rein = neu.animate([
-      { transform:P + 'translateZ(-280px) rotateY(' + (dir * 14) + 'deg) rotateX(14deg)', opacity:0 },
-      { opacity:1, offset:.45 },
-      { transform:P + 'translateZ(0) rotateY(0deg) rotateX(0deg)', opacity:1 }
-    ], { duration:1000, easing:'cubic-bezier(.22,.61,.36,1)' });
-    rein.onfinish = rein.oncancel = () => { neu.style.transformOrigin = ''; };
+  /* Seit 18.12.2026 (Maik): Die Seite wird in die aktive Dock-Kugel
+     gesogen, die Kugel wandert zum neuen Werkzeug, und das neue Werkzeug
+     fließt aus ihr heraus. Ziel ist jeden Frame die echte Kugel – sie
+     fährt ja mit ihrer Feder. Schrumpfen zum Kugelpunkt + runder
+     Ausschnitt (clip-path circle) um denselben Punkt. 0,6 s rein, 0,9 s raus. */
+  const nr = blendeNr, kugel = document.getElementById('bead');
+  const AUS = 600, EIN = 900;
+  uebergangEnde = performance.now() + AUS + EIN + 50; sprungAb = performance.now() + AUS;
+  const punkt = el => {
+    const r = slidesEl.getBoundingClientRect(), b = kugel ? kugel.getBoundingClientRect() : null;
+    const bx = b ? b.left + b.width / 2 : innerWidth / 2, by = b ? b.top + b.height / 2 : innerHeight - 40;
+    return [bx - r.left, by - r.top, b ? b.width / 2 : 26];   /* die Seite liegt im Sichtfenster des Streifens */
   };
+  const diag = Math.hypot(innerWidth, innerHeight) * 1.15;
+  const zeigen = (el, q, deck) => {   /* q: 1 = ganz da, 0 = ganz in der Kugel */
+    const [x, y, kr] = punkt(el), sk = .03 + .97 * q;
+    el.style.transformOrigin = x.toFixed(1) + 'px ' + y.toFixed(1) + 'px';
+    el.style.transform = 'scale(' + sk.toFixed(4) + ')';
+    el.style.clipPath = q >= .999 ? '' : 'circle(' + (kr / sk + (diag - kr / sk) * Math.pow(q, 1.4)).toFixed(1) + 'px at ' + x.toFixed(1) + 'px ' + y.toFixed(1) + 'px)';
+    el.style.opacity = deck.toFixed(3);
+  };
+  const frei = el => { el.style.transform = el.style.transformOrigin = el.style.clipPath = el.style.opacity = ''; };
+  const easeIn = t => t * t * (2.2 * t - 1.2 * t * t);        /* weich anlaufen, zum Schluss ziehen */
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const lauf = (dauer, schritt, fertig) => {
+    const t0 = performance.now();
+    const f = now => {
+      if (nr !== blendeNr) return;
+      const t = Math.min(1, (now - t0) / dauer); schritt(t);
+      if (t < 1) requestAnimationFrame(f); else fertig();
+    };
+    requestAnimationFrame(f);
+  };
+  laufendeSeiten.forEach(frei); laufendeSeiten = [alt, neu];
+  lauf(AUS, t => { const e = easeIn(t); zeigen(alt, 1 - e, t < .7 ? 1 : 1 - (t - .7) / .3); }, () => {
+    springen(); frei(alt);
+    kachelnEinblenden(neu);   /* vor dem Verformen messen */
+    zeigen(neu, 0, 0);
+    lauf(EIN, t => { const e = easeOut(t); zeigen(neu, e, Math.min(1, t / .25)); }, () => { frei(neu); laufendeSeiten = []; });
+  });
 }
 
 /* ───────── Meniskus-Dock ─────────
