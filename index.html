@@ -1859,8 +1859,6 @@ button.pdw-z:hover,button.pdw-z[aria-expanded=true]{background:color-mix(in srgb
 .pd-mitte{position:relative}
 .pl-kopf{position:relative;display:flex;align-items:center;gap:4px}
 .pl-kopf #pdDateiLaden svg{color:var(--amber-text,var(--amber))}
-.pl-kopf .pl-x svg{width:15px;height:15px}
-.pl-kopf .pl-x{color:var(--text-2)}
 .pl-kopf [hidden]{display:none!important}
 .pl-punkt{display:none;width:7px;height:7px;border-radius:50%;margin-left:-2px;background:var(--teal)}
 .pl-kopf.neu .pl-punkt,.pl-kopf.drin .pl-punkt{display:block}
@@ -1873,7 +1871,14 @@ button.pdw-z:hover,button.pdw-z[aria-expanded=true]{background:color-mix(in srgb
 .pl-info .fe{color:var(--danger,#E5484D)}.pl-info .ok{color:var(--ok,#2FB27A)}.pl-info .wa{color:var(--teal)}
 /* Seit 17.12.2026 (Maik): Menü „Plandaten“ am Planungsdatei-Knopf. Der Inhalt von „Daten“ aus der
    Tafel des KapazitätenPlaners (Sicherung, Urlaube, Feiertage, Planungsstand, Quelle) liegt jetzt hier. */
-.pl-kopf #pdDatenBtn{width:30px;padding:0;justify-content:center}
+.pl-kopf{gap:0}
+.pl-kopf #pdDateiLaden{border-radius:100px 0 0 100px;padding-right:12px}
+.pl-kopf #pdDatenBtn{width:32px;padding:0 2px 0 0;justify-content:center;border-radius:0 100px 100px 0;margin-left:-1px}
+.pl-kopf.neu #pdDatenBtn{border-color:var(--teal)}
+/* Seit 18.12.2026: steht die Bereichswahl da, zeigt die Marke nur das Zeichen – der Name stand doppelt. */
+.nav-in:has(.bereich-wahl:not([hidden])) .brand b{display:none}
+@media (max-width:720px){.pl-kopf #pdDatenBtn{width:26px}.pl-kopf #pdDatenBtn .ans-pfeil{display:inline}.pl-kopf #pdDateiLaden{padding:0 9px 0 11px}}
+@media (max-width:480px){.bw-lang{display:none}}
 .pl-kopf #pdDatenBtn .ans-pfeil{transition:transform var(--t-s)}
 .pl-kopf #pdDatenBtn[aria-expanded="true"]{background:var(--glass);border-color:var(--line-hi)}
 .pl-kopf #pdDatenBtn[aria-expanded="true"] .ans-pfeil{transform:rotate(180deg)}
@@ -2427,15 +2432,15 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
   <div class="nav-in">
     <a class="brand" href="#" id="home"><span class="mark" aria-hidden="true"><svg viewBox="15 5 90 102"><path d="M26,16 V62 A34,34 0 0 0 94,62 V16" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="64" r="18.5" fill="var(--amber,#F2B33D)"/></svg></span><b>Kontor</b></a>
     <div class="nav-r">
-      <div class="bereich-wahl" id="bereichWahl" role="group" aria-label="Bereich"><button type="button" data-bereich="produktiv" class="an" aria-pressed="true">Produktiv</button><button type="button" data-bereich="buero" aria-pressed="false" title="Büro und Dashboard">Büro · Dashboard</button></div>
+      <div class="bereich-wahl" id="bereichWahl" role="group" aria-label="Bereich"><button type="button" data-bereich="produktiv" class="an" aria-pressed="true">Produktiv</button><button type="button" data-bereich="buero" aria-pressed="false" title="Büro und Dashboard">Büro<span class="bw-lang"> · Dashboard</span></button></div>
       <span class="clock" id="clock"></span>
       <!-- Seit 15.12.2026 (Maik): Planungsdatei in der Kopfzeile statt über der Uhr; der Werkbank-Link ist weg -->
+      <!-- Seit 18.12.2026 (Maik): Kopfzeile entdoppelt – Planungsdatei ist ein geteilter Knopf (laden | ▾ Plandaten),
+           Neu einlesen und Quellordner stehen nur noch im Menü; der Name an der Marke weicht der Bereichswahl. -->
       <div class="pl-kopf" id="pdDatei">
         <button type="button" class="pill" id="pdDateiLaden" title="ClearQuest-Export (.xlsx · .xls · .csv) wählen – der KapazitätenPlaner liest ihn ein, ohne dass du ihn dort noch einmal laden musst">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
           <span class="hide-sm">Planungsdatei laden</span><i class="pl-punkt" aria-hidden="true"></i></button>
-        <button type="button" class="pill icon-btn pl-x" id="pdDateiNeu" title="Dieselbe Datei neu einlesen (aktueller Stand auf der Platte)" aria-label="Dieselbe Datei neu einlesen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
-        <button type="button" class="pill icon-btn pl-x hide-sm" id="pdDateiOrdner" title="Quellordner festlegen – die Auswahl öffnet dann immer dort" aria-label="Quellordner festlegen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
         <button type="button" class="pill icon-btn" id="pdDatenBtn" aria-haspopup="true" aria-expanded="false" aria-controls="pdDatenPanel" aria-label="Plandaten: Sicherung, Urlaube, Feiertage, Planungsstand" title="Plandaten: Planungsdatei, Sicherung, Urlaube, Feiertage, Planungsstand"><span class="ans-pfeil" aria-hidden="true">▾</span></button>
         <div class="ans-panel pl-menue" id="pdDatenPanel" role="menu" aria-label="Plandaten" hidden></div>
         <p class="pl-info" id="pdDateiInfo" aria-live="polite" hidden></p>
@@ -3857,8 +3862,6 @@ const WBPlan = (() => {
   function zeigen(laut){
     const box = $('#pdDatei'), info = $('#pdDateiInfo'), knopf = $('#pdDateiLaden'); if (!box || !info) return;
     const m = meta(), ok = (() => { try { return localStorage.getItem(OK) || ''; } catch (e) { return ''; } })();
-    $('#pdDateiNeu').hidden = !(kann && m && m.name);
-    $('#pdDateiOrdner').title = m && m.ordner ? 'Quellordner: ' + m.ordner + ' – klicken, um einen anderen festzulegen' : 'Quellordner festlegen – die Auswahl öffnet dann immer dort';
     const neu = !!(m && m.geladen && ok !== m.geladen);
     box.classList.toggle('neu', neu && !fehler); box.classList.toggle('drin', !!(m && m.geladen && !neu) && !fehler); box.classList.toggle('fehler', !!fehler);
     const grund = 'ClearQuest-Export (.xlsx · .xls · .csv) wählen – der KapazitätenPlaner liest ihn ein, ohne dass du ihn dort noch einmal laden musst';
@@ -3873,8 +3876,6 @@ const WBPlan = (() => {
   function binden(){
     const b = $('#pdDateiLaden'); if (!b || b.dataset.gebunden) return; b.dataset.gebunden = '1';
     b.addEventListener('click', () => laden());
-    $('#pdDateiNeu').addEventListener('click', () => neu());
-    $('#pdDateiOrdner').addEventListener('click', () => ordner());
     $('#pdDateiIn').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) ablegen(f, null); });
     addEventListener('storage', e => { if (!e.key || e.key === LS || e.key === OK) zeigen(); });
     zeigen();
@@ -3930,7 +3931,6 @@ const PlanMenue = (() => {
   function kopf(t){ const k = document.createElement('p'); k.className = 'ans-kopf'; k.textContent = t; panel.appendChild(k); }
   function bauen(){
     panel.innerHTML = '<p class="ans-titel">Plandaten</p><p class="pl-stand">' + WBPlan.stand() + '</p>';
-    knopf('<span>Planungsdatei laden</span><small>.xlsx · .csv</small>', 'ClearQuest-Export wählen – der KapazitätenPlaner liest ihn ein', () => { auf(false); WBPlan.laden(); });
     if (WBPlan.kannNeu) knopf('<span>Neu einlesen</span>', 'Dieselbe Datei neu einlesen (aktueller Stand auf der Platte)', () => { auf(false); WBPlan.neu(); });
     if (WBPlan.kannOrdner) knopf('<span>Quellordner festlegen</span>', 'Die Auswahl öffnet dann immer dort', () => { auf(false); WBPlan.ordner(); });
     const r = reiter();
