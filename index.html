@@ -1731,7 +1731,8 @@ dialog.bus-dlg.ia-dlg{max-width:min(780px,94vw)}
 .w-kopf .w-nm small{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3)}
 .w-kopf .w-nm b{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .frame.im-reiter{position:relative;left:auto;top:auto;width:100%;z-index:auto;opacity:1;visibility:visible;pointer-events:auto;
-  height:max(360px,calc(100dvh - var(--rOben,150px) - var(--rUnten,108px)));border:1px solid var(--line);box-shadow:var(--shadow-lg,none)}
+  height:max(360px,calc(100dvh - var(--rOben,150px) - var(--rUnten,108px)));/* 18.12.2026 (Maik): kein Rahmen um das Werkzeug – es liegt frei auf der Seite wie das Dashboard */
+  border:0;border-radius:0;box-shadow:none;background:transparent}
 .frame.im-reiter .vp{position:absolute;inset:0;width:100%;height:100%;transform:none!important;pointer-events:auto}
 /* ═══ Dock links (seit 15.12.2026, Maiks Wunsch) ═══
    Auf breiten Bildschirmen steht das Dock senkrecht am linken Rand, die Navigation
