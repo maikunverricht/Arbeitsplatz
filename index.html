@@ -2555,6 +2555,10 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
           <details class="ans-ab" id="kastenKopf"><summary class="ans-kopf ans-kopf2">Im Dashboard</summary>
             <div id="kastenWahl"></div>
           </details>
+          <details class="ans-ab"><summary class="ans-kopf ans-kopf2">Begrüßung</summary>
+            <label class="ans-zeile"><span>Beim ersten Öffnen des Tages<small>fragt nach Name und Planungsdatei</small></span><input type="checkbox" role="switch" id="bgrAn" checked></label>
+            <button type="button" class="dk-zurueck" id="bgrJetzt">Begrüßung jetzt zeigen</button>
+          </details>
           <details class="ans-ab"><summary class="ans-kopf ans-kopf2">Erinnerungen</summary>
             <label class="ans-zeile"><span>An liegende Notizen erinnern<small>ohne Termin, noch offen</small></span><input type="checkbox" role="switch" id="erAn"></label>
             <label class="er-zeile"><span>Liegt seit mindestens</span><select id="erTage" aria-label="Wie lange eine Notiz liegen muss"><option value="7">7 Tagen</option><option value="14">14 Tagen</option><option value="30">30 Tagen</option><option value="60">60 Tagen</option></select></label>
@@ -3945,6 +3949,8 @@ const WBPlan = (() => {
     fehler = ''; try { localStorage.setItem(LS, JSON.stringify(m)); } catch (e) {}
     try { new BroadcastChannel('werkbank').postMessage({ thema:'planungsdatei', geladen:m.geladen }); } catch (e) {}
     zeigen(true);
+    /* Seit 19.12.2026: die Begrüßung hört darauf, egal ob die Datei per Ziehen, Auswahl oder Neu einlesen kam. */
+    try { dispatchEvent(new CustomEvent('wb-planungsdatei', { detail:m })); } catch (e) {}
   }
   async function erlaubt(h, fragen){ if (!h || !h.queryPermission) return false; const o = { mode:'read' };
     let p = await h.queryPermission(o); if (p !== 'granted' && fragen) p = await h.requestPermission(o); return p === 'granted'; }
@@ -4002,9 +4008,10 @@ const WBPlan = (() => {
     return `${m.ordner ? esc(m.ordner) + ' / ' : ''}<b>${esc(m.name)}</b> · ${esc(wann(m.geladen))} · `
       + (ok === m.geladen ? '<span class="ok">✓ im Planer</span>' : '<span class="wa">● Planer übernimmt beim Öffnen</span>');
   }
-  return { binden, zeigen, laden, neu, ordner, stand, get kannNeu(){ const m = meta(); return !!(kann && m && m.name); }, kannOrdner };
+  return { binden, zeigen, laden, neu, ordner, stand, ablegen, meta, get fehler(){ return fehler; }, get kannNeu(){ const m = meta(); return !!(kann && m && m.name); }, kannOrdner };
 })();
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => WBPlan.binden()); else setTimeout(() => WBPlan.binden(), 0);
+window.WBPlan = WBPlan; /* für die Begrüßung */
 
 /* ── Menü „Plandaten“ (seit 17.12.2026, Maik) ──
    Was im KapazitätenPlaner unter „Daten“ lag (Tafel „Zoom, Suche, Daten“), steht jetzt hier im Kopf,
@@ -5522,6 +5529,8 @@ function lizenzSeiteFuellen(){
   $('#lizWeg').style.display = store.get(LIZ_LS) ? '' : 'none';
   $('#lizWeg').textContent = 'Schlüssel entfernen'; $('#lizWeg').dataset.sicher = '';
 }
+/* Für die Begrüßung (eigenes Skript am Ende): Lesekopie, Lizenz */
+window.APKern = { kpLesen:() => kpLesen(), lizenzLesen:() => lizenzLesen(), lizenzSeite:() => lizenzSeite(), tagDe:x => tagDe(x) };
 function lizenzSeite(){
   lizenzSeiteFuellen();
   if (!$('#dlgLiz').open) $('#dlgLiz').showModal();
@@ -8325,5 +8334,361 @@ if (byId[startId]) {
     ziele:function(){ return { issues:issues(), auftraege:auftraege() }; }, kurz:kurz, starten:starten, stoppen:stoppen, heuteSek:heuteSek, soll:soll };
 })();
 /* ═══ WBZeit-Ende */</script>
+<!-- ───────── Begrüßung ─────────
+     Seit 19.12.2026 (Maik): Beim ersten Öffnen des Tages fragt eine Präsenz (die Bernstein-Kugel der Marke)
+     nach dem Namen und nach der Planungsdatei. Der Name geht als Tagesanmeldung nach `ptool_login_tag`
+     (dieselbe wie im KapazitätenPlaner) und nach `wb-arbeitsplatz-ich`; die Datei läuft über WBPlan.ablegen,
+     also genau wie „Planungsdatei laden“ in der Kopfzeile. Esc oder „Überspringen“ schließt.
+     Gesehen am Tag: `wb-arbeitsplatz-begruessung`; aus: `wb-arbeitsplatz-begruessung-aus` = '1'.
+     Nur im Arbeitsplatz selbst, nicht in einem Rahmen; ?ohne-begruessung schaltet sie für einen Aufruf ab. -->
+<style id="ap-begruessung">
+.bgr{position:fixed;inset:0;z-index:2147483600;overflow:auto;display:grid;place-items:center;padding:70px 20px 40px;
+  background:radial-gradient(1200px 700px at 50% 30%,rgba(99,217,196,.08),transparent 60%),
+             radial-gradient(900px 600px at 50% 120%,rgba(242,179,61,.07),transparent 60%),var(--void);
+  color:var(--text);font-family:var(--display);transition:opacity .8s var(--kurve),transform .8s var(--kurve)}
+.bgr[hidden]{display:none}
+.bgr.zu{opacity:0;transform:scale(1.04);pointer-events:none}
+.bgr::before{content:'';position:fixed;inset:0;opacity:.5;pointer-events:none;
+  background-image:radial-gradient(var(--line-strong) 1px,transparent 1px);background-size:28px 28px;
+  -webkit-mask-image:radial-gradient(closest-side at 50% 42%,#000,transparent);mask-image:radial-gradient(closest-side at 50% 42%,#000,transparent)}
+.bgr-kopf{position:fixed;top:20px;left:26px;right:26px;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--text-3);text-transform:uppercase}
+.bgr-kopf .bgr-marke{display:flex;gap:10px;align-items:center}
+.bgr-kopf .bgr-marke svg{width:18px;height:20px;color:var(--text)}
+.bgr-punkte{display:flex;gap:6px}
+.bgr-punkte i{width:22px;height:3px;border-radius:2px;background:var(--line-strong);transition:background .4s}
+.bgr-punkte i.an{background:var(--free)}
+.bgr-weg-x{background:none;border:0;color:var(--text-3);font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;padding:6px 0}
+.bgr-weg-x:hover{color:var(--text)}
+.bgr-mitte{position:relative;width:min(640px,100%);display:flex;flex-direction:column;align-items:center;text-align:center}
+/* Die Präsenz */
+.bgr-p{position:relative;width:150px;height:150px;margin:20px 0 34px;flex:none;transition:transform .6s var(--kurve)}
+.bgr-p .r{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(99,217,196,.28);animation:bgrAtmen 4.8s ease-in-out infinite;transition:border-color .4s}
+.bgr-p .r:nth-child(2){inset:-22px;border-color:rgba(99,217,196,.14);animation-delay:-1.6s}
+.bgr-p .r:nth-child(3){inset:-46px;border-color:rgba(99,217,196,.07);animation-delay:-3.2s}
+.bgr-p .k{position:absolute;inset:30px;border-radius:50%;
+  background:radial-gradient(circle at 38% 34%,#FFE7B0 0,#F2B33D 38%,#B9761A 78%,#6B3E08 100%);
+  box-shadow:0 0 40px 8px rgba(242,179,61,.35),0 0 120px 30px rgba(242,179,61,.12),inset -8px -10px 24px rgba(0,0,0,.35);
+  animation:bgrPuls 4.8s ease-in-out infinite;transition:box-shadow .4s}
+.bgr-p .b{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0,rgba(255,255,255,.7) 30%,transparent 70%);filter:blur(1px);
+  transform:translate(var(--bx,-8px),var(--by,-9px));transition:transform .5s var(--kurve)}
+.bgr-p .o{position:absolute;inset:-12px;border-radius:50%;animation:bgrDreh 14s linear infinite}
+.bgr-p .o::after{content:'';position:absolute;top:-3px;left:50%;width:6px;height:6px;border-radius:50%;background:var(--free);box-shadow:0 0 12px var(--free)}
+@keyframes bgrAtmen{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.55}}
+@keyframes bgrPuls{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes bgrDreh{to{transform:rotate(360deg)}}
+.bgr.spricht .bgr-p .k{animation-duration:.5s}
+.bgr.lauscht .bgr-p{transform:translateY(-6px) scale(1.08)}
+.bgr.lauscht .bgr-p .r,.bgr.fertig .bgr-p .r{border-color:rgba(99,217,196,.55)}
+.bgr.lauscht .bgr-p .k{box-shadow:0 0 60px 16px rgba(242,179,61,.45),0 0 160px 50px rgba(99,217,196,.18)}
+.bgr-sagt{font-size:clamp(28px,4.2vw,44px);font-weight:600;font-stretch:96%;letter-spacing:-.02em;line-height:1.1;margin:0 0 12px;min-height:1.1em}
+.bgr-sagt .c{display:inline-block;width:3px;height:.9em;background:var(--free);vertical-align:-.08em;margin-left:4px;animation:bgrBlink 1s steps(1) infinite}
+@keyframes bgrBlink{50%{opacity:0}}
+.bgr-leise{color:var(--text-2);font-size:17px;line-height:1.5;margin:0 0 30px;max-width:520px;transition:opacity .6s}
+.bgr-leise b{color:var(--text);font-weight:600}
+.bgr-s{display:none;flex-direction:column;align-items:center;width:100%;animation:bgrAuf .6s var(--kurve)}
+.bgr-s.an{display:flex}
+@keyframes bgrAuf{from{opacity:0;transform:translateY(10px)}}
+/* Name */
+.bgr-name{width:100%;max-width:440px;position:relative;margin:0}
+.bgr-name input{width:100%;background:transparent;border:0;border-bottom:2px solid var(--line-strong);color:var(--text);border-radius:0;
+  font:500 26px/1.2 var(--display);text-align:center;padding:10px 44px 12px;outline:none;transition:border-color .3s}
+.bgr-name input:focus{border-color:var(--free)}
+.bgr-name input::placeholder{color:var(--text-3);opacity:.6}
+.bgr-name button{position:absolute;right:0;bottom:10px;width:36px;height:36px;border-radius:50%;border:0;background:var(--free);color:var(--ink);font-size:18px;cursor:pointer}
+.bgr-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
+.bgr-chip{border:1px solid var(--line-strong);background:var(--glass);color:var(--text-2);border-radius:999px;padding:7px 14px;font:13px var(--display);cursor:pointer}
+.bgr-chip:hover{color:var(--text);border-color:rgba(99,217,196,.45)}
+.bgr-chip.zl{border-color:rgba(99,217,196,.45);color:var(--text)}
+.bgr-chip .z{font-family:var(--mono);font-size:10px;color:var(--free);margin-right:6px;letter-spacing:.1em}
+.bgr-fuss{margin-top:26px;font-family:var(--mono);font-size:11px;color:var(--text-3);letter-spacing:.06em}
+/* Ablage */
+.bgr-ablage{position:relative;width:100%;max-width:560px;height:190px;border-radius:22px;cursor:pointer;
+  display:grid;place-items:center;background:var(--glass);transition:transform .4s var(--kurve),background .4s}
+.bgr-ablage:focus-visible{outline:2px solid var(--free);outline-offset:4px}
+.bgr-ablage svg.rand{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.bgr-ablage svg.rand rect{fill:none;stroke:rgba(99,217,196,.5);stroke-width:1.5;stroke-dasharray:8 8;animation:bgrAmeisen 1.2s linear infinite}
+@keyframes bgrAmeisen{to{stroke-dashoffset:-32}}
+.bgr-ablage .in{display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;padding:0 16px}
+.bgr-blatt{position:relative;width:54px;height:66px;flex:none}
+.bgr-blatt i{position:absolute;inset:0;border-radius:8px;background:linear-gradient(160deg,#1E2733,#141B24);border:1px solid rgba(255,255,255,.17)}
+.bgr-blatt i:nth-child(1){transform:rotate(-10deg) translate(-10px,4px);opacity:.5}
+.bgr-blatt i:nth-child(2){transform:rotate(7deg) translate(9px,2px);opacity:.7}
+.bgr-blatt i:nth-child(3){display:grid;place-items:center;font:700 11px var(--mono);color:#7EE0A0;letter-spacing:.05em}
+.bgr-ablage .t1{font-size:19px;font-weight:600}
+.bgr-ablage .t2{font-family:var(--mono);font-size:11px;color:var(--text-3);letter-spacing:.08em;text-transform:uppercase}
+.bgr-ablage.ueber{background:rgba(99,217,196,.09);transform:scale(1.02)}
+.bgr-ablage.ueber svg.rand rect{stroke:var(--free);stroke-width:2.5;stroke-dasharray:none}
+.bgr-ablage.ueber .bgr-blatt{animation:bgrSchweben 1.2s ease-in-out infinite}
+@keyframes bgrSchweben{50%{transform:translateY(-6px)}}
+.bgr-ablage.ueber::after{content:'';position:absolute;inset:-1px;border-radius:22px;box-shadow:0 0 0 6px rgba(99,217,196,.08),0 0 60px rgba(99,217,196,.25);pointer-events:none}
+.bgr-ablage.fe svg.rand rect{stroke:var(--red-ink)}
+.bgr-wege{display:flex;gap:10px;margin-top:18px;width:100%;max-width:560px}
+.bgr-weg{flex:1;min-width:0;text-align:left;border:1px solid var(--line-strong);background:var(--glass);color:var(--text);border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit;display:flex;gap:12px;align-items:center}
+.bgr-weg:hover{border-color:rgba(99,217,196,.45)}
+.bgr-weg.haupt{border-color:rgba(242,179,61,.5);background:linear-gradient(180deg,rgba(242,179,61,.14),rgba(242,179,61,.05))}
+.bgr-weg[hidden]{display:none}
+.bgr-weg svg{width:22px;height:22px;flex:none;color:var(--amber)}
+.bgr-weg.neben svg{color:var(--text-2)}
+.bgr-weg span{min-width:0}
+.bgr-weg b{display:block;font-size:14px;font-weight:600}
+.bgr-weg small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--text-3);margin-top:3px;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bgr-unten{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;max-width:560px;margin-top:18px;font-size:13px;color:var(--text-2)}
+.bgr-link{background:none;border:0;padding:0;color:var(--text-2);font:inherit;border-bottom:1px dashed var(--line-strong);cursor:pointer}
+.bgr-link:hover{color:var(--text)}
+.bgr-liz{font-family:var(--mono);font-size:11px;color:var(--text-3)}
+.bgr-liz .ok{color:var(--free)}
+.bgr-liz .bgr-link{font-family:var(--mono);font-size:11px;color:var(--amber)}
+.bgr-fehler{color:var(--red-ink);font-size:13px;margin:12px 0 0}
+.bgr-fehler:empty{margin:0}
+/* Fertig */
+.bgr-beleg{width:100%;max-width:520px;border:1px solid rgba(99,217,196,.35);background:rgba(99,217,196,.06);border-radius:16px;padding:14px 18px;display:flex;gap:14px;align-items:center;text-align:left}
+.bgr-beleg .bgr-blatt{width:36px;height:44px}
+.bgr-beleg .bgr-blatt i:nth-child(3){font-size:8px}
+.bgr-beleg b{font-size:15px;word-break:break-all}
+.bgr-beleg small{display:block;font-family:var(--mono);font-size:11px;color:var(--text-3);margin-top:4px}
+.bgr-beleg .ok{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--free);white-space:nowrap}
+.bgr-los{margin-top:22px;border:0;border-radius:999px;background:var(--amber);color:var(--ink);font:600 15px var(--display);padding:13px 26px;cursor:pointer;box-shadow:0 10px 30px -10px rgba(242,179,61,.6)}
+html[data-theme="light"] .bgr-blatt i{background:linear-gradient(160deg,#2A3542,#1B2430)}
+html.bgr-offen,html.bgr-offen body{overflow:hidden}
+@media (max-width:640px){
+  .bgr{padding-top:60px}
+  .bgr-kopf .bgr-marke span,.bgr-punkte{display:none}
+  .bgr-p{width:110px;height:110px;margin:10px 0 26px}
+  .bgr-p .k{inset:22px}
+  .bgr-leise{font-size:15px;margin-bottom:22px}
+  .bgr-name input{font-size:22px}
+  .bgr-ablage{height:150px}
+  .bgr-ablage .t1{font-size:17px}
+  .bgr-ablage .t2{font-size:10px}
+  .bgr-wege{flex-direction:column}
+  .bgr-unten{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){
+  .bgr-p .r,.bgr-p .k,.bgr-p .o,.bgr-ablage svg.rand rect,.bgr-ablage.ueber .bgr-blatt,.bgr-s{animation:none}
+}
+</style>
+<script>
+(function () {
+  'use strict';
+  const LS_TAG = 'wb-arbeitsplatz-begruessung', LS_AUS = 'wb-arbeitsplatz-begruessung-aus', LS_ICH = 'wb-arbeitsplatz-ich';
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const heute = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const lies = (k, f) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? f : v; } catch (e) { return f; } };
+  const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  const wann = ms => { if (!ms) return ''; const d = new Date(ms), t = d.toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' });
+    const g = new Date(); g.setDate(g.getDate() - 1);
+    return d.toDateString() === new Date().toDateString() ? 'heute ' + t : d.toDateString() === g.toDateString() ? 'gestern ' + t : d.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' }) + ' ' + t; };
+  const groesse = b => !b ? '' : b < 1024 * 1024 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
+  const endung = n => ((String(n || '').match(/\.(\w+)$/) || [, 'xlsx'])[1]).toUpperCase().slice(0, 4);
+
+  let el, schritt = 0, name = '', tippT = 0, fertigDatei = null, vorher = null;
+  const $b = s => el.querySelector(s);
+
+  function echteDaten(){ try { return !!(window.APBeispiel && !APBeispiel.an()); } catch (e) { return true; } }
+  function kennt(){
+    const ich = lies(LS_ICH, null), tag = lies('ptool_login_tag', null);
+    let kp = null; try { kp = APKern.kpLesen(); } catch (e) {}
+    const zuletzt = (ich && ich.n) || (tag && tag.n) || (kp && echteDaten() && kp.angemeldet) || '';
+    const leute = ((kp && echteDaten() && kp.mitarbeiter) || []).map(m => m && m.name).filter(Boolean);
+    return { zuletzt, leute:leute.filter(n => n !== zuletzt).slice(0, 6) };
+  }
+  function gruss(){ const s = new Date().getHours(); return s < 5 ? 'Noch wach?' : s < 11 ? 'Guten Morgen.' : s < 18 ? 'Hallo.' : 'Guten Abend.'; }
+
+  function bauen(){
+    el = document.createElement('div');
+    el.className = 'bgr'; el.id = 'apBegruessung'; el.hidden = true;
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'bgrSagt');
+    el.innerHTML = `
+  <div class="bgr-kopf">
+    <span class="bgr-marke"><svg viewBox="15 5 90 102" aria-hidden="true"><path d="M26,16 V62 A34,34 0 0 0 94,62 V16" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round"/><circle cx="60" cy="64" r="18.5" fill="#F2B33D"/></svg><span>Arbeitsplatz</span></span>
+    <span class="bgr-punkte" aria-hidden="true"><i></i><i></i><i></i></span>
+    <button type="button" class="bgr-weg-x" data-bgr="zu" title="Begrüßung schließen (Esc)">Überspringen ✕</button>
+  </div>
+  <div class="bgr-mitte">
+    <div class="bgr-p" aria-hidden="true"><span class="r"></span><span class="r"></span><span class="r"></span><span class="o"></span><span class="k"></span><span class="b"></span></div>
+    <h1 class="bgr-sagt" id="bgrSagt" aria-live="polite"></h1>
+    <p class="bgr-leise" id="bgrLeise"></p>
+
+    <div class="bgr-s" data-s="1">
+      <form class="bgr-name" id="bgrNameForm">
+        <input id="bgrName" placeholder="Dein Name" autocomplete="name" aria-label="Dein Name" maxlength="60">
+        <button type="submit" aria-label="Weiter">→</button>
+      </form>
+      <div class="bgr-chips" id="bgrChips"></div>
+      <div class="bgr-fuss">Bleibt nur auf diesem Gerät · gilt als Anmeldung für heute</div>
+    </div>
+
+    <div class="bgr-s" data-s="2">
+      <div class="bgr-ablage" id="bgrAblage" role="button" tabindex="0" aria-label="Planungsdatei hierher ziehen oder klicken, um sie zu wählen">
+        <svg class="rand" aria-hidden="true"><rect x="1" y="1" rx="21" ry="21" width="0" height="0"/></svg>
+        <span class="in">
+          <span class="bgr-blatt" aria-hidden="true"><i></i><i></i><i>XLSX</i></span>
+          <span class="t1" id="bgrAblT1">ClearQuest-Export hierher ziehen</span>
+          <span class="t2" id="bgrAblT2">.xlsx · .xls · .csv — oder klicken zum Wählen</span>
+        </span>
+      </div>
+      <p class="bgr-fehler" id="bgrFehler" aria-live="assertive"></p>
+      <div class="bgr-wege">
+        <button type="button" class="bgr-weg haupt" id="bgrNeu" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span><b>Quelldatei neu holen</b><small id="bgrNeuInfo"></small></span></button>
+        <button type="button" class="bgr-weg neben" id="bgrWaehlen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span><b id="bgrWaehlenT">Datei suchen</b><small id="bgrWaehlenInfo">Excel- oder CSV-Export aus ClearQuest</small></span></button>
+      </div>
+      <div class="bgr-unten"><button type="button" class="bgr-link" id="bgrOhne"></button><span class="bgr-liz" id="bgrLiz"></span></div>
+    </div>
+
+    <div class="bgr-s" data-s="3">
+      <div class="bgr-beleg"><span class="bgr-blatt" aria-hidden="true"><i></i><i></i><i id="bgrEnd">XLSX</i></span>
+        <span><b id="bgrDatei"></b><small id="bgrDateiInfo"></small></span><span class="ok">✓ abgelegt</span></div>
+      <button type="button" class="bgr-los" data-bgr="zu">Zum Arbeitsplatz →</button>
+      <div class="bgr-fuss">Der KapazitätenPlaner liest die Datei beim nächsten Öffnen ein.</div>
+    </div>
+  </div>`;
+    document.body.appendChild(el);
+
+    el.addEventListener('click', e => { if (e.target.closest('[data-bgr="zu"]')) schliessen(); });
+    $b('#bgrNameForm').addEventListener('submit', e => { e.preventDefault(); nameSetzen($b('#bgrName').value); });
+    $b('#bgrChips').addEventListener('click', e => { const c = e.target.closest('[data-n]'); if (c) { $b('#bgrName').value = c.dataset.n; nameSetzen(c.dataset.n); } });
+    const abl = $b('#bgrAblage');
+    abl.addEventListener('click', () => waehlen());
+    abl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); waehlen(); } });
+    $b('#bgrNeu').addEventListener('click', () => { fehler(''); WBPlan.neu(); });
+    $b('#bgrWaehlen').addEventListener('click', () => waehlen());
+    $b('#bgrOhne').addEventListener('click', () => {
+      if (echteDaten()) { schliessen(); return; }
+      sagen('Gut, schau dich um.', 'Ich zeige dir Beispieldaten – nichts davon wird gespeichert. Deine Planungsdatei reichst du jederzeit oben rechts nach.');
+      setTimeout(schliessen, ruhig ? 600 : 2600);
+    });
+
+    /* Ziehen: das ganze Fenster nimmt die Datei an, solange Schritt 2 offen ist. */
+    let tiefe = 0;
+    el.addEventListener('dragenter', e => { if (schritt !== 2) return; e.preventDefault(); tiefe++; lauschen(true, e); });
+    el.addEventListener('dragover', e => { if (schritt !== 2) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+    el.addEventListener('dragleave', () => { if (schritt !== 2) return; if (--tiefe <= 0) { tiefe = 0; lauschen(false); } });
+    el.addEventListener('drop', e => {
+      if (schritt !== 2) return; e.preventDefault(); tiefe = 0; lauschen(false);
+      const it = e.dataTransfer.items && e.dataTransfer.items[0], f = e.dataTransfer.files && e.dataTransfer.files[0];
+      /* Chrome/Edge geben einen Datei-Griff mit – dann geht später „Neu einlesen“ ohne Auswahl. */
+      const griff = it && it.kind === 'file' && it.getAsFileSystemHandle ? it.getAsFileSystemHandle().catch(() => null) : Promise.resolve(null);
+      if (!f) return;
+      griff.then(g => ablegen(f, g && g.kind === 'file' ? g : null));
+    });
+    addEventListener('wb-planungsdatei', e => { if (!el.hidden && schritt === 2) fertig(e.detail); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !el.hidden && !document.querySelector('dialog[open]')) { e.preventDefault(); schliessen(); } });
+    addEventListener('pointermove', e => { if (el.hidden || ruhig) return; const p = $b('.bgr-p'), r = p.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(14, d / 20);
+      p.style.setProperty('--bx', dx / d * k + 'px'); p.style.setProperty('--by', dy / d * k + 'px'); });
+    const rand = () => { const r = abl.getBoundingClientRect(), q = $b('svg.rand rect'); if (r.width) { q.setAttribute('width', r.width - 2); q.setAttribute('height', r.height - 2); } };
+    new ResizeObserver(rand).observe(abl);
+  }
+
+  function sagen(t, leise){
+    const s = $b('#bgrSagt'), l = $b('#bgrLeise');
+    clearTimeout(tippT); l.innerHTML = leise;
+    if (ruhig) { s.textContent = t; l.style.opacity = 1; return; }
+    l.style.opacity = 0; el.classList.add('spricht'); let i = 0;
+    (function tipp(){ s.innerHTML = h(t.slice(0, i)) + '<span class="c"></span>'; if (i++ < t.length) tippT = setTimeout(tipp, 38);
+      else { tippT = setTimeout(() => { s.textContent = t; }, 1400); el.classList.remove('spricht'); l.style.opacity = 1; } })();
+  }
+  function zu(n){
+    schritt = n;
+    el.querySelectorAll('.bgr-s').forEach(s => s.classList.toggle('an', +s.dataset.s === n));
+    el.querySelectorAll('.bgr-punkte i').forEach((p, i) => p.classList.toggle('an', i < n));
+    el.classList.toggle('fertig', n === 3);
+  }
+  function fehler(t){ $b('#bgrFehler').textContent = t || ''; $b('#bgrAblage').classList.toggle('fe', !!t); }
+  function lauschen(an, e){
+    $b('#bgrAblage').classList.toggle('ueber', an); el.classList.toggle('lauscht', an);
+    let nm = ''; try { const it = e && e.dataTransfer && e.dataTransfer.items; if (it && it.length > 1) nm = it.length + ' Dateien – ich nehme die erste'; } catch (x) {}
+    $b('#bgrAblT1').textContent = an ? 'Loslassen – ich nehme sie.' : 'ClearQuest-Export hierher ziehen';
+    $b('#bgrAblT2').textContent = an ? (nm || 'Excel oder CSV') : '.xlsx · .xls · .csv — oder klicken zum Wählen';
+  }
+
+  /* Schritt 1 */
+  function schritt1(){
+    const k = kennt();
+    $b('#bgrChips').innerHTML = (k.zuletzt ? `<button type="button" class="bgr-chip zl" data-n="${h(k.zuletzt)}"><span class="z">ZULETZT</span>${h(k.zuletzt)}</button>` : '')
+      + k.leute.map(n => `<button type="button" class="bgr-chip" data-n="${h(n)}">${h(n)}</button>`).join('');
+    $b('#bgrName').value = '';
+    zu(1);
+    sagen(gruss(), 'Ich bin dein Arbeitsplatz. <b>Wer sitzt heute hier?</b>');
+    setTimeout(() => { try { $b('#bgrName').focus({ preventScroll:true }); } catch (e) {} }, 350);
+  }
+  function nameSetzen(roh){
+    const n = String(roh || '').replace(/\s+/g, ' ').trim();
+    if (!n) { $b('#bgrName').focus(); return; }
+    name = n;
+    try { localStorage.setItem(LS_ICH, JSON.stringify({ n, seit:new Date().toISOString() }));
+      localStorage.setItem('ptool_login_tag', JSON.stringify({ n, tag:heute() })); } catch (e) {}
+    try { window.dispatchEvent(new StorageEvent('storage', { key:'ptool_login_tag' })); } catch (e) {}
+    schritt2();
+  }
+
+  /* Schritt 2 */
+  async function schritt2(){
+    const m = WBPlan.meta() || {}, echt = echteDaten();
+    const neu = $b('#bgrNeu'); neu.hidden = !WBPlan.kannNeu;
+    if (WBPlan.kannNeu) $b('#bgrNeuInfo').textContent = [m.name, m.ordner ? m.ordner + '/' : '', m.geaendert ? 'Stand ' + wann(m.geaendert) : ''].filter(Boolean).join(' · ');
+    $b('#bgrWaehlenT').textContent = m.ordner ? 'Im Quellordner suchen' : 'Datei suchen';
+    $b('#bgrWaehlenInfo').textContent = m.ordner ? 'öffnet ' + m.ordner + '/ direkt' : m.name ? 'öffnet dort, wo ' + m.name + ' lag' : 'Excel- oder CSV-Export aus ClearQuest';
+    $b('#bgrOhne').textContent = echt ? (m.name ? 'Mit dem Stand von ' + (wann(Date.parse(m.geladen)) || 'zuletzt') + ' weiter' : 'Ohne neue Datei weiter') : 'Erst mal mit Beispieldaten umsehen';
+    fehler(''); zu(2);
+    const vor = name.split(' ')[0];
+    sagen('Schön, dich zu sehen, ' + vor + '.', 'Womit arbeiten wir heute? Gib mir die <b>Planungsdatei</b> – ich reiche sie an alle Werkzeuge weiter.');
+    let liz = null; try { liz = await APKern.lizenzLesen(); } catch (e) {}
+    const p = liz && liz.p, vorbei = !!(p && p.b && heute() > p.b && p.m === 'miete');
+    $b('#bgrLiz').innerHTML = p && !vorbei ? `Lizenz <span class="ok">✓ ${p.b ? 'bis ' + h(APKern.tagDe(p.b)) : 'gültig'}</span>`
+      : `<button type="button" class="bgr-link" id="bgrLizBtn">${vorbei ? 'Lizenz abgelaufen – erneuern' : 'Lizenzschlüssel eintragen'}</button>`;
+    const lb = $b('#bgrLizBtn'); if (lb) lb.onclick = () => { try { APKern.lizenzSeite(); } catch (e) {} };
+  }
+  function waehlen(){ fehler(''); WBPlan.laden(); }
+  async function ablegen(f, griff){
+    try { await WBPlan.ablegen(f, griff); } catch (e) { fehler('Ablegen ging nicht: ' + (e.message || e.name)); return; }
+    if (WBPlan.fehler) { fehler(WBPlan.fehler); sagen('Hm, die passt nicht.', 'Ich brauche den <b>Excel- oder CSV-Export</b> aus ClearQuest. Versuch es noch einmal.'); }
+  }
+  /* Aufgerufen über das Ereignis aus WBPlan – egal wie die Datei kam */
+  function fertig(m){
+    fertigDatei = m || WBPlan.meta() || {};
+    $b('#bgrDatei').textContent = fertigDatei.name || 'Planungsdatei';
+    $b('#bgrEnd').textContent = endung(fertigDatei.name);
+    $b('#bgrDateiInfo').textContent = [fertigDatei.geaendert ? 'Stand ' + wann(fertigDatei.geaendert) : '', groesse(fertigDatei.groesse)].filter(Boolean).join(' · ');
+    zu(3);
+    sagen('Hab sie. Alles bereit.', 'Deine Issues, Wochen und Zeiten stehen gleich im Dashboard.');
+    setTimeout(() => { const b = $b('.bgr-los'); try { b.focus({ preventScroll:true }); } catch (e) {} }, 300);
+  }
+
+  function zeigen(){
+    if (!el) bauen();
+    vorher = document.activeElement;
+    el.classList.remove('zu'); el.hidden = false; document.documentElement.classList.add('bgr-offen');
+    schritt1();
+  }
+  function schliessen(){
+    if (!el || el.hidden) return;
+    try { localStorage.setItem(LS_TAG, heute()); } catch (e) {}
+    clearTimeout(tippT); el.classList.add('zu');
+    setTimeout(() => { el.hidden = true; el.classList.remove('zu'); document.documentElement.classList.remove('bgr-offen');
+      fertigDatei = null; try { vorher && vorher.focus && vorher.focus({ preventScroll:true }); } catch (e) {} }, ruhig ? 0 : 800);
+  }
+  function faellig(){
+    if (window.top !== window) return false;
+    if (/[?&]ohne-begruessung\b/.test(location.search)) return false;
+    try { if (localStorage.getItem(LS_AUS) === '1') return false; return localStorage.getItem(LS_TAG) !== heute(); } catch (e) { return false; }
+  }
+  /* Einstellungen → Begrüßung */
+  function einstellungen(){
+    const sw = document.getElementById('bgrAn'), jetzt = document.getElementById('bgrJetzt'); if (!sw) return;
+    try { sw.checked = localStorage.getItem(LS_AUS) !== '1'; } catch (e) {}
+    sw.addEventListener('change', () => { try { sw.checked ? localStorage.removeItem(LS_AUS) : localStorage.setItem(LS_AUS, '1'); } catch (e) {} });
+    jetzt.addEventListener('click', () => { const p = document.getElementById('ansPanel'), b = document.getElementById('ansBtn');
+      if (p && !p.hidden && b) b.click(); zeigen(); });
+  }
+  window.APBegruessung = { zeigen, schliessen };
+  function start(){ einstellungen(); if (faellig()) zeigen(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once:true }); else start();
+})();
+</script>
 </body>
 </html>
