@@ -8558,6 +8558,18 @@ html[data-theme="light"] .mg-leiste{background:rgba(255,255,255,.94);color:var(-
 @media (max-width:640px){.mg-leiste{right:16px;left:16px;bottom:86px}}
 /* Begleiter aus Licht: eine Leinwand über allem, fängt keine Klicks */
 .bgr-licht{position:fixed;inset:0;z-index:2147483601;pointer-events:none}
+/* Getragenes Dateiblatt (seit 19.12.2026) */
+.bgr-trag{position:fixed;z-index:2147483600;width:54px;height:66px;pointer-events:none;transform-origin:50% 50%}
+.bgr-trag .bgr-blatt{position:absolute;inset:0;width:54px;height:66px}
+.bgr-trag .scan{position:absolute;left:4px;right:4px;top:6px;height:2px;border-radius:2px;background:var(--amber);box-shadow:0 0 10px var(--amber);opacity:0}
+.bgr-trag.liest .scan{animation:bgrScan .9s ease-in-out infinite}
+.bgr-trag.liest .bgr-blatt i:nth-child(3){animation:bgrLeuchten .9s ease-in-out infinite}
+@keyframes bgrScan{0%{opacity:0;transform:translateY(0)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(52px)}}
+@keyframes bgrLeuchten{50%{box-shadow:0 0 18px rgba(242,179,61,.45)}}
+.bgr.liest-ein .bgr-s.an{opacity:0;pointer-events:none;transition:opacity .3s}
+.bgr-beleg.wartet .bgr-blatt{visibility:hidden}
+#pdDateiLaden.bgr-angekommen{animation:bgrAngekommen 1.2s var(--kurve)}
+@keyframes bgrAngekommen{0%{box-shadow:0 0 0 0 rgba(242,179,61,.7)}40%{box-shadow:0 0 0 10px rgba(242,179,61,.18);border-color:var(--amber)}100%{box-shadow:0 0 0 0 rgba(242,179,61,0)}}
 .bgr .bgr-p{width:220px;height:96px;margin:10px 0 26px}
 .mg-blase{position:fixed;z-index:2147483300;width:min(320px,calc(100vw - 28px));padding:12px 14px 12px;border-radius:16px;
   border:1px solid rgba(242,179,61,.55);background:rgba(10,14,20,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
@@ -8773,14 +8785,30 @@ html[data-theme="light"] .mg-blase{background:rgba(255,255,255,.96)}
     $b('#bgrNameForm').addEventListener('submit', e => { e.preventDefault(); nameSetzen($b('#bgrName').value); });
     $b('#bgrChips').addEventListener('click', e => { const c = e.target.closest('[data-n]'); if (c) { $b('#bgrName').value = c.dataset.n; nameSetzen(c.dataset.n); } });
     const abl = $b('#bgrAblage');
-    abl.addEventListener('click', () => waehlen());
+    abl.addEventListener('click', () => { quelleEl = abl; waehlen(); });
     abl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); waehlen(); } });
-    $b('#bgrNeu').addEventListener('click', () => { fehler(''); WBPlan.neu(); });
-    $b('#bgrWaehlen').addEventListener('click', () => waehlen());
+    $b('#bgrNeu').addEventListener('click', () => { quelleEl = $b('#bgrNeu'); fehler(''); WBPlan.neu(); });
+    $b('#bgrWaehlen').addEventListener('click', () => { quelleEl = $b('#bgrWaehlen'); waehlen(); });
     $b('#bgrWer').addEventListener('click', () => schritt1(true));
     $b('#bgrOhneK').addEventListener('click', () => morgen());
     $b('#bgrOhne').addEventListener('click', () => morgen());
-    $b('#bgrLos').addEventListener('click', () => { mgSetzen(m => { m.aktiv = true; }); schliessen(true); setTimeout(fuehren, ruhig ? 0 : 700); });
+    $b('#bgrLos').addEventListener('click', () => {
+      mgSetzen(m => { m.aktiv = true; });
+      const beleg = $b('#bgrBeleg'), b = !beleg.hidden && rechteck(beleg.querySelector('.bgr-blatt'));
+      if (ruhig || !b) { schliessen(true); setTimeout(fuehren, ruhig ? 0 : 700); return; }
+      /* Das Licht trägt die Datei zum Knopf „Planungsdatei laden“ */
+      clearTimeout(tragT); blattAuf(b, endung(fertigDatei && fertigDatei.name), 36 / 54); beleg.classList.add('wartet');
+      Licht.setze('tragen', trag);
+      schliessen(true);
+      tragT = setTimeout(() => {
+        const knopf = document.getElementById('pdDateiLaden'), z = rechteck(knopf);
+        if (!z) { blattWeg(); fuehren(); return; }
+        tragNach(z, 1000, .3);
+        tragT = setTimeout(() => { trag && (trag.style.opacity = '0'); knopf.classList.add('bgr-angekommen');
+          setTimeout(() => { knopf.classList.remove('bgr-angekommen'); blattWeg(); }, 1300);
+          setTimeout(fuehren, 350); }, 1000);
+      }, 350);
+    });
 
     /* Ziehen: das ganze Fenster nimmt die Datei an, solange Schritt 2 offen ist. */
     let tiefe = 0;
@@ -8788,7 +8816,7 @@ html[data-theme="light"] .mg-blase{background:rgba(255,255,255,.96)}
     el.addEventListener('dragover', e => { if (schritt !== 2) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
     el.addEventListener('dragleave', () => { if (schritt !== 2) return; if (--tiefe <= 0) { tiefe = 0; lauschen(false); } });
     el.addEventListener('drop', e => {
-      if (schritt !== 2) return; e.preventDefault(); tiefe = 0; lauschen(false);
+      if (schritt !== 2) return; e.preventDefault(); tiefe = 0; quelleEl = el.classList.contains('bgr-kompakt') ? null : abl; lauschen(false);
       const it = e.dataTransfer.items && e.dataTransfer.items[0], f = e.dataTransfer.files && e.dataTransfer.files[0];
       /* Chrome/Edge geben einen Datei-Griff mit – dann geht später „Neu einlesen“ ohne Auswahl. */
       const griff = it && it.kind === 'file' && it.getAsFileSystemHandle ? it.getAsFileSystemHandle().catch(() => null) : Promise.resolve(null);
@@ -8892,10 +8920,44 @@ html[data-theme="light"] .mg-blase{background:rgba(255,255,255,.96)}
     $b('#bgrDatei').textContent = fertigDatei.name || 'Planungsdatei';
     $b('#bgrEnd').textContent = endung(fertigDatei.name);
     $b('#bgrDateiInfo').textContent = [fertigDatei.geaendert ? 'Stand ' + wann(fertigDatei.geaendert) : '', groesse(fertigDatei.groesse)].filter(Boolean).join(' · ');
-    $b('#bgrBeleg').hidden = false;
-    Licht.setze('freut', $b('.bgr-p'));
-    morgen(true);
+    /* Seit 19.12.2026 (Maik): Das Licht nimmt das Dateiblatt auf, umkreist es beim Einlesen
+       und legt es in den Beleg; bei „Los geht's“ trägt es das Blatt zum Knopf „Planungsdatei laden“. */
+    if (ruhig) { $b('#bgrBeleg').hidden = false; morgen(true); return; }
+    const q = rechteck(quelleEl) || rechteck($b('.bgr-p'));
+    blattAuf(q, endung(fertigDatei.name), 1); trag.classList.add('liest');
+    el.classList.add('liest-ein');
+    sagen('Ich lese sie ein …', h(fertigDatei.name || 'Planungsdatei') + (fertigDatei.groesse ? ' · ' + groesse(fertigDatei.groesse) : ''));
+    Licht.setze('kreisen', trag);   /* nach sagen(): beim Einlesen kreist es ums Blatt statt mitzuschreiben */
+    clearTimeout(tragT);
+    tragT = setTimeout(() => {
+      el.classList.remove('liest-ein'); trag.classList.remove('liest');
+      const beleg = $b('#bgrBeleg'); beleg.hidden = false; beleg.classList.add('wartet');
+      morgen(true);
+      requestAnimationFrame(() => {
+        tragNach(rechteck(beleg.querySelector('.bgr-blatt')), 750, 36 / 54);
+        Licht.setze('freut', trag);
+        tragT = setTimeout(() => { beleg.classList.remove('wartet'); blattWeg(); Licht.setze('schweben', $b('.bgr-p')); }, 780);
+      });
+    }, 1900);
   }
+  /* Das getragene Blatt: frei über allem, unter dem Licht */
+  let trag = null, tragT = 0, quelleEl = null;
+  const rechteck = e => { try { const r = e && e.getBoundingClientRect(); return r && (r.width || r.height) ? r : null; } catch (x) { return null; } };
+  function blattAuf(r, ext, sk){
+    blattWeg();
+    trag = document.createElement('div'); trag.className = 'bgr-trag'; trag.setAttribute('aria-hidden', 'true');
+    trag.innerHTML = '<span class="bgr-blatt"><i></i><i></i><i>' + h(ext) + '</i></span><span class="scan"></span>';
+    const cx = r ? r.left + r.width / 2 : innerWidth / 2, cy = r ? r.top + r.height / 2 : innerHeight / 2;
+    trag.style.left = cx - 27 + 'px'; trag.style.top = cy - 33 + 'px'; trag.style.transform = 'scale(' + (sk || 1) + ')';
+    document.body.appendChild(trag);
+    return trag;
+  }
+  function tragNach(r, ms, sk){
+    if (!trag || !r) return;
+    trag.style.transition = `left ${ms}ms var(--kurve),top ${ms}ms var(--kurve),transform ${ms}ms var(--kurve),opacity ${ms}ms`;
+    trag.style.left = r.left + r.width / 2 - 27 + 'px'; trag.style.top = r.top + r.height / 2 - 33 + 'px'; trag.style.transform = 'scale(' + sk + ')';
+  }
+  function blattWeg(){ if (trag) { trag.remove(); trag = null; } }
 
   /* Schritt 3 – Übergabe an den Morgen */
   function mgListe(L, klein){
@@ -8944,6 +9006,7 @@ html[data-theme="light"] .mg-blase{background:rgba(255,255,255,.96)}
       if (modus === 'schreiben') return { x:r.left + Math.min(1, fort) * r.width + 6, y:r.bottom + 4 + Math.sin(t * 9) * 1.5 };
       if (modus === 'kreisen') { const rx = r.width / 2 + 16, ry = r.height / 2 + 16, w = t * 1.05; return { x:cx + Math.cos(w) * rx, y:cy + Math.sin(w) * ry }; }
       if (modus === 'ruhe') return { x:cx + Math.sin(t * .5) * 2, y:cy + Math.cos(t * .4) * 3 };
+      if (modus === 'tragen') return { x:r.right - 2, y:r.top + 4 };
       if (modus === 'freut') { const u = Math.min(1, (t - freutAb) / 1.4), w = u * Math.PI * 2; if (u >= 1) modus = 'schweben';
         return { x:cx + Math.sin(w) * 46, y:cy - 10 - (1 - Math.cos(w)) * 30 }; }
       return { x:cx + Math.sin(t * .62) * 34, y:cy + Math.sin(t * 1.24) * 12 };   /* schweben: liegende Acht, langsam */
@@ -8954,8 +9017,9 @@ html[data-theme="light"] .mg-blase{background:rgba(255,255,255,.96)}
       alpha += (z - alpha) * .06;
       const s = soll(t);
       if (!pos || ruhig) pos = { x:s.x, y:s.y };
-      else { const k = modus === 'schreiben' ? .22 : modus === 'kreisen' || modus === 'freut' ? .12 : .045; pos.x += (s.x - pos.x) * k; pos.y += (s.y - pos.y) * k; }
-      spur.push([pos.x, pos.y]); if (spur.length > (modus === 'ruhe' ? 6 : 34)) spur.splice(0, spur.length - (modus === 'ruhe' ? 6 : 34));
+      else { const k = modus === 'tragen' ? .35 : modus === 'schreiben' ? .22 : modus === 'kreisen' || modus === 'freut' ? .12 : .045; pos.x += (s.x - pos.x) * k; pos.y += (s.y - pos.y) * k; }
+      const lang = modus === 'ruhe' ? 6 : modus === 'tragen' ? 12 : 34;
+      spur.push([pos.x, pos.y]); if (spur.length > lang) spur.splice(0, spur.length - lang);
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
       if (alpha > .01) {
         x.lineCap = 'round';
