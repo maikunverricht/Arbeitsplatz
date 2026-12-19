@@ -8541,7 +8541,7 @@ html.bgr-offen,html.bgr-offen body{overflow:hidden}
 .bgr-zw:hover{border-color:rgba(99,217,196,.45)}
 .bgr-zw[hidden]{display:none}
 .bgr-leise{min-height:1.5em}
-.mg-leiste{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:10px;max-width:min(560px,calc(100vw - 32px));
+.mg-leiste{position:fixed;right:72px;bottom:74px;z-index:2147483000;display:flex;align-items:center;gap:10px;max-width:min(520px,calc(100vw - 32px));
   padding:7px 8px 7px 14px;border-radius:999px;border:1px solid rgba(242,179,61,.5);background:rgba(10,14,20,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   box-shadow:0 12px 34px -12px rgba(0,0,0,.6);font:13px var(--display);color:var(--text-2);animation:bgrAuf .5s var(--kurve)}
 .mg-leiste[hidden]{display:none}
@@ -8555,6 +8555,7 @@ html.bgr-offen,html.bgr-offen body{overflow:hidden}
 .mg-leiste .mg-x{flex:none;border:0;background:none;color:var(--text-3);cursor:pointer;font-size:12px;padding:4px 6px}
 .mg-leiste.ok{border-color:rgba(91,211,154,.6)}
 html[data-theme="light"] .mg-leiste{background:rgba(255,255,255,.94);color:var(--text-2)}
+@media (max-width:640px){.mg-leiste{right:16px;left:16px;bottom:86px}}
 /* Begleiter aus Licht: eine Leinwand über allem, fängt keine Klicks */
 .bgr-licht{position:fixed;inset:0;z-index:2147483601;pointer-events:none}
 .bgr .bgr-p{width:220px;height:96px;margin:10px 0 26px}
