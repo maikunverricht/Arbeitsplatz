@@ -8555,6 +8555,26 @@ html.bgr-offen,html.bgr-offen body{overflow:hidden}
 .mg-leiste .mg-x{flex:none;border:0;background:none;color:var(--text-3);cursor:pointer;font-size:12px;padding:4px 6px}
 .mg-leiste.ok{border-color:rgba(91,211,154,.6)}
 html[data-theme="light"] .mg-leiste{background:rgba(255,255,255,.94);color:var(--text-2)}
+/* Begleiter aus Licht: eine Leinwand über allem, fängt keine Klicks */
+.bgr-licht{position:fixed;inset:0;z-index:2147483601;pointer-events:none}
+.bgr .bgr-p{width:220px;height:96px;margin:10px 0 26px}
+.mg-blase{position:fixed;z-index:2147483300;width:min(320px,calc(100vw - 28px));padding:12px 14px 12px;border-radius:16px;
+  border:1px solid rgba(242,179,61,.55);background:rgba(10,14,20,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:0 18px 44px -14px rgba(0,0,0,.7),0 0 0 6px rgba(242,179,61,.06);color:var(--text);font-family:var(--display);animation:bgrAuf .45s var(--kurve)}
+.mg-blase[hidden]{display:none}
+.mg-blase.ok{border-color:rgba(91,211,154,.6)}
+.mg-bk{display:flex;align-items:center;gap:8px;font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.mg-blase.ok .mg-bk{color:#5BD39A}
+.mg-bk b{color:inherit}
+.mg-bx{margin-left:auto;border:0;background:none;color:var(--text-3);cursor:pointer;font-size:12px;padding:2px 4px}
+.mg-bt{display:block;font-size:17px;font-weight:650;letter-spacing:-.01em;margin:6px 0 4px}
+.mg-bu{margin:0;color:var(--text-2);font-size:13.5px;line-height:1.45}
+.mg-bn{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.mg-bn button{border:1px solid var(--line-strong);background:var(--glass);color:var(--text);border-radius:999px;font:500 12.5px var(--display);padding:7px 12px;cursor:pointer}
+.mg-bn button:hover{border-color:rgba(99,217,196,.45)}
+.mg-bn button[hidden]{display:none}
+.mg-bn .mg-bh{background:var(--amber);border-color:var(--amber);color:var(--ink);font-weight:700}
+html[data-theme="light"] .mg-blase{background:rgba(255,255,255,.96)}
 @media (max-width:640px){
   .bgr{padding-top:60px}
   .bgr-kopf .bgr-marke span,.bgr-punkte{display:none}
@@ -8596,7 +8616,7 @@ html[data-theme="light"] .mg-leiste{background:rgba(255,255,255,.94);color:var(-
   /* Werkzeug öffnen; ist es gesperrt oder fehlt es, wenigstens zum Dashboard */
   const geh = id => { const k = K(); if (!(k.oeffnen && k.oeffnen(id)) && k.dashboard) k.dashboard(); };
 
-  let el, leiste, schritt = 0, name = '', tippT = 0, fertigDatei = null, vorher = null, fuehrend = false;
+  let el, leiste, schritt = 0, name = '', tippT = 0, fertigDatei = null, vorher = null;
   const $b = s => el.querySelector(s);
 
   function echteDaten(){ try { return !!(window.APBeispiel && !APBeispiel.an()); } catch (e) { return true; } }
@@ -8612,6 +8632,7 @@ html[data-theme="light"] .mg-leiste{background:rgba(255,255,255,.94);color:var(-
   /* ───── Der Morgen: Punkte, die der Arbeitsplatz selbst zusammenstellt ───── */
   function mg(){ const m = lies(LS_MG, null); return m && m.tag === heute() ? m : { tag:heute(), fertig:[], aus:[], aktiv:false, jetzt:'' }; }
   function mgSetzen(f){ const m = mg(); f(m); schreib(LS_MG, m); leisteZeigen(); return m; }
+  function mgStill(f){ const m = mg(); f(m); schreib(LS_MG, m); return m; }
   function letzterArbeitstag(){ const d = new Date(); do { d.setDate(d.getDate() - 1); } while (d.getDay() === 0 || d.getDay() === 6); return d; }
   function ich(){ const i = lies(LS_ICH, null); return name || (i && i.n) || ''; }
   function gebucht(tag){
@@ -8695,11 +8716,11 @@ html[data-theme="light"] .mg-leiste{background:rgba(255,255,255,.94);color:var(-
     el.innerHTML = `
   <div class="bgr-kopf">
     <span class="bgr-marke"><svg viewBox="15 5 90 102" aria-hidden="true"><path d="M26,16 V62 A34,34 0 0 0 94,62 V16" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round"/><circle cx="60" cy="64" r="18.5" fill="#F2B33D"/></svg><span>Arbeitsplatz</span></span>
-    <span class="bgr-punkte" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="bgr-punkte" aria-hidden="true"><i></i><i></i><i></i></span>
     <button type="button" class="bgr-weg-x" data-bgr="zu" title="Begrüßung schließen (Esc)">Überspringen ✕</button>
   </div>
   <div class="bgr-mitte">
-    <div class="bgr-p" aria-hidden="true"><span class="r"></span><span class="r"></span><span class="r"></span><span class="o"></span><span class="k"></span><span class="b"></span></div>
+    <div class="bgr-p" aria-hidden="true"></div>
     <h1 class="bgr-sagt" id="bgrSagt" aria-live="polite"></h1>
     <p class="bgr-leise" id="bgrLeise"></p>
 
@@ -8744,15 +8765,6 @@ html[data-theme="light"] .mg-leiste{background:rgba(255,255,255,.94);color:var(-
       <button type="button" class="bgr-link bgr-ohne-mg" data-bgr="zu">Heute ohne Liste zum Arbeitsplatz</button>
     </div>
 
-    <div class="bgr-s" data-s="4">
-      <div class="bgr-tun">
-        <button type="button" class="bgr-los" id="bgrTun">Öffnen →</button>
-        <button type="button" class="bgr-zw" id="bgrOk">Erledigt ✓</button>
-        <button type="button" class="bgr-zw" id="bgrSpaeter">Überspringen</button>
-      </div>
-      <ol class="bgr-mg klein" id="bgrMgK"></ol>
-      <button type="button" class="bgr-link bgr-ohne-mg" id="bgrMgEnde">Liste für heute beenden</button>
-    </div>
   </div>`;
     document.body.appendChild(el);
 
@@ -8767,12 +8779,7 @@ html[data-theme="light"] .mg-leiste{background:rgba(255,255,255,.94);color:var(-
     $b('#bgrWer').addEventListener('click', () => schritt1(true));
     $b('#bgrOhneK').addEventListener('click', () => morgen());
     $b('#bgrOhne').addEventListener('click', () => morgen());
-    $b('#bgrLos').addEventListener('click', () => { mgSetzen(m => { m.aktiv = true; }); fuehren(); });
-    $b('#bgrTun').addEventListener('click', () => { const p = aktuell(); if (!p) return; mgSetzen(m => { m.aktiv = true; m.jetzt = p.id; });
-      schliessen(true); setTimeout(() => { try { p.tun(); } catch (e) {} }, ruhig ? 0 : 450); });
-    $b('#bgrOk').addEventListener('click', () => { const p = aktuell(); if (!p) return; mgSetzen(m => { if (!m.fertig.includes(p.id)) m.fertig.push(p.id); }); fuehren(); });
-    $b('#bgrSpaeter').addEventListener('click', () => { const p = aktuell(); if (!p) return; mgSetzen(m => { if (!m.aus.includes(p.id)) m.aus.push(p.id); }); fuehren(); });
-    $b('#bgrMgEnde').addEventListener('click', () => { mgSetzen(m => { m.aktiv = false; }); schliessen(); });
+    $b('#bgrLos').addEventListener('click', () => { mgSetzen(m => { m.aktiv = true; }); schliessen(true); setTimeout(fuehren, ruhig ? 0 : 700); });
 
     /* Ziehen: das ganze Fenster nimmt die Datei an, solange Schritt 2 offen ist. */
     let tiefe = 0;
@@ -8788,7 +8795,7 @@ html[data-theme="light"] .mg-leiste{background:rgba(255,255,255,.94);color:var(-
       griff.then(g => ablegen(f, g && g.kind === 'file' ? g : null));
     });
     addEventListener('wb-planungsdatei', e => { if (!el.hidden && schritt === 2) fertig(e.detail); });
-    addEventListener('keydown', e => { if (e.key === 'Escape' && !el.hidden && !document.querySelector('dialog[open]')) { e.preventDefault(); schliessen(fuehrend); } });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !el.hidden && !document.querySelector('dialog[open]')) { e.preventDefault(); schliessen(); } });
     addEventListener('pointermove', e => { if (el.hidden || ruhig) return; const p = $b('.bgr-p'), r = p.getBoundingClientRect();
       const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(14, d / 20);
       p.style.setProperty('--bx', dx / d * k + 'px'); p.style.setProperty('--by', dy / d * k + 'px'); });
@@ -8801,8 +8808,12 @@ html[data-theme="light"] .mg-leiste{background:rgba(255,255,255,.94);color:var(-
     clearTimeout(tippT); l.innerHTML = leise;
     if (ruhig) { s.textContent = t; l.style.opacity = 1; return; }
     l.style.opacity = 0; el.classList.add('spricht'); let i = 0;
-    (function tipp(){ s.innerHTML = h(t.slice(0, i)) + '<span class="c"></span>'; if (i++ < t.length) tippT = setTimeout(tipp, 34);
-      else { tippT = setTimeout(() => { s.textContent = t; }, 1400); el.classList.remove('spricht'); l.style.opacity = 1; } })();
+    /* Das Licht schreibt mit: es läuft mit der Schreibmarke unter der Zeile */
+    Licht.setze('schreiben', () => s.querySelector('.c') || s, 0);
+    (function tipp(){ s.innerHTML = h(t.slice(0, i)) + '<span class="c"></span>';
+      if (i++ < t.length) tippT = setTimeout(tipp, 34);
+      else { tippT = setTimeout(() => { s.textContent = t; }, 1400); el.classList.remove('spricht'); l.style.opacity = 1;
+        setTimeout(() => { if (schritt && !el.hidden && Licht.modus === 'schreiben') Licht.setze('schweben', $b('.bgr-p')); }, 500); } })();
   }
   function zu(n){
     schritt = n;
@@ -8813,6 +8824,7 @@ html[data-theme="light"] .mg-leiste{background:rgba(255,255,255,.94);color:var(-
   function fehler(t){ $b('#bgrFehler').textContent = t || ''; $b('#bgrAblage').classList.toggle('fe', !!t); }
   function lauschen(an, e){
     $b('#bgrAblage').classList.toggle('ueber', an); el.classList.toggle('lauscht', an);
+    Licht.setze(an ? 'kreisen' : 'schweben', an ? $b('#bgrAblage') : $b('.bgr-p'));
     let nm = ''; try { const it = e && e.dataTransfer && e.dataTransfer.items; if (it && it.length > 1) nm = it.length + ' Dateien – ich nehme die erste'; } catch (x) {}
     $b('#bgrAblT1').textContent = an ? 'Loslassen – ich nehme sie.' : 'ClearQuest-Export hierher ziehen';
     $b('#bgrAblT2').textContent = an ? (nm || 'Excel oder CSV') : '.xlsx · .xls · .csv — oder klicken zum Wählen';
@@ -8880,6 +8892,7 @@ html[data-theme="light"] .mg-leiste{background:rgba(255,255,255,.94);color:var(-
     $b('#bgrEnd').textContent = endung(fertigDatei.name);
     $b('#bgrDateiInfo').textContent = [fertigDatei.geaendert ? 'Stand ' + wann(fertigDatei.geaendert) : '', groesse(fertigDatei.groesse)].filter(Boolean).join(' · ');
     $b('#bgrBeleg').hidden = false;
+    Licht.setze('freut', $b('.bgr-p'));
     morgen(true);
   }
 
@@ -8908,75 +8921,193 @@ html[data-theme="light"] .mg-leiste{background:rgba(255,255,255,.94);color:var(-
     setTimeout(() => { try { los.focus({ preventScroll:true }); } catch (e) {} }, 300);
   }
 
-  /* Schritt 4 – ein Punkt nach dem anderen */
+  /* ───── Der Begleiter aus Licht (seit 19.12.2026, Maik) ─────
+     Ein helles Licht mit Schweif. Es schreibt die Begrüßung mit, fliegt zu dem, was dran ist,
+     umkreist es und wartet daneben. Während du arbeitest, glimmt es am Dock.
+     Modi: schweben (um einen Anker), schreiben (unter der Zeile mit), kreisen (um ein Ziel), ruhe (glimmt), freut (Looping), aus. */
+  const Licht = (() => {
+    let cv = null, x = null, W = 0, H = 0, dpr = 1, lauf = 0, modus = 'aus', ziel = null, fort = 0, freutAb = 0;
+    let pos = null, alpha = 0;
+    const spur = [];
+    function bauenL(){
+      cv = document.createElement('canvas'); cv.className = 'bgr-licht'; cv.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(cv); x = cv.getContext('2d');
+      const gr = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; };
+      addEventListener('resize', gr); gr();
+    }
+    const rect = z => { try { const e = typeof z === 'function' ? z() : z; if (!e) return null; const r = e.getBoundingClientRect(); return r.width || r.height ? r : null; } catch (e) { return null; } };
+    function soll(t){
+      const r = rect(ziel);
+      if (!r) return pos || { x:W / 2, y:H / 3 };
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      if (modus === 'schreiben') return { x:r.left + Math.min(1, fort) * r.width + 6, y:r.bottom + 4 + Math.sin(t * 9) * 1.5 };
+      if (modus === 'kreisen') { const rx = r.width / 2 + 16, ry = r.height / 2 + 16, w = t * 1.05; return { x:cx + Math.cos(w) * rx, y:cy + Math.sin(w) * ry }; }
+      if (modus === 'ruhe') return { x:cx + Math.sin(t * .5) * 2, y:cy + Math.cos(t * .4) * 3 };
+      if (modus === 'freut') { const u = Math.min(1, (t - freutAb) / 1.4), w = u * Math.PI * 2; if (u >= 1) modus = 'schweben';
+        return { x:cx + Math.sin(w) * 46, y:cy - 10 - (1 - Math.cos(w)) * 30 }; }
+      return { x:cx + Math.sin(t * .62) * 34, y:cy + Math.sin(t * 1.24) * 12 };   /* schweben: liegende Acht, langsam */
+    }
+    function bild(ms){
+      const t = ms / 1000;
+      const z = modus === 'aus' ? 0 : modus === 'ruhe' ? .45 + .25 * Math.sin(t * 1.6) : 1;
+      alpha += (z - alpha) * .06;
+      const s = soll(t);
+      if (!pos || ruhig) pos = { x:s.x, y:s.y };
+      else { const k = modus === 'schreiben' ? .22 : modus === 'kreisen' || modus === 'freut' ? .12 : .045; pos.x += (s.x - pos.x) * k; pos.y += (s.y - pos.y) * k; }
+      spur.push([pos.x, pos.y]); if (spur.length > (modus === 'ruhe' ? 6 : 34)) spur.splice(0, spur.length - (modus === 'ruhe' ? 6 : 34));
+      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+      if (alpha > .01) {
+        x.lineCap = 'round';
+        for (let i = 1; i < spur.length; i++) { const a = i / spur.length; x.strokeStyle = `rgba(242,179,61,${a * .5 * alpha})`; x.lineWidth = a * 3.6;
+          x.beginPath(); x.moveTo(spur[i - 1][0], spur[i - 1][1]); x.lineTo(spur[i][0], spur[i][1]); x.stroke(); }
+        const g = x.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, 20);
+        g.addColorStop(0, `rgba(255,246,218,${alpha})`); g.addColorStop(.22, `rgba(242,179,61,${.9 * alpha})`); g.addColorStop(1, 'rgba(242,179,61,0)');
+        x.fillStyle = g; x.beginPath(); x.arc(pos.x, pos.y, 20, 0, 7); x.fill();
+      }
+      blasePlatzieren();
+      if (modus === 'aus' && alpha < .01) { lauf = 0; x.clearRect(0, 0, W, H); spur.length = 0; return; }
+      lauf = requestAnimationFrame(bild);
+    }
+    function setze(m, z, f){
+      if (!cv) bauenL();
+      if (m === 'freut') freutAb = performance.now() / 1000;
+      if (z !== undefined) ziel = z; modus = m; if (f != null) fort = f;
+      if (!pos && ziel) { const r = rect(ziel); if (r) pos = { x:r.left + r.width / 2, y:r.top + r.height / 2 }; }
+      if (!lauf && m !== 'aus') lauf = requestAnimationFrame(bild);
+    }
+    return { setze, fort:f => { fort = f; }, get modus(){ return modus; } };
+  })();
+
+  /* Ruheplatz: am Ende des Docks (senkrecht links oder unten) */
+  const dockRuhe = () => { const d = document.getElementById('drow'); if (!d) return null; const r = d.getBoundingClientRect();
+    return { getBoundingClientRect:() => r.height > r.width ? { left:r.left, top:r.bottom + 8, width:r.width, height:14, right:r.right, bottom:r.bottom + 22 }
+      : { left:r.right + 8, top:r.top, width:14, height:r.height, right:r.right + 22, bottom:r.bottom } }; };
+
+  /* ───── Führen: eine Sprechblase am Ziel, ein Punkt nach dem anderen ───── */
+  let blase = null, blaseZiel = null, blaseP = '';
+  function blaseBauen(){
+    blase = document.createElement('div'); blase.className = 'mg-blase'; blase.hidden = true;
+    blase.setAttribute('role', 'dialog'); blase.setAttribute('aria-live', 'polite'); blase.setAttribute('aria-label', 'Guter Start');
+    blase.innerHTML = '<div class="mg-bk"><span class="mg-bz"></span><button type="button" class="mg-bx" title="Liste für heute beenden" aria-label="Liste für heute beenden">✕</button></div>'
+      + '<b class="mg-bt"></b><p class="mg-bu"></p>'
+      + '<div class="mg-bn"><button type="button" class="mg-bh" data-mg="tun"></button><button type="button" data-mg="ok">Erledigt ✓</button><button type="button" data-mg="aus">Überspringen</button></div>';
+    document.body.appendChild(blase);
+    blase.addEventListener('click', e => {
+      if (e.target.closest('.mg-bx')) { mgSetzen(m => { m.aktiv = false; }); blaseZu(); Licht.setze('aus'); return; }
+      const b = e.target.closest('[data-mg]'); if (!b) return;
+      const p = punkte().find(q => q.id === blaseP); if (!p) { fuehren(); return; }
+      if (b.dataset.mg === 'fertig') { mgSetzen(m => { m.aktiv = false; }); blaseZu(); Licht.setze('aus'); return; }
+      if (b.dataset.mg === 'ok') { mgStill(m => { if (!m.fertig.includes(p.id)) m.fertig.push(p.id); }); fuehren(); return; }
+      if (b.dataset.mg === 'aus') { mgStill(m => { if (!m.aus.includes(p.id)) m.aus.push(p.id); }); fuehren(); return; }
+      /* Öffnen: das Licht setzt sich ans Dock, die Leiste erinnert */
+      mgStill(m => { m.aktiv = true; m.jetzt = p.id; });
+      blaseZu(); try { p.tun(); } catch (x) {}
+      setTimeout(() => { Licht.setze('ruhe', dockRuhe()); leisteZeigen(); }, 300);
+    });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && blase && !blase.hidden) { blaseZu(); Licht.setze('ruhe', dockRuhe()); leisteZeigen(); } });
+  }
+  function blaseZu(){ if (blase) blase.hidden = true; blaseZiel = null; }
+  function blasePlatzieren(){
+    if (!blase || blase.hidden) return;
+    const r = blaseZiel && blaseZiel.getBoundingClientRect ? blaseZiel.getBoundingClientRect() : null;
+    const bw = blase.offsetWidth, bh = blase.offsetHeight, rand = 14;
+    let l, t;
+    if (!r || !(r.width || r.height)) { l = (innerWidth - bw) / 2; t = innerHeight - bh - 90; }
+    else if (blaseZiel.closest && blaseZiel.closest('#drow')) {                                                       /* Dock-Knopf: neben das Dock */
+      const d = blaseZiel.closest('#drow').getBoundingClientRect();
+      if (d.height > d.width) { l = d.right + 26; t = r.top + r.height / 2 - bh / 2; } else { l = r.left + r.width / 2 - bw / 2; t = d.top - bh - 26; } }
+    else if (r.bottom + bh + 30 < innerHeight) { l = r.left + r.width / 2 - bw / 2; t = r.bottom + 26; }               /* sonst darunter … */
+    else { l = r.left + r.width / 2 - bw / 2; t = r.top - bh - 26; }                                                     /* … oder darüber */
+    if (r && l + bw > innerWidth - rand && r.left - bw - 26 > rand) { l = r.left - bw - 26; t = r.top + r.height / 2 - bh / 2; }
+    blase.style.left = Math.max(rand, Math.min(innerWidth - bw - rand, l)) + 'px';
+    blase.style.top = Math.max(rand, Math.min(innerHeight - bh - rand, t)) + 'px';
+  }
+  const DOCK = { buchen:'zeiterfassung', befunde:'kapazitaetenplaner', bc:'kapazitaetenplaner', notizen:'notizbuch' };
+  function zielFuer(p){
+    const sichtbar = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth ? e : null; };
+    if (p.id === 'uhr') return sichtbar(document.querySelector('#pdFeld .wbz-mitte') || document.getElementById('pdFeld'));
+    if (p.id === 'tag') return sichtbar(document.querySelector('#s-produktiv .pd-wo'));
+    return sichtbar(document.querySelector('#drow [data-key="w:' + DOCK[p.id] + '"]'));
+  }
   function aktuell(){ return punkte().find(p => !p.ok) || null; }
   function fuehren(){
-    if (!el) bauen();
-    fuehrend = true;
+    if (!blase) blaseBauen();
     const L = punkte(), p = L.find(x => !x.ok), n = L.indexOf(p) + 1;
-    if (!p || (p.id === 'uhr' && !laeuft() && L.filter(x => !x.ok).length === 1 && mg().jetzt === 'uhr')) {
-      /* Nur noch die Uhr – oder alles erledigt */
-    }
-    if (!p) { mgSetzen(m => { m.aktiv = false; }); fertigFeiern(); return; }
-    $b('#bgrMgK').innerHTML = mgListe(L, true);
-    zu(4);
-    $b('#bgrTun').textContent = p.id === 'uhr' ? 'Zur Uhr →' : p.w + ' öffnen →';
-    $b('#bgrSpaeter').hidden = p.id === 'uhr';
-    sagen('Punkt ' + n + ': ' + p.t + '.', h(p.u));
-    setTimeout(() => { try { $b('#bgrTun').focus({ preventScroll:true }); } catch (e) {} }, 300);
+    if (leiste) leiste.hidden = true;
+    if (!p) { fertigFeiern(L); return; }
+    blaseP = p.id;
+    mgStill(m => { m.aktiv = true; });
+    /* Uhr und „Meine Woche“ stehen im Dashboard – erst dorthin, dann zeigen */
+    let z = zielFuer(p), warten = 0;
+    if (!z && (p.id === 'uhr' || p.id === 'tag')) { try { K().dashboard(); } catch (e) {} warten = ruhig ? 50 : 1700; }
+    setTimeout(() => {
+      z = zielFuer(p);
+      blase.querySelector('.mg-bz').innerHTML = 'Guter Start · <b>' + n + '</b> von ' + L.length;
+      blase.querySelector('.mg-bt').textContent = p.t + '.';
+      blase.querySelector('.mg-bu').textContent = p.id === 'uhr' ? 'Wähl ein Issue an der Uhr und drück Start. ' + p.u.replace(/^Zum Beispiel mit /, 'Vorschlag: ') + ' Ich hake es ab, sobald sie läuft.' : p.u;
+      const tun = blase.querySelector('[data-mg="tun"]');
+      tun.hidden = p.id === 'uhr' && !!z; tun.textContent = p.id === 'uhr' ? 'Zur Uhr →' : p.w + ' öffnen →';
+      blase.querySelector('[data-mg="aus"]').hidden = p.id === 'uhr';
+      blase.querySelector('[data-mg="ok"]').textContent = 'Erledigt ✓'; blase.querySelector('[data-mg="ok"]').dataset.mg = 'ok';
+      blaseZiel = z; blase.hidden = false; blase.classList.remove('ok');
+      blasePlatzieren();
+      Licht.setze(z ? 'kreisen' : 'schweben', z || blase);
+      setTimeout(() => { try { (tun.hidden ? blase.querySelector('[data-mg="ok"]') : tun).focus({ preventScroll:true }); } catch (e) {} }, 200);
+    }, warten);
   }
-  function fertigFeiern(){
-    zu(4); $b('#bgrMgK').innerHTML = mgListe(punkte(), true);
-    el.classList.add('freut');
-    $b('#bgrTun').textContent = 'Zum Arbeitsplatz →'; $b('#bgrOk').hidden = $b('#bgrSpaeter').hidden = true; $b('#bgrMgEnde').hidden = true;
-    $b('#bgrTun').onclick = e => { e.stopImmediatePropagation(); schliessen(); };
-    sagen('Guter Start geschafft.', 'Die Uhr läuft. Viel Erfolg heute.');
+  function fertigFeiern(L){
+    if (!blase) blaseBauen();
+    blaseP = '';
+    mgStill(m => { m.aktiv = false; });
+    blase.querySelector('.mg-bz').innerHTML = 'Guter Start · <b>' + L.length + '</b> von ' + L.length;
+    blase.querySelector('.mg-bt').textContent = 'Guter Start geschafft.';
+    blase.querySelector('.mg-bu').textContent = laeuft() ? 'Die Uhr läuft. Viel Erfolg heute.' : 'Alles abgehakt. Viel Erfolg heute.';
+    blase.querySelector('[data-mg="tun"]').hidden = true; blase.querySelector('[data-mg="aus"]').hidden = true;
+    const ok = blase.querySelector('[data-mg]:not([data-mg="tun"]):not([data-mg="aus"])'); ok.textContent = 'Danke'; ok.dataset.mg = 'fertig';
+    blaseZiel = document.querySelector('#pdFeld .wbz-mitte'); blase.hidden = false; blase.classList.add('ok'); blasePlatzieren();
+    Licht.setze('freut', blase);
+    setTimeout(() => { if (!blase.hidden && blase.classList.contains('ok')) { blaseZu(); Licht.setze('aus'); } }, 7000);
   }
 
-  /* Schmale Leiste im Arbeitsplatz, solange der Morgen läuft */
+  /* Schmale Leiste, solange der Morgen läuft und du in einem Werkzeug bist */
   function leisteBauen(){
     leiste = document.createElement('div'); leiste.className = 'mg-leiste'; leiste.hidden = true; leiste.setAttribute('role', 'status');
     leiste.innerHTML = '<span class="mg-p" aria-hidden="true"></span><span class="mg-t"></span><button type="button" class="mg-w">weiter</button><button type="button" class="mg-x" title="Liste für heute beenden" aria-label="Liste für heute beenden">✕</button>';
     document.body.appendChild(leiste);
-    leiste.querySelector('.mg-w').addEventListener('click', () => zeigenFuehrung());
-    leiste.querySelector('.mg-t').addEventListener('click', () => zeigenFuehrung());
-    leiste.querySelector('.mg-x').addEventListener('click', () => mgSetzen(m => { m.aktiv = false; }));
+    leiste.querySelector('.mg-w').addEventListener('click', () => fuehren());
+    leiste.querySelector('.mg-t').addEventListener('click', () => fuehren());
+    leiste.querySelector('.mg-x').addEventListener('click', () => { mgSetzen(m => { m.aktiv = false; }); Licht.setze('aus'); });
   }
   function leisteZeigen(){
     if (!leiste) return;
-    const m = mg(); if (!m.aktiv || (el && !el.hidden)) { leiste.hidden = true; return; }
+    const m = mg();
+    if (!m.aktiv || (el && !el.hidden)) { leiste.hidden = true; if (!m.aktiv && Licht.modus === 'ruhe') Licht.setze('aus'); return; }
     const L = punkte(), p = L.find(x => !x.ok), fertigN = L.filter(x => x.ok).length;
-    if (!p) { leiste.querySelector('.mg-t').innerHTML = '<b>Guter Start ✓</b> alles erledigt';
-      leiste.querySelector('.mg-w').hidden = true; leiste.hidden = false; leiste.classList.add('ok');
-      m.aktiv = false; schreib(LS_MG, m); setTimeout(() => { leiste.hidden = true; }, 6000); return; }
-    leiste.classList.remove('ok'); leiste.querySelector('.mg-w').hidden = false;
+    /* Die Blase ist offen und ihr Punkt hat sich von selbst erledigt – weiter zum nächsten */
+    if (blase && !blase.hidden) { if (blaseP && !(p && p.id === blaseP)) fuehren(); leiste.hidden = true; return; }
+    if (!p) { fuehren(); return; }
     leiste.querySelector('.mg-p').innerHTML = L.map(x => `<i class="${x.ok ? 'ok' : x === p ? 'j' : ''}"></i>`).join('');
     leiste.querySelector('.mg-t').innerHTML = 'Guter Start · ' + fertigN + '/' + L.length + ' · <b>' + h(p.t) + '</b>';
     leiste.hidden = false;
-  }
-  function zeigenFuehrung(){
-    if (!el) bauen();
-    vorher = document.activeElement;
-    el.classList.remove('zu', 'freut'); $b('#bgrOk').hidden = $b('#bgrMgEnde').hidden = false; $b('#bgrTun').onclick = null;
-    el.hidden = false; document.documentElement.classList.add('bgr-offen'); leiste && (leiste.hidden = true);
-    fuehren();
+    if (Licht.modus === 'aus') Licht.setze('ruhe', dockRuhe());
   }
 
   function zeigen(){
     if (!el) bauen();
-    vorher = document.activeElement; fuehrend = false;
-    el.classList.remove('zu', 'freut'); $b('#bgrOk').hidden = $b('#bgrMgEnde').hidden = false; $b('#bgrTun').onclick = null;
-    el.hidden = false; document.documentElement.classList.add('bgr-offen'); leiste && (leiste.hidden = true);
+    vorher = document.activeElement;
+    el.classList.remove('zu');
+    el.hidden = false; document.documentElement.classList.add('bgr-offen'); leiste && (leiste.hidden = true); blaseZu();
+    Licht.setze('schweben', $b('.bgr-p'));
     const k = kennt();
     if (k.zuletzt) { name = k.zuletzt; nameSetzen(k.zuletzt, true); } else schritt1();
   }
   function schliessen(weiter){
     if (!el || el.hidden) return;
     try { localStorage.setItem(LS_TAG, heute()); } catch (e) {}
-    if (!weiter && schritt < 4) mgSetzen(m => { m.aktiv = false; });
+    if (!weiter) { mgSetzen(m => { m.aktiv = false; }); Licht.setze('aus'); }
     clearTimeout(tippT); el.classList.add('zu');
     setTimeout(() => { el.hidden = true; el.classList.remove('zu'); document.documentElement.classList.remove('bgr-offen');
-      fertigDatei = null; $b('#bgrBeleg').hidden = true; leisteZeigen();
+      fertigDatei = null; $b('#bgrBeleg').hidden = true; if (!weiter) leisteZeigen();
       try { vorher && vorher.focus && vorher.focus({ preventScroll:true }); } catch (e) {} }, ruhig ? 0 : 800);
   }
   function faellig(){
@@ -8992,18 +9123,20 @@ html[data-theme="light"] .mg-leiste{background:rgba(255,255,255,.94);color:var(-
     jetzt.addEventListener('click', () => { const p = document.getElementById('ansPanel'), b = document.getElementById('ansBtn');
       if (p && !p.hidden && b) b.click(); zeigen(); });
   }
-  window.APBegruessung = { zeigen, schliessen, morgen:zeigenFuehrung, punkte };
+  window.APBegruessung = { zeigen, schliessen, morgen:fuehren, punkte };
   function start(){
     einstellungen();
     if (window.top !== window) return;
     leisteBauen();
     /* Abhaken von selbst: Buchungen, Vormerkungen, Plan und Uhr kommen über storage (auch aus den Werkzeugen) */
     addEventListener('storage', e => { if (!e.key || /^(ptool_time_|wb-produktiv-zuordnung|ptool_outlook_plan|wb-kapa-bc|wb-schnellnotizen|wb-noteos-stand|wb-morgen$)/.test(e.key)) leisteZeigen(); });
-    setInterval(() => { if (!document.hidden) leisteZeigen(); }, 20000);
+    /* Die Uhr im selben Fenster meldet sich nicht über storage – kurz nachsehen, solange der Morgen läuft */
+    setInterval(() => { if (!document.hidden && mg().aktiv) leisteZeigen(); }, 4000);
     if (faellig()) zeigen(); else leisteZeigen();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once:true }); else start();
 })();
 </script>
+
 </body>
 </html>
