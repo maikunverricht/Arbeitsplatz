@@ -1749,6 +1749,19 @@ html.dock-links body .wbb{left:134px;max-width:calc(100vw - 148px)}
 @media (max-width:760px){html body .wbb{bottom:calc(104px + env(safe-area-inset-bottom,0px));padding:4px 4px 4px 10px;gap:6px}html body .wbb b{display:none}}
 @keyframes wbbP{50%{opacity:.25}}
 .w-kopf:has(.w-bsp:not([hidden])) .w-nm{flex-shrink:0}
+/* Laufende Uhr im Werkzeugkopf (seit 19.12.2026, Maik) */
+.w-uhr{display:flex;align-items:center;flex:0 1 auto;min-width:0;max-width:min(420px,40vw);border:1px solid var(--line);border-radius:999px;background:var(--glass);font:500 12px/1 var(--display,system-ui,sans-serif);color:var(--text)}
+.w-uhr[hidden]{display:none}
+.w-uhr button{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;min-height:26px}
+.w-uhr-t{display:flex;align-items:center;gap:7px;min-width:0;padding:4px 6px 4px 11px;border-radius:999px 0 0 999px}
+.w-uhr-t i{width:7px;height:7px;border-radius:50%;background:#5BD39A;flex:none;animation:wbbP 1.8s ease-in-out infinite}
+.w-uhr.vor .w-uhr-t i{background:var(--amber);animation:none}
+.w-uhr-t b{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+.w-uhr-t span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-2)}
+.w-uhr-s{flex:none;width:30px;display:grid;place-items:center;border-left:1px solid var(--line)!important;border-radius:0 999px 999px 0}
+.w-uhr-s::before{content:"";width:9px;height:9px;border-radius:2px;background:#F07067}
+.w-uhr button:hover,.w-uhr button:focus-visible{background:rgba(128,128,128,.14);outline:none}
+@media (max-width:900px){.w-uhr-t span{display:none}}
 @media (max-width:1500px){.w-bsp [data-bsp="leeren"]{display:none}}
 @media (max-width:1100px){.w-bsp b{display:none}.w-bsp{padding-left:9px}}
 @media (max-width:700px){.w-bsp [data-bsp="leeren"]{display:none}.w-kopf:has(.w-bsp:not([hidden])) .w-nm{flex-shrink:1}}
@@ -6414,6 +6427,9 @@ function reiterBauen(bereich, liste){
     s.innerHTML = '<div class="w-kopf"><span class="w-zeichen" style="color:' + farbe + '">' + zeichen + '</span>'
       /* 18.12.2026 (Maik, Review): keine Dock-Position als Nummer mehr – sie sah aus wie ein Prozessschritt */
       + '<span class="w-nm"><small>' + esc(w.tag || '') + '</small><b>' + esc(w.name) + '</b></span>'
+      /* 19.12.2026 (Maik): laufende Uhr klein im Werkzeugkopf, Stopp per Klick */
+      + '<span class="w-uhr" hidden><button type="button" class="w-uhr-t" data-uhr="auf" title="Uhr öffnen (Alt+Z)"><i aria-hidden="true"></i><b>0:00</b><span></span></button>'
+      + '<button type="button" class="w-uhr-s" data-uhr="stopp" title="Uhr stoppen" aria-label="Uhr stoppen"></button></span>'
       + '<span class="w-bsp" hidden role="status"><i aria-hidden="true"></i><b>Beispieldaten</b>'
       + '<button type="button" class="w-bsp-l" data-bsp="laden">Eigene Daten laden</button>'
       + '<button type="button" data-bsp="leeren" title="Beispiel ausblenden und leer beginnen">Ausblenden</button></span>'
@@ -6923,6 +6939,35 @@ Dock.aufbauen(); Dock.setzen(0,false,true);
     const r = REITER.find(x => x.slide.contains(b)), w = r && r.t && r.t.iframe && r.t.iframe.contentWindow;
     try { w.WBBeispiel.tun(b.dataset.bsp); } catch (err) {}
   });
+})();
+
+/* ───────── Laufende Uhr im Werkzeugkopf (seit 19.12.2026, Maik) ─────────
+   Wechselt man in ein Werkzeug, vergisst man leicht, dass die Uhr noch läuft und worauf.
+   Jeder Werkzeugreiter zeigt deshalb klein „● 0:42 · Issue-Kurztitel“ (WBZeit.laeuft), Klick öffnet die Uhr,
+   ■ stoppt sie und fragt wie an der Uhr nach dem Workitem. Läuft nichts, ist der Platz leer. */
+(function(){
+  function dauer(sek){ sek = Math.max(0, Math.floor(sek)); const h = Math.floor(sek / 3600), m = Math.floor(sek / 60) % 60; return h + ':' + String(m).padStart(2, '0'); }
+  function zeichnen(){
+    let z = null; try { z = window.WBZeit && WBZeit.laeuft ? WBZeit.laeuft() : null; } catch (e) {}
+    document.querySelectorAll('.w-uhr').forEach(el => {
+      el.hidden = !z; if (!z) return;
+      el.classList.toggle('vor', !!z.vor);
+      const t = String(z.titel || z.id || ''), b = el.querySelector('b'), sp = el.querySelector('.w-uhr-t span');
+      const d = dauer(z.sek); if (b.textContent !== d) b.textContent = d;
+      if (sp.textContent !== t) sp.textContent = t;
+      el.querySelector('.w-uhr-t').title = 'Uhr läuft' + (z.vor ? ' (noch nicht in der Zeiterfassung übernommen)' : '') + ': ' + t + ' · ' + (z.id || '') + ' – Klick öffnet die Uhr';
+    });
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.w-uhr [data-uhr]'); if (!b || !window.WBZeit) return;
+    const r = REITER.find(x => x.slide.contains(b)), w = (r && r.t && r.t.app && r.t.app.name) || 'Arbeitsplatz';
+    if (b.dataset.uhr === 'stopp') { try { WBZeit.stoppenFragen ? WBZeit.stoppenFragen(w) : WBZeit.stoppen(w); } catch (err) {} }
+    else { try { WBZeit.auf({ w }); } catch (err) {} }
+    setTimeout(zeichnen, 50);
+  });
+  addEventListener('storage', e => { if (!e.key || /^(ptool_time_active|wb-zeit-eingang|wb-kapazitaetenplaner-auftraege)$/.test(e.key)) zeichnen(); });
+  setInterval(() => { if (!document.hidden) zeichnen(); }, 1000);
+  zeichnen();
 })();
 
 /* ───────── Unterpunkte am Dock (seit 16.12.2026, Maik) ─────────
@@ -8171,6 +8216,12 @@ if (byId[startId]) {
     return eintragen({ art:'Arbeit', auftrag:zi.id || '', wiId:zi.wi || '', start:true }, 'Timer läuft auf ' + (zi.titel || zi.id), w);
   }
   function stoppen(w){ return laeuft() ? eintragen({ art:'Arbeit', stop:true }, 'Timer gestoppt', w) : false; }
+  /* Seit 19.12.2026 (Maik): Stopp aus dem Werkzeugkopf – öffnet die Uhr und fragt wie dort nach dem Workitem */
+  function stoppenFragen(w){
+    if (!laeuft()) return false;
+    auf({ w:w }); if (frageAuf(ov)) return true;
+    buchen(ov, { art:'Arbeit', stop:true }, 'Timer gestoppt'); return true;
+  }
   /* Seit 18.12.2026 (Maik): beim Stoppen nachträglich wählen, an welchem Workitem des Issues gearbeitet wurde.
      Der Stopp zählt ab dem Klick (zeit fest); die Wahl reist als wiId am Stopp mit – die Zeiterfassung bucht
      die Zeit dann auf dieses Workitem. Ohne Wahl nach 45 s oder beim Schließen bleibt es beim gestarteten. */
@@ -8331,7 +8382,7 @@ if (byId[startId]) {
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   window.WBZeit = { auf:auf, zu:zu, laeuft:laeuft, offen:function(){ return !!ov.feld; }, einbetten:einbetten,
     /* seit 11.12.2026 fürs Produktiv-Dashboard */
-    ziele:function(){ return { issues:issues(), auftraege:auftraege() }; }, kurz:kurz, starten:starten, stoppen:stoppen, heuteSek:heuteSek, soll:soll };
+    ziele:function(){ return { issues:issues(), auftraege:auftraege() }; }, kurz:kurz, starten:starten, stoppen:stoppen, stoppenFragen:stoppenFragen, heuteSek:heuteSek, soll:soll };
 })();
 /* ═══ WBZeit-Ende */</script>
 <!-- ───────── Begrüßung ─────────
