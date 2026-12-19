@@ -5543,7 +5543,14 @@ function lizenzSeiteFuellen(){
   $('#lizWeg').textContent = 'Schlüssel entfernen'; $('#lizWeg').dataset.sicher = '';
 }
 /* Für die Begrüßung (eigenes Skript am Ende): Lesekopie, Lizenz */
-window.APKern = { kpLesen:() => kpLesen(), lizenzLesen:() => lizenzLesen(), lizenzSeite:() => lizenzSeite(), tagDe:x => tagDe(x) };
+window.APKern = { kpLesen:() => kpLesen(), lizenzLesen:() => lizenzLesen(), lizenzSeite:() => lizenzSeite(), tagDe:x => tagDe(x),
+  /* Seit 19.12.2026 für den geführten Morgen der Begrüßung */
+  kpMeine:d => kpMeine(d), sollH:() => pvSollH(),
+  kann:id => !!(byId[id] && !byId[id].gesperrt),
+  oeffnen:(id, tab) => { if (!byId[id] || byId[id].gesperrt) return false; vmOeffnen(id, null, tab); return true; },
+  planen:() => pdoPlanen(null),
+  dashboard:() => { scrollTo({ top:0, behavior:'auto' }); if (BEREICH !== 'produktiv') { bereichSetzen('produktiv', BEREICHE.produktiv.key); return; }
+    const k = Dock.indexVon(BEREICHE.produktiv.key); if (k >= 0) Dock.gehe(k); } };
 function lizenzSeite(){
   lizenzSeiteFuellen();
   if (!$('#dlgLiz').open) $('#dlgLiz').showModal();
@@ -8503,6 +8510,72 @@ if (byId[startId]) {
 .bgr-los{margin-top:22px;border:0;border-radius:999px;background:var(--amber);color:var(--ink);font:600 15px var(--display);padding:13px 26px;cursor:pointer;box-shadow:0 10px 30px -10px rgba(242,179,61,.6)}
 html[data-theme="light"] .bgr-blatt i{background:linear-gradient(160deg,#2A3542,#1B2430)}
 html.bgr-offen,html.bgr-offen body{overflow:hidden}
+/* Seit 19.12.2026 (Maik): Morgen – Datei kompakt, „seit gestern“, Punkte, Führung, Leiste */
+.bgr.bgr-kompakt .bgr-ablage{height:0;opacity:0;overflow:hidden;margin:0;transition:height .4s var(--kurve),opacity .3s}
+.bgr.bgr-kompakt.lauscht .bgr-ablage{height:150px;opacity:1;margin-top:14px}
+.bgr-wege-o{margin:0 0 4px}
+.bgr-wege-o .bgr-weg{padding:14px 18px}
+.bgr-wege-o .bgr-weg b{font-size:16px}
+.bgr-unten>span:first-child{display:flex;gap:14px;flex-wrap:wrap}
+.bgr-seit{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 14px;max-width:560px}
+.bgr-seit span{border:1px solid var(--line-strong);background:var(--glass);border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--text-2)}
+.bgr-seit .k{border:0;background:none;font:600 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--free);padding-left:0}
+.bgr-beleg+.bgr-seit,.bgr-beleg{margin-bottom:14px}
+.bgr-beleg[hidden],.bgr-seit[hidden]{display:none}
+.bgr-mg{list-style:none;margin:0;padding:6px 0;width:100%;max-width:480px;text-align:left;border:1px solid var(--line-strong);border-radius:16px;background:var(--glass)}
+.bgr-mg li{display:flex;align-items:center;gap:12px;padding:8px 16px;font-size:15px}
+.bgr-mg li .n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--mono);border:1px solid var(--line-strong);color:var(--text-2)}
+.bgr-mg li b{font-weight:600;min-width:0;flex:1}
+.bgr-mg li small{font:11px var(--mono);color:var(--text-3);white-space:nowrap}
+.bgr-mg li.ok .n{background:#5BD39A;border-color:#5BD39A;color:#06210f}
+.bgr-mg li.ok b{color:var(--text-3);text-decoration:line-through;font-weight:500}
+.bgr-mg li.jetzt{background:rgba(242,179,61,.10)}
+.bgr-mg li.jetzt .n{border-color:var(--amber);color:var(--amber)}
+.bgr-mg.klein{max-width:400px;margin-top:22px;padding:4px 0}
+.bgr-mg.klein li{padding:5px 14px;font-size:13px}
+.bgr-mg.klein li .n{width:20px;height:20px;font-size:10px}
+.bgr-ohne-mg{margin-top:16px;font-size:13px}
+.bgr-tun{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.bgr-tun .bgr-los{margin-top:0}
+.bgr-zw{border:1px solid var(--line-strong);background:var(--glass);color:var(--text);border-radius:999px;font:500 14px var(--display);padding:12px 20px;cursor:pointer}
+.bgr-zw:hover{border-color:rgba(99,217,196,.45)}
+.bgr-zw[hidden]{display:none}
+.bgr-leise{min-height:1.5em}
+.mg-leiste{position:fixed;right:72px;bottom:74px;z-index:2147483000;display:flex;align-items:center;gap:10px;max-width:min(520px,calc(100vw - 32px));
+  padding:7px 8px 7px 14px;border-radius:999px;border:1px solid rgba(242,179,61,.5);background:rgba(10,14,20,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:0 12px 34px -12px rgba(0,0,0,.6);font:13px var(--display);color:var(--text-2);animation:bgrAuf .5s var(--kurve)}
+.mg-leiste[hidden]{display:none}
+.mg-leiste .mg-p{display:flex;gap:3px;flex:none}
+.mg-leiste .mg-p i{width:12px;height:4px;border-radius:2px;background:var(--line-strong)}
+.mg-leiste .mg-p i.ok{background:#5BD39A}.mg-leiste .mg-p i.j{background:var(--amber)}
+.mg-leiste .mg-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.mg-leiste .mg-t b{color:var(--text);font-weight:600}
+.mg-leiste .mg-w{flex:none;border:0;border-radius:999px;background:var(--amber);color:var(--ink);font:700 12px var(--display);padding:6px 13px;cursor:pointer}
+.mg-leiste .mg-w[hidden]{display:none}
+.mg-leiste .mg-x{flex:none;border:0;background:none;color:var(--text-3);cursor:pointer;font-size:12px;padding:4px 6px}
+.mg-leiste.ok{border-color:rgba(91,211,154,.6)}
+html[data-theme="light"] .mg-leiste{background:rgba(255,255,255,.94);color:var(--text-2)}
+@media (max-width:640px){.mg-leiste{right:16px;left:16px;bottom:86px}}
+/* Begleiter aus Licht: eine Leinwand über allem, fängt keine Klicks */
+.bgr-licht{position:fixed;inset:0;z-index:2147483601;pointer-events:none}
+.bgr .bgr-p{width:220px;height:96px;margin:10px 0 26px}
+.mg-blase{position:fixed;z-index:2147483300;width:min(320px,calc(100vw - 28px));padding:12px 14px 12px;border-radius:16px;
+  border:1px solid rgba(242,179,61,.55);background:rgba(10,14,20,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:0 18px 44px -14px rgba(0,0,0,.7),0 0 0 6px rgba(242,179,61,.06);color:var(--text);font-family:var(--display);animation:bgrAuf .45s var(--kurve)}
+.mg-blase[hidden]{display:none}
+.mg-blase.ok{border-color:rgba(91,211,154,.6)}
+.mg-bk{display:flex;align-items:center;gap:8px;font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.mg-blase.ok .mg-bk{color:#5BD39A}
+.mg-bk b{color:inherit}
+.mg-bx{margin-left:auto;border:0;background:none;color:var(--text-3);cursor:pointer;font-size:12px;padding:2px 4px}
+.mg-bt{display:block;font-size:17px;font-weight:650;letter-spacing:-.01em;margin:6px 0 4px}
+.mg-bu{margin:0;color:var(--text-2);font-size:13.5px;line-height:1.45}
+.mg-bn{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.mg-bn button{border:1px solid var(--line-strong);background:var(--glass);color:var(--text);border-radius:999px;font:500 12.5px var(--display);padding:7px 12px;cursor:pointer}
+.mg-bn button:hover{border-color:rgba(99,217,196,.45)}
+.mg-bn button[hidden]{display:none}
+.mg-bn .mg-bh{background:var(--amber);border-color:var(--amber);color:var(--ink);font-weight:700}
+html[data-theme="light"] .mg-blase{background:rgba(255,255,255,.96)}
 @media (max-width:640px){
   .bgr{padding-top:60px}
   .bgr-kopf .bgr-marke span,.bgr-punkte{display:none}
@@ -8524,17 +8597,27 @@ html.bgr-offen,html.bgr-offen body{overflow:hidden}
 (function () {
   'use strict';
   const LS_TAG = 'wb-arbeitsplatz-begruessung', LS_AUS = 'wb-arbeitsplatz-begruessung-aus', LS_ICH = 'wb-arbeitsplatz-ich';
+  /* Seit 19.12.2026 (Maik): geführter Morgen. Stand des Tages in `wb-morgen` {tag, fertig:[id], aus:[id], aktiv, jetzt},
+     Vergleich „seit gestern“ in `wb-morgen-stand` {heute:{tag,meine,rot}, vorher:{…}}. */
+  const LS_MG = 'wb-morgen', LS_MGS = 'wb-morgen-stand';
   const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const heute = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const isoTag = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const lies = (k, f) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? f : v; } catch (e) { return f; } };
+  const schreib = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   const wann = ms => { if (!ms) return ''; const d = new Date(ms), t = d.toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' });
     const g = new Date(); g.setDate(g.getDate() - 1);
     return d.toDateString() === new Date().toDateString() ? 'heute ' + t : d.toDateString() === g.toDateString() ? 'gestern ' + t : d.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' }) + ' ' + t; };
   const groesse = b => !b ? '' : b < 1024 * 1024 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
   const endung = n => ((String(n || '').match(/\.(\w+)$/) || [, 'xlsx'])[1]).toUpperCase().slice(0, 4);
+  const hm = sek => { const m = Math.round(Math.max(0, sek) / 60); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + ' h'; };
+  const gleich = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+  const K = () => window.APKern || {};
+  /* Werkzeug öffnen; ist es gesperrt oder fehlt es, wenigstens zum Dashboard */
+  const geh = id => { const k = K(); if (!(k.oeffnen && k.oeffnen(id)) && k.dashboard) k.dashboard(); };
 
-  let el, schritt = 0, name = '', tippT = 0, fertigDatei = null, vorher = null;
+  let el, leiste, schritt = 0, name = '', tippT = 0, fertigDatei = null, vorher = null;
   const $b = s => el.querySelector(s);
 
   function echteDaten(){ try { return !!(window.APBeispiel && !APBeispiel.an()); } catch (e) { return true; } }
@@ -8545,7 +8628,87 @@ html.bgr-offen,html.bgr-offen body{overflow:hidden}
     const leute = ((kp && echteDaten() && kp.mitarbeiter) || []).map(m => m && m.name).filter(Boolean);
     return { zuletzt, leute:leute.filter(n => n !== zuletzt).slice(0, 6) };
   }
-  function gruss(){ const s = new Date().getHours(); return s < 5 ? 'Noch wach?' : s < 11 ? 'Guten Morgen.' : s < 18 ? 'Hallo.' : 'Guten Abend.'; }
+  function gruss(){ const s = new Date().getHours(); return s < 5 ? 'Noch wach' : s < 11 ? 'Guten Morgen' : s < 18 ? 'Hallo' : 'Guten Abend'; }
+
+  /* ───── Der Morgen: Punkte, die der Arbeitsplatz selbst zusammenstellt ───── */
+  function mg(){ const m = lies(LS_MG, null); return m && m.tag === heute() ? m : { tag:heute(), fertig:[], aus:[], aktiv:false, jetzt:'' }; }
+  function mgSetzen(f){ const m = mg(); f(m); schreib(LS_MG, m); leisteZeigen(); return m; }
+  function mgStill(f){ const m = mg(); f(m); schreib(LS_MG, m); return m; }
+  function letzterArbeitstag(){ const d = new Date(); do { d.setDate(d.getDate() - 1); } while (d.getDay() === 0 || d.getDay() === 6); return d; }
+  function ich(){ const i = lies(LS_ICH, null); return name || (i && i.n) || ''; }
+  function gebucht(tag){
+    const n = ich(); let s = 0;
+    lies('ptool_time_entries', []).forEach(e => { if (e && e.date === tag && (!n || !e.employeeName || gleich(e.employeeName, n))) s += +e.seconds || 0; });
+    return s;
+  }
+  function laeuft(){ try { return !!(window.WBZeit && WBZeit.laeuft && WBZeit.laeuft()); } catch (e) { return false; } }
+  function naechstesIssue(){
+    try { const a = lies('wb-aktiver-auftrag', null); if (a && (a.titel || a.id)) return a.titel || a.id; } catch (e) {}
+    try { const d = APKern.kpLesen(), m = d && APKern.kpMeine(d); if (m && m[0]) return (window.WBZeit && WBZeit.kurz ? WBZeit.kurz(m[0].titel, m[0].id) : m[0].titel) || m[0].id; } catch (e) {}
+    return '';
+  }
+  function punkte(){
+    const L = [], k = K(), m0 = mg(), war = id => (m0.gesehen || []).includes(id) || m0.fertig.includes(id);
+    /* 1 · Gestern fertig buchen */
+    const lt = letzterArbeitstag(), ltIso = isoTag(lt), soll = (k.sollH ? k.sollH() : 8) * 3600, ist = gebucht(ltIso);
+    const ltName = (Date.now() - lt) < 2 * 864e5 ? 'Gestern' : lt.toLocaleDateString('de-DE', { weekday:'long' });
+    if (ist < soll - 15 * 60 || war('buchen'))
+      L.push({ id:'buchen', t:ltName + ' fertig buchen', w:'Zeiterfassung',
+        u:ist ? hm(ist) + ' von ' + hm(soll) + ' gebucht, ' + hm(soll - ist) + ' fehlen.' : 'Noch nichts gebucht. Warst du frei, überspring den Punkt.',
+        auto:ist >= soll - 15 * 60, tun:() => geh('zeiterfassung') });
+    /* 2 · Vormerkungen und Befunde an den KapazitätenPlaner */
+    const zuo = lies('wb-produktiv-zuordnung', {}); let nV = 0, nB = 0;
+    Object.values(zuo || {}).forEach(l => (Array.isArray(l) ? l : []).forEach(x => { nV++; if (x && x.befund) nB++; }));
+    if (nV || war('befunde'))
+      L.push({ id:'befunde', t:nB ? (nB === 1 ? '1 Befund' : nB + ' Befunde') + ' einsortieren' : (nV === 1 ? '1 Vormerkung' : nV + ' Vormerkungen') + ' übernehmen', w:'KapazitätenPlaner',
+        u:'Wartet noch auf ein Workitem. Der KapazitätenPlaner übernimmt sie beim Öffnen.', auto:!nV, tun:() => geh('kapazitaetenplaner') });
+    /* 3 · Notizen: offene To-dos und Fragen im Eingang, lange liegende im Notizbuch */
+    const q = lies('wb-schnellnotizen', []), nb = lies('wb-noteos-stand', null), grenze = Date.now() - 14 * 864e5;
+    const todos = (Array.isArray(q) ? q : []).filter(x => x && x.text && (x.art === 'To-do' || x.art === 'Frage')).length;
+    const lang = (nb && Array.isArray(nb.liegen) ? nb.liegen : []).filter(x => x && x.t && x.s !== 'erledigt' && +x.c && +x.c < grenze).length;
+    if (todos || lang || war('notizen'))
+      L.push({ id:'notizen', t:'Notizen durchsehen', w:'Notizbuch',
+        u:[todos ? todos + (todos === 1 ? ' To-do oder Frage offen' : ' To-dos und Fragen offen') : '', lang ? lang + (lang === 1 ? ' Notiz liegt' : ' Notizen liegen') + ' seit über 14 Tagen' : ''].filter(Boolean).join(', ') + '.',
+        auto:!(todos || lang), tun:() => geh('notizbuch') });
+    /* 4 · BC mit Verzug */
+    const bc = lies('wb-kapa-bc', null), rot = (bc && Array.isArray(bc.bcs) ? bc.bcs : []).filter(b => b && b.ampel === 'rot');
+    if (rot.length || war('bc'))
+      L.push({ id:'bc', t:!rot.length ? 'Kein Release mehr mit Verzug' : rot.length === 1 ? rot[0].name + ' hat Verzug' : rot.length + ' Releases mit Verzug', w:'BC-Planung',
+        u:rot.slice(0, 2).map(b => b.name + (b.ziel && b.prognose ? ': Ziel ' + b.ziel + ', Prognose ' + b.prognose : '')).join(' · ') + '. Kurz den Engpass ansehen.',
+        auto:!rot.length, tun:() => geh('kapazitaetenplaner') });
+    /* 5 · Tag planen */
+    const plan = lies('ptool_outlook_plan', null), hT = heute();
+    const bl = (plan && Array.isArray(plan.bloecke) ? plan.bloecke : []).filter(b => b && b.von && isoTag(new Date(b.von)) === hT);
+    const term = (plan && Array.isArray(plan.termine) ? plan.termine : []).filter(t => t && !t.ganz && t.von && isoTag(new Date(t.von)) === hT && new Date(t.von) > Date.now())
+      .sort((a, b) => String(a.von).localeCompare(String(b.von)));
+    if (!bl.length || war('tag'))
+      L.push({ id:'tag', t:'Tag planen', w:'Meine Woche',
+        u:(term[0] ? 'Nächster Termin ' + new Date(term[0].von).toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' }) + (term[0].titel ? ' ' + term[0].titel : '') + '. ' : '') + 'Fokuszeit für deine Workitems einplanen.',
+        auto:!!bl.length, tun:() => k.planen && k.planen() });
+    /* 6 · Uhr starten – immer zuletzt */
+    const iss = naechstesIssue();
+    L.push({ id:'uhr', t:'Uhr starten', w:'Dashboard', u:iss ? 'Zum Beispiel mit ' + iss + '.' : 'Issue an der Uhr wählen und los.', auto:laeuft(), tun:() => k.dashboard && k.dashboard() });
+    /* Was heute einmal auf der Liste stand, bleibt (abgehakt) stehen – sonst verrutschen Nummern und Zähler */
+    const neu = L.map(p => p.id).filter(id => !(m0.gesehen || []).includes(id));
+    if (neu.length) { m0.gesehen = (m0.gesehen || []).concat(neu); schreib(LS_MG, m0); }
+    return L.filter(p => !m0.aus.includes(p.id)).map(p => Object.assign(p, { ok:p.auto || m0.fertig.includes(p.id) }));
+  }
+  /* Was seit dem letzten Arbeitstag neu ist: neue eigene Issues, neu rote Releases */
+  function seitGestern(){
+    let d = null; try { d = APKern.kpLesen(); } catch (e) {}
+    let meine = []; try { meine = d ? APKern.kpMeine(d).map(a => a.id) : []; } catch (e) {}
+    const bc = lies('wb-kapa-bc', null), rot = (bc && Array.isArray(bc.bcs) ? bc.bcs : []).filter(b => b && b.ampel === 'rot').map(b => b.name);
+    const st = lies(LS_MGS, {}) || {}, jetzt = { tag:heute(), meine, rot };
+    if (!st.heute || st.heute.tag !== heute()) { st.vorher = st.heute || null; }
+    st.heute = jetzt; schreib(LS_MGS, st);
+    const v = st.vorher; if (!v) return [];
+    const neu = meine.filter(i => !(v.meine || []).includes(i)), weg = (v.meine || []).filter(i => !meine.includes(i)), nr = rot.filter(n => !(v.rot || []).includes(n));
+    const z = [];
+    if (neu.length) z.push((neu.length === 1 ? '1 neues Issue' : neu.length + ' neue Issues') + ' bei dir');
+    if (weg.length) z.push((weg.length === 1 ? '1 Issue' : weg.length + ' Issues') + ' nicht mehr bei dir');
+    nr.forEach(n => z.push(n + ' jetzt mit Verzug'));
+    return z;
+  }
 
   function bauen(){
     el = document.createElement('div');
@@ -8558,7 +8721,7 @@ html.bgr-offen,html.bgr-offen body{overflow:hidden}
     <button type="button" class="bgr-weg-x" data-bgr="zu" title="Begrüßung schließen (Esc)">Überspringen ✕</button>
   </div>
   <div class="bgr-mitte">
-    <div class="bgr-p" aria-hidden="true"><span class="r"></span><span class="r"></span><span class="r"></span><span class="o"></span><span class="k"></span><span class="b"></span></div>
+    <div class="bgr-p" aria-hidden="true"></div>
     <h1 class="bgr-sagt" id="bgrSagt" aria-live="polite"></h1>
     <p class="bgr-leise" id="bgrLeise"></p>
 
@@ -8572,6 +8735,10 @@ html.bgr-offen,html.bgr-offen body{overflow:hidden}
     </div>
 
     <div class="bgr-s" data-s="2">
+      <div class="bgr-wege bgr-wege-o">
+        <button type="button" class="bgr-weg haupt" id="bgrNeu" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span><b>Quelldatei neu holen</b><small id="bgrNeuInfo"></small></span></button>
+      </div>
       <div class="bgr-ablage" id="bgrAblage" role="button" tabindex="0" aria-label="Planungsdatei hierher ziehen oder klicken, um sie zu wählen">
         <svg class="rand" aria-hidden="true"><rect x="1" y="1" rx="21" ry="21" width="0" height="0"/></svg>
         <span class="in">
@@ -8582,20 +8749,23 @@ html.bgr-offen,html.bgr-offen body{overflow:hidden}
       </div>
       <p class="bgr-fehler" id="bgrFehler" aria-live="assertive"></p>
       <div class="bgr-wege">
-        <button type="button" class="bgr-weg haupt" id="bgrNeu" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
-          <span><b>Quelldatei neu holen</b><small id="bgrNeuInfo"></small></span></button>
         <button type="button" class="bgr-weg neben" id="bgrWaehlen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
           <span><b id="bgrWaehlenT">Datei suchen</b><small id="bgrWaehlenInfo">Excel- oder CSV-Export aus ClearQuest</small></span></button>
+        <button type="button" class="bgr-weg neben" id="bgrOhneK" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <span><b>Ohne neue Datei weiter</b><small id="bgrOhneInfo"></small></span></button>
       </div>
-      <div class="bgr-unten"><button type="button" class="bgr-link" id="bgrOhne"></button><span class="bgr-liz" id="bgrLiz"></span></div>
+      <div class="bgr-unten"><span><button type="button" class="bgr-link" id="bgrOhne"></button> <button type="button" class="bgr-link bgr-wer" id="bgrWer" hidden></button></span><span class="bgr-liz" id="bgrLiz"></span></div>
     </div>
 
     <div class="bgr-s" data-s="3">
-      <div class="bgr-beleg"><span class="bgr-blatt" aria-hidden="true"><i></i><i></i><i id="bgrEnd">XLSX</i></span>
+      <div class="bgr-beleg" id="bgrBeleg" hidden><span class="bgr-blatt" aria-hidden="true"><i></i><i></i><i id="bgrEnd">XLSX</i></span>
         <span><b id="bgrDatei"></b><small id="bgrDateiInfo"></small></span><span class="ok">✓ abgelegt</span></div>
-      <button type="button" class="bgr-los" data-bgr="zu">Zum Arbeitsplatz →</button>
-      <div class="bgr-fuss">Der KapazitätenPlaner liest die Datei beim nächsten Öffnen ein.</div>
+      <div class="bgr-seit" id="bgrSeit" hidden></div>
+      <ol class="bgr-mg" id="bgrMg"></ol>
+      <button type="button" class="bgr-los" id="bgrLos">Los geht's →</button>
+      <button type="button" class="bgr-link bgr-ohne-mg" data-bgr="zu">Heute ohne Liste zum Arbeitsplatz</button>
     </div>
+
   </div>`;
     document.body.appendChild(el);
 
@@ -8607,11 +8777,10 @@ html.bgr-offen,html.bgr-offen body{overflow:hidden}
     abl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); waehlen(); } });
     $b('#bgrNeu').addEventListener('click', () => { fehler(''); WBPlan.neu(); });
     $b('#bgrWaehlen').addEventListener('click', () => waehlen());
-    $b('#bgrOhne').addEventListener('click', () => {
-      if (echteDaten()) { schliessen(); return; }
-      sagen('Gut, schau dich um.', 'Ich zeige dir Beispieldaten – nichts davon wird gespeichert. Deine Planungsdatei reichst du jederzeit oben rechts nach.');
-      setTimeout(schliessen, ruhig ? 600 : 2600);
-    });
+    $b('#bgrWer').addEventListener('click', () => schritt1(true));
+    $b('#bgrOhneK').addEventListener('click', () => morgen());
+    $b('#bgrOhne').addEventListener('click', () => morgen());
+    $b('#bgrLos').addEventListener('click', () => { mgSetzen(m => { m.aktiv = true; }); schliessen(true); setTimeout(fuehren, ruhig ? 0 : 700); });
 
     /* Ziehen: das ganze Fenster nimmt die Datei an, solange Schritt 2 offen ist. */
     let tiefe = 0;
@@ -8640,54 +8809,72 @@ html.bgr-offen,html.bgr-offen body{overflow:hidden}
     clearTimeout(tippT); l.innerHTML = leise;
     if (ruhig) { s.textContent = t; l.style.opacity = 1; return; }
     l.style.opacity = 0; el.classList.add('spricht'); let i = 0;
-    (function tipp(){ s.innerHTML = h(t.slice(0, i)) + '<span class="c"></span>'; if (i++ < t.length) tippT = setTimeout(tipp, 38);
-      else { tippT = setTimeout(() => { s.textContent = t; }, 1400); el.classList.remove('spricht'); l.style.opacity = 1; } })();
+    /* Das Licht schreibt mit: es läuft mit der Schreibmarke unter der Zeile */
+    Licht.setze('schreiben', () => s.querySelector('.c') || s, 0);
+    (function tipp(){ s.innerHTML = h(t.slice(0, i)) + '<span class="c"></span>';
+      if (i++ < t.length) tippT = setTimeout(tipp, 34);
+      else { tippT = setTimeout(() => { s.textContent = t; }, 1400); el.classList.remove('spricht'); l.style.opacity = 1;
+        setTimeout(() => { if (schritt && !el.hidden && Licht.modus === 'schreiben') Licht.setze('schweben', $b('.bgr-p')); }, 500); } })();
   }
   function zu(n){
     schritt = n;
     el.querySelectorAll('.bgr-s').forEach(s => s.classList.toggle('an', +s.dataset.s === n));
     el.querySelectorAll('.bgr-punkte i').forEach((p, i) => p.classList.toggle('an', i < n));
-    el.classList.toggle('fertig', n === 3);
+    el.classList.toggle('fertig', n >= 3);
   }
   function fehler(t){ $b('#bgrFehler').textContent = t || ''; $b('#bgrAblage').classList.toggle('fe', !!t); }
   function lauschen(an, e){
     $b('#bgrAblage').classList.toggle('ueber', an); el.classList.toggle('lauscht', an);
+    Licht.setze(an ? 'kreisen' : 'schweben', an ? $b('#bgrAblage') : $b('.bgr-p'));
     let nm = ''; try { const it = e && e.dataTransfer && e.dataTransfer.items; if (it && it.length > 1) nm = it.length + ' Dateien – ich nehme die erste'; } catch (x) {}
     $b('#bgrAblT1').textContent = an ? 'Loslassen – ich nehme sie.' : 'ClearQuest-Export hierher ziehen';
     $b('#bgrAblT2').textContent = an ? (nm || 'Excel oder CSV') : '.xlsx · .xls · .csv — oder klicken zum Wählen';
   }
 
-  /* Schritt 1 */
-  function schritt1(){
+  /* Schritt 1 – entfällt, wenn der Name schon bekannt ist („Nicht Maik?“ führt zurück) */
+  function schritt1(gefragt){
     const k = kennt();
     $b('#bgrChips').innerHTML = (k.zuletzt ? `<button type="button" class="bgr-chip zl" data-n="${h(k.zuletzt)}"><span class="z">ZULETZT</span>${h(k.zuletzt)}</button>` : '')
       + k.leute.map(n => `<button type="button" class="bgr-chip" data-n="${h(n)}">${h(n)}</button>`).join('');
     $b('#bgrName').value = '';
     zu(1);
-    sagen(gruss(), 'Ich bin dein Arbeitsplatz. <b>Wer sitzt heute hier?</b>');
+    sagen(gefragt ? 'Wer bist du?' : gruss() + '.', gefragt ? 'Dann stell dich kurz vor.' : 'Ich bin dein Arbeitsplatz. <b>Wer sitzt heute hier?</b>');
     setTimeout(() => { try { $b('#bgrName').focus({ preventScroll:true }); } catch (e) {} }, 350);
   }
-  function nameSetzen(roh){
+  function nameSetzen(roh, still){
     const n = String(roh || '').replace(/\s+/g, ' ').trim();
     if (!n) { $b('#bgrName').focus(); return; }
     name = n;
     try { localStorage.setItem(LS_ICH, JSON.stringify({ n, seit:new Date().toISOString() }));
       localStorage.setItem('ptool_login_tag', JSON.stringify({ n, tag:heute() })); } catch (e) {}
     try { window.dispatchEvent(new StorageEvent('storage', { key:'ptool_login_tag' })); } catch (e) {}
-    schritt2();
+    schritt2(still);
+  }
+  function tagZeile(){
+    const d = new Date().toLocaleDateString('de-DE', { weekday:'long', day:'numeric', month:'long' });
+    const plan = lies('ptool_outlook_plan', null), hT = heute();
+    const t = (plan && Array.isArray(plan.termine) ? plan.termine : []).filter(x => x && !x.ganz && x.von && isoTag(new Date(x.von)) === hT && new Date(x.von) > Date.now())
+      .sort((a, b) => String(a.von).localeCompare(String(b.von)))[0];
+    return d + (t ? ' · nächster Termin ' + new Date(t.von).toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' }) + (t.titel ? ' ' + h(t.titel) : '') : '');
   }
 
   /* Schritt 2 */
-  async function schritt2(){
-    const m = WBPlan.meta() || {}, echt = echteDaten();
-    const neu = $b('#bgrNeu'); neu.hidden = !WBPlan.kannNeu;
-    if (WBPlan.kannNeu) $b('#bgrNeuInfo').textContent = [m.name, m.ordner ? m.ordner + '/' : '', m.geaendert ? 'Stand ' + wann(m.geaendert) : ''].filter(Boolean).join(' · ');
-    $b('#bgrWaehlenT').textContent = m.ordner ? 'Im Quellordner suchen' : 'Datei suchen';
-    $b('#bgrWaehlenInfo').textContent = m.ordner ? 'öffnet ' + m.ordner + '/ direkt' : m.name ? 'öffnet dort, wo ' + m.name + ' lag' : 'Excel- oder CSV-Export aus ClearQuest';
-    $b('#bgrOhne').textContent = echt ? (m.name ? 'Mit dem Stand von ' + (wann(Date.parse(m.geladen)) || 'zuletzt') + ' weiter' : 'Ohne neue Datei weiter') : 'Erst mal mit Beispieldaten umsehen';
+  async function schritt2(direkt){
+    const m = WBPlan.meta() || {}, echt = echteDaten(), alt = !!(WBPlan.kannNeu);
+    const neu = $b('#bgrNeu'); neu.hidden = !alt;
+    el.classList.toggle('bgr-kompakt', alt);
+    if (alt) $b('#bgrNeuInfo').textContent = [m.name, m.ordner ? m.ordner + '/' : '', m.geaendert ? 'Stand ' + wann(m.geaendert) : ''].filter(Boolean).join(' · ');
+    $b('#bgrWaehlenT').textContent = m.ordner ? 'Andere Datei' : 'Datei suchen';
+    $b('#bgrWaehlenInfo').textContent = alt ? 'ziehen oder ' + (m.ordner ? 'im Quellordner suchen' : 'suchen') : 'Excel- oder CSV-Export aus ClearQuest';
+    const ohneK = $b('#bgrOhneK'); ohneK.hidden = !(echt && m.name);
+    if (!ohneK.hidden) $b('#bgrOhneInfo').textContent = 'Stand von ' + (wann(Date.parse(m.geladen)) || 'zuletzt');
+    const ohne = $b('#bgrOhne'); ohne.hidden = !ohneK.hidden;
+    ohne.textContent = echt ? 'Ohne neue Datei weiter' : 'Erst mal mit Beispieldaten umsehen';
+    const vor = name.split(' ')[0], wer = $b('#bgrWer');
+    wer.hidden = !direkt; wer.textContent = 'Nicht ' + vor + '?';
     fehler(''); zu(2);
-    const vor = name.split(' ')[0];
-    sagen('Schön, dich zu sehen, ' + vor + '.', 'Womit arbeiten wir heute? Gib mir die <b>Planungsdatei</b> – ich reiche sie an alle Werkzeuge weiter.');
+    if (direkt) sagen(gruss() + ', ' + vor + '.', tagZeile() + '<br>' + (alt ? 'Soll ich die <b>Planungsdatei</b> frisch holen?' : 'Gib mir die <b>Planungsdatei</b> – ich reiche sie an alle Werkzeuge weiter.'));
+    else sagen('Schön, dich zu sehen, ' + vor + '.', 'Womit arbeiten wir heute? Gib mir die <b>Planungsdatei</b> – ich reiche sie an alle Werkzeuge weiter.');
     let liz = null; try { liz = await APKern.lizenzLesen(); } catch (e) {}
     const p = liz && liz.p, vorbei = !!(p && p.b && heute() > p.b && p.m === 'miete');
     $b('#bgrLiz').innerHTML = p && !vorbei ? `Lizenz <span class="ok">✓ ${p.b ? 'bis ' + h(APKern.tagDe(p.b)) : 'gültig'}</span>`
@@ -8705,23 +8892,224 @@ html.bgr-offen,html.bgr-offen body{overflow:hidden}
     $b('#bgrDatei').textContent = fertigDatei.name || 'Planungsdatei';
     $b('#bgrEnd').textContent = endung(fertigDatei.name);
     $b('#bgrDateiInfo').textContent = [fertigDatei.geaendert ? 'Stand ' + wann(fertigDatei.geaendert) : '', groesse(fertigDatei.groesse)].filter(Boolean).join(' · ');
+    $b('#bgrBeleg').hidden = false;
+    Licht.setze('freut', $b('.bgr-p'));
+    morgen(true);
+  }
+
+  /* Schritt 3 – Übergabe an den Morgen */
+  function mgListe(L, klein){
+    const j = L.find(p => !p.ok);
+    return L.map((p, i) => `<li class="${p.ok ? 'ok' : ''}${p === j && klein ? ' jetzt' : ''}"><span class="n">${p.ok ? '✓' : i + 1}</span><b>${h(p.t)}</b><small>${h(p.w)}</small></li>`).join('');
+  }
+  function morgen(hatDatei){
+    if (!hatDatei) $b('#bgrBeleg').hidden = true;
+    let z = []; try { z = seitGestern(); } catch (e) {}
+    const s = $b('#bgrSeit'); s.hidden = !z.length;
+    s.innerHTML = z.length ? '<span class="k">Seit gestern</span>' + z.map(x => `<span>${h(x)}</span>`).join('') : '';
+    const L = punkte(), offen = L.filter(p => !p.ok);
+    $b('#bgrMg').innerHTML = mgListe(L);
     zu(3);
-    sagen('Hab sie. Alles bereit.', 'Deine Issues, Wochen und Zeiten stehen gleich im Dashboard.');
-    setTimeout(() => { const b = $b('.bgr-los'); try { b.focus({ preventScroll:true }); } catch (e) {} }, 300);
+    const los = $b('#bgrLos');
+    if (offen.length <= 1 && offen[0] && offen[0].id === 'uhr') {
+      los.textContent = 'Zur Uhr →'; los.onclick = null;
+      sagen(hatDatei ? 'Hab sie. Alles erledigt.' : 'Alles erledigt.', 'Nichts liegt mehr an. Wähl ein Issue und starte die Uhr.');
+    } else {
+      los.textContent = "Los geht's →";
+      sagen(hatDatei ? 'Hab sie. Dein Morgen: ' + offen.length + ' Punkte.' : 'Dein Morgen: ' + offen.length + ' Punkte.', 'Ich führe dich der Reihe nach durch. Was erledigt ist, hake ich selbst ab.'
+        + (echteDaten() ? '' : '<br><small>Noch mit Beispieldaten – deine Planungsdatei reichst du jederzeit oben rechts nach.</small>'));
+    }
+    setTimeout(() => { try { los.focus({ preventScroll:true }); } catch (e) {} }, 300);
+  }
+
+  /* ───── Der Begleiter aus Licht (seit 19.12.2026, Maik) ─────
+     Ein helles Licht mit Schweif. Es schreibt die Begrüßung mit, fliegt zu dem, was dran ist,
+     umkreist es und wartet daneben. Während du arbeitest, glimmt es am Dock.
+     Modi: schweben (um einen Anker), schreiben (unter der Zeile mit), kreisen (um ein Ziel), ruhe (glimmt), freut (Looping), aus. */
+  const Licht = (() => {
+    let cv = null, x = null, W = 0, H = 0, dpr = 1, lauf = 0, modus = 'aus', ziel = null, fort = 0, freutAb = 0;
+    let pos = null, alpha = 0;
+    const spur = [];
+    function bauenL(){
+      cv = document.createElement('canvas'); cv.className = 'bgr-licht'; cv.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(cv); x = cv.getContext('2d');
+      const gr = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; };
+      addEventListener('resize', gr); gr();
+    }
+    const rect = z => { try { const e = typeof z === 'function' ? z() : z; if (!e) return null; const r = e.getBoundingClientRect(); return r.width || r.height ? r : null; } catch (e) { return null; } };
+    function soll(t){
+      const r = rect(ziel);
+      if (!r) return pos || { x:W / 2, y:H / 3 };
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      if (modus === 'schreiben') return { x:r.left + Math.min(1, fort) * r.width + 6, y:r.bottom + 4 + Math.sin(t * 9) * 1.5 };
+      if (modus === 'kreisen') { const rx = r.width / 2 + 16, ry = r.height / 2 + 16, w = t * 1.05; return { x:cx + Math.cos(w) * rx, y:cy + Math.sin(w) * ry }; }
+      if (modus === 'ruhe') return { x:cx + Math.sin(t * .5) * 2, y:cy + Math.cos(t * .4) * 3 };
+      if (modus === 'freut') { const u = Math.min(1, (t - freutAb) / 1.4), w = u * Math.PI * 2; if (u >= 1) modus = 'schweben';
+        return { x:cx + Math.sin(w) * 46, y:cy - 10 - (1 - Math.cos(w)) * 30 }; }
+      return { x:cx + Math.sin(t * .62) * 34, y:cy + Math.sin(t * 1.24) * 12 };   /* schweben: liegende Acht, langsam */
+    }
+    function bild(ms){
+      const t = ms / 1000;
+      const z = modus === 'aus' ? 0 : modus === 'ruhe' ? .45 + .25 * Math.sin(t * 1.6) : 1;
+      alpha += (z - alpha) * .06;
+      const s = soll(t);
+      if (!pos || ruhig) pos = { x:s.x, y:s.y };
+      else { const k = modus === 'schreiben' ? .22 : modus === 'kreisen' || modus === 'freut' ? .12 : .045; pos.x += (s.x - pos.x) * k; pos.y += (s.y - pos.y) * k; }
+      spur.push([pos.x, pos.y]); if (spur.length > (modus === 'ruhe' ? 6 : 34)) spur.splice(0, spur.length - (modus === 'ruhe' ? 6 : 34));
+      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+      if (alpha > .01) {
+        x.lineCap = 'round';
+        for (let i = 1; i < spur.length; i++) { const a = i / spur.length; x.strokeStyle = `rgba(242,179,61,${a * .5 * alpha})`; x.lineWidth = a * 3.6;
+          x.beginPath(); x.moveTo(spur[i - 1][0], spur[i - 1][1]); x.lineTo(spur[i][0], spur[i][1]); x.stroke(); }
+        const g = x.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, 20);
+        g.addColorStop(0, `rgba(255,246,218,${alpha})`); g.addColorStop(.22, `rgba(242,179,61,${.9 * alpha})`); g.addColorStop(1, 'rgba(242,179,61,0)');
+        x.fillStyle = g; x.beginPath(); x.arc(pos.x, pos.y, 20, 0, 7); x.fill();
+      }
+      blasePlatzieren();
+      if (modus === 'aus' && alpha < .01) { lauf = 0; x.clearRect(0, 0, W, H); spur.length = 0; return; }
+      lauf = requestAnimationFrame(bild);
+    }
+    function setze(m, z, f){
+      if (!cv) bauenL();
+      if (m === 'freut') freutAb = performance.now() / 1000;
+      if (z !== undefined) ziel = z; modus = m; if (f != null) fort = f;
+      if (!pos && ziel) { const r = rect(ziel); if (r) pos = { x:r.left + r.width / 2, y:r.top + r.height / 2 }; }
+      if (!lauf && m !== 'aus') lauf = requestAnimationFrame(bild);
+    }
+    return { setze, fort:f => { fort = f; }, get modus(){ return modus; } };
+  })();
+
+  /* Ruheplatz: am Ende des Docks (senkrecht links oder unten) */
+  const dockRuhe = () => { const d = document.getElementById('drow'); if (!d) return null; const r = d.getBoundingClientRect();
+    return { getBoundingClientRect:() => r.height > r.width ? { left:r.left, top:r.bottom + 8, width:r.width, height:14, right:r.right, bottom:r.bottom + 22 }
+      : { left:r.right + 8, top:r.top, width:14, height:r.height, right:r.right + 22, bottom:r.bottom } }; };
+
+  /* ───── Führen: eine Sprechblase am Ziel, ein Punkt nach dem anderen ───── */
+  let blase = null, blaseZiel = null, blaseP = '';
+  function blaseBauen(){
+    blase = document.createElement('div'); blase.className = 'mg-blase'; blase.hidden = true;
+    blase.setAttribute('role', 'dialog'); blase.setAttribute('aria-live', 'polite'); blase.setAttribute('aria-label', 'Guter Start');
+    blase.innerHTML = '<div class="mg-bk"><span class="mg-bz"></span><button type="button" class="mg-bx" title="Liste für heute beenden" aria-label="Liste für heute beenden">✕</button></div>'
+      + '<b class="mg-bt"></b><p class="mg-bu"></p>'
+      + '<div class="mg-bn"><button type="button" class="mg-bh" data-mg="tun"></button><button type="button" data-mg="ok">Erledigt ✓</button><button type="button" data-mg="aus">Überspringen</button></div>';
+    document.body.appendChild(blase);
+    blase.addEventListener('click', e => {
+      if (e.target.closest('.mg-bx')) { mgSetzen(m => { m.aktiv = false; }); blaseZu(); Licht.setze('aus'); return; }
+      const b = e.target.closest('[data-mg]'); if (!b) return;
+      const p = punkte().find(q => q.id === blaseP); if (!p) { fuehren(); return; }
+      if (b.dataset.mg === 'fertig') { mgSetzen(m => { m.aktiv = false; }); blaseZu(); Licht.setze('aus'); return; }
+      if (b.dataset.mg === 'ok') { mgStill(m => { if (!m.fertig.includes(p.id)) m.fertig.push(p.id); }); fuehren(); return; }
+      if (b.dataset.mg === 'aus') { mgStill(m => { if (!m.aus.includes(p.id)) m.aus.push(p.id); }); fuehren(); return; }
+      /* Öffnen: das Licht setzt sich ans Dock, die Leiste erinnert */
+      mgStill(m => { m.aktiv = true; m.jetzt = p.id; });
+      blaseZu(); try { p.tun(); } catch (x) {}
+      setTimeout(() => { Licht.setze('ruhe', dockRuhe()); leisteZeigen(); }, 300);
+    });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && blase && !blase.hidden) { blaseZu(); Licht.setze('ruhe', dockRuhe()); leisteZeigen(); } });
+  }
+  function blaseZu(){ if (blase) blase.hidden = true; blaseZiel = null; }
+  function blasePlatzieren(){
+    if (!blase || blase.hidden) return;
+    const r = blaseZiel && blaseZiel.getBoundingClientRect ? blaseZiel.getBoundingClientRect() : null;
+    const bw = blase.offsetWidth, bh = blase.offsetHeight, rand = 14;
+    let l, t;
+    if (!r || !(r.width || r.height)) { l = (innerWidth - bw) / 2; t = innerHeight - bh - 90; }
+    else if (blaseZiel.closest && blaseZiel.closest('#drow')) {                                                       /* Dock-Knopf: neben das Dock */
+      const d = blaseZiel.closest('#drow').getBoundingClientRect();
+      if (d.height > d.width) { l = d.right + 26; t = r.top + r.height / 2 - bh / 2; } else { l = r.left + r.width / 2 - bw / 2; t = d.top - bh - 26; } }
+    else if (r.bottom + bh + 30 < innerHeight) { l = r.left + r.width / 2 - bw / 2; t = r.bottom + 26; }               /* sonst darunter … */
+    else { l = r.left + r.width / 2 - bw / 2; t = r.top - bh - 26; }                                                     /* … oder darüber */
+    if (r && l + bw > innerWidth - rand && r.left - bw - 26 > rand) { l = r.left - bw - 26; t = r.top + r.height / 2 - bh / 2; }
+    blase.style.left = Math.max(rand, Math.min(innerWidth - bw - rand, l)) + 'px';
+    blase.style.top = Math.max(rand, Math.min(innerHeight - bh - rand, t)) + 'px';
+  }
+  const DOCK = { buchen:'zeiterfassung', befunde:'kapazitaetenplaner', bc:'kapazitaetenplaner', notizen:'notizbuch' };
+  function zielFuer(p){
+    const sichtbar = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth ? e : null; };
+    if (p.id === 'uhr') return sichtbar(document.querySelector('#pdFeld .wbz-mitte') || document.getElementById('pdFeld'));
+    if (p.id === 'tag') return sichtbar(document.querySelector('#s-produktiv .pd-wo'));
+    return sichtbar(document.querySelector('#drow [data-key="w:' + DOCK[p.id] + '"]'));
+  }
+  function aktuell(){ return punkte().find(p => !p.ok) || null; }
+  function fuehren(){
+    if (!blase) blaseBauen();
+    const L = punkte(), p = L.find(x => !x.ok), n = L.indexOf(p) + 1;
+    if (leiste) leiste.hidden = true;
+    if (!p) { fertigFeiern(L); return; }
+    blaseP = p.id;
+    mgStill(m => { m.aktiv = true; });
+    /* Uhr und „Meine Woche“ stehen im Dashboard – erst dorthin, dann zeigen */
+    let z = zielFuer(p), warten = 0;
+    if (!z && (p.id === 'uhr' || p.id === 'tag')) { try { K().dashboard(); } catch (e) {} warten = ruhig ? 50 : 1700; }
+    setTimeout(() => {
+      z = zielFuer(p);
+      blase.querySelector('.mg-bz').innerHTML = 'Guter Start · <b>' + n + '</b> von ' + L.length;
+      blase.querySelector('.mg-bt').textContent = p.t + '.';
+      blase.querySelector('.mg-bu').textContent = p.id === 'uhr' ? 'Wähl ein Issue an der Uhr und drück Start. ' + p.u.replace(/^Zum Beispiel mit /, 'Vorschlag: ') + ' Ich hake es ab, sobald sie läuft.' : p.u;
+      const tun = blase.querySelector('[data-mg="tun"]');
+      tun.hidden = p.id === 'uhr' && !!z; tun.textContent = p.id === 'uhr' ? 'Zur Uhr →' : p.w + ' öffnen →';
+      blase.querySelector('[data-mg="aus"]').hidden = p.id === 'uhr';
+      blase.querySelector('[data-mg="ok"]').textContent = 'Erledigt ✓'; blase.querySelector('[data-mg="ok"]').dataset.mg = 'ok';
+      blaseZiel = z; blase.hidden = false; blase.classList.remove('ok');
+      blasePlatzieren();
+      Licht.setze(z ? 'kreisen' : 'schweben', z || blase);
+      setTimeout(() => { try { (tun.hidden ? blase.querySelector('[data-mg="ok"]') : tun).focus({ preventScroll:true }); } catch (e) {} }, 200);
+    }, warten);
+  }
+  function fertigFeiern(L){
+    if (!blase) blaseBauen();
+    blaseP = '';
+    mgStill(m => { m.aktiv = false; });
+    blase.querySelector('.mg-bz').innerHTML = 'Guter Start · <b>' + L.length + '</b> von ' + L.length;
+    blase.querySelector('.mg-bt').textContent = 'Guter Start geschafft.';
+    blase.querySelector('.mg-bu').textContent = laeuft() ? 'Die Uhr läuft. Viel Erfolg heute.' : 'Alles abgehakt. Viel Erfolg heute.';
+    blase.querySelector('[data-mg="tun"]').hidden = true; blase.querySelector('[data-mg="aus"]').hidden = true;
+    const ok = blase.querySelector('[data-mg]:not([data-mg="tun"]):not([data-mg="aus"])'); ok.textContent = 'Danke'; ok.dataset.mg = 'fertig';
+    blaseZiel = document.querySelector('#pdFeld .wbz-mitte'); blase.hidden = false; blase.classList.add('ok'); blasePlatzieren();
+    Licht.setze('freut', blase);
+    setTimeout(() => { if (!blase.hidden && blase.classList.contains('ok')) { blaseZu(); Licht.setze('aus'); } }, 7000);
+  }
+
+  /* Schmale Leiste, solange der Morgen läuft und du in einem Werkzeug bist */
+  function leisteBauen(){
+    leiste = document.createElement('div'); leiste.className = 'mg-leiste'; leiste.hidden = true; leiste.setAttribute('role', 'status');
+    leiste.innerHTML = '<span class="mg-p" aria-hidden="true"></span><span class="mg-t"></span><button type="button" class="mg-w">weiter</button><button type="button" class="mg-x" title="Liste für heute beenden" aria-label="Liste für heute beenden">✕</button>';
+    document.body.appendChild(leiste);
+    leiste.querySelector('.mg-w').addEventListener('click', () => fuehren());
+    leiste.querySelector('.mg-t').addEventListener('click', () => fuehren());
+    leiste.querySelector('.mg-x').addEventListener('click', () => { mgSetzen(m => { m.aktiv = false; }); Licht.setze('aus'); });
+  }
+  function leisteZeigen(){
+    if (!leiste) return;
+    const m = mg();
+    if (!m.aktiv || (el && !el.hidden)) { leiste.hidden = true; if (!m.aktiv && Licht.modus === 'ruhe') Licht.setze('aus'); return; }
+    const L = punkte(), p = L.find(x => !x.ok), fertigN = L.filter(x => x.ok).length;
+    /* Die Blase ist offen und ihr Punkt hat sich von selbst erledigt – weiter zum nächsten */
+    if (blase && !blase.hidden) { if (blaseP && !(p && p.id === blaseP)) fuehren(); leiste.hidden = true; return; }
+    if (!p) { fuehren(); return; }
+    leiste.querySelector('.mg-p').innerHTML = L.map(x => `<i class="${x.ok ? 'ok' : x === p ? 'j' : ''}"></i>`).join('');
+    leiste.querySelector('.mg-t').innerHTML = 'Guter Start · ' + fertigN + '/' + L.length + ' · <b>' + h(p.t) + '</b>';
+    leiste.hidden = false;
+    if (Licht.modus === 'aus') Licht.setze('ruhe', dockRuhe());
   }
 
   function zeigen(){
     if (!el) bauen();
     vorher = document.activeElement;
-    el.classList.remove('zu'); el.hidden = false; document.documentElement.classList.add('bgr-offen');
-    schritt1();
+    el.classList.remove('zu');
+    el.hidden = false; document.documentElement.classList.add('bgr-offen'); leiste && (leiste.hidden = true); blaseZu();
+    Licht.setze('schweben', $b('.bgr-p'));
+    const k = kennt();
+    if (k.zuletzt) { name = k.zuletzt; nameSetzen(k.zuletzt, true); } else schritt1();
   }
-  function schliessen(){
+  function schliessen(weiter){
     if (!el || el.hidden) return;
     try { localStorage.setItem(LS_TAG, heute()); } catch (e) {}
+    if (!weiter) { mgSetzen(m => { m.aktiv = false; }); Licht.setze('aus'); }
     clearTimeout(tippT); el.classList.add('zu');
     setTimeout(() => { el.hidden = true; el.classList.remove('zu'); document.documentElement.classList.remove('bgr-offen');
-      fertigDatei = null; try { vorher && vorher.focus && vorher.focus({ preventScroll:true }); } catch (e) {} }, ruhig ? 0 : 800);
+      fertigDatei = null; $b('#bgrBeleg').hidden = true; if (!weiter) leisteZeigen();
+      try { vorher && vorher.focus && vorher.focus({ preventScroll:true }); } catch (e) {} }, ruhig ? 0 : 800);
   }
   function faellig(){
     if (window.top !== window) return false;
@@ -8736,10 +9124,20 @@ html.bgr-offen,html.bgr-offen body{overflow:hidden}
     jetzt.addEventListener('click', () => { const p = document.getElementById('ansPanel'), b = document.getElementById('ansBtn');
       if (p && !p.hidden && b) b.click(); zeigen(); });
   }
-  window.APBegruessung = { zeigen, schliessen };
-  function start(){ einstellungen(); if (faellig()) zeigen(); }
+  window.APBegruessung = { zeigen, schliessen, morgen:fuehren, punkte };
+  function start(){
+    einstellungen();
+    if (window.top !== window) return;
+    leisteBauen();
+    /* Abhaken von selbst: Buchungen, Vormerkungen, Plan und Uhr kommen über storage (auch aus den Werkzeugen) */
+    addEventListener('storage', e => { if (!e.key || /^(ptool_time_|wb-produktiv-zuordnung|ptool_outlook_plan|wb-kapa-bc|wb-schnellnotizen|wb-noteos-stand|wb-morgen$)/.test(e.key)) leisteZeigen(); });
+    /* Die Uhr im selben Fenster meldet sich nicht über storage – kurz nachsehen, solange der Morgen läuft */
+    setInterval(() => { if (!document.hidden && mg().aktiv) leisteZeigen(); }, 4000);
+    if (faellig()) zeigen(); else leisteZeigen();
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once:true }); else start();
 })();
 </script>
+
 </body>
 </html>
