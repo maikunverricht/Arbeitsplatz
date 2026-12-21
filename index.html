@@ -6746,6 +6746,138 @@ function kachelnEinblenden(slide){
     { opacity:1, translate:'0 0', scale:'1' }
   ], { duration:650, delay:250 + i * schritt, easing:'cubic-bezier(.22,.61,.36,1)', fill:'backwards' })));
 }
+/* ───── Ruhiger Aufbau (seit 21.12.2026, Maik) ─────
+   Ein Reiterwechsel zeigte alles auf einmal. Jetzt baut sich das
+   Produktiv-Dashboard beim ersten Öffnen der Sitzung in der Reihenfolge
+   des Ablaufs auf: Uhr mit Issue → Ablauf Schritt für Schritt →
+   Auslastung fährt von 0 hoch → Meine Woche, BC Planung, Notizen →
+   Ideensonne. Der Begleiter aus Licht fliegt mit und sagt am Ende einen
+   Satz, worauf es ankommt. Tippen oder eine Taste zeigt sofort alles.
+   Regeln: Skill „usability“ (.claude/skills/usability/SKILL.md). */
+const APAufbau = (() => {
+  const LS = 'wb-ap-aufbau', TEMPO = 1;           /* sessionStorage: Liste schon aufgebauter Reiter */
+  const EASE = 'cubic-bezier(.22,.61,.36,1)';
+  let anis = [], uhren = [], laeuft = false, mitLicht = true, spaet = null, satzEl = null, satzT = 0, lichtVorher = 'aus';
+  const gesehen = () => { try { return JSON.parse(sessionStorage.getItem(LS) || '[]'); } catch (e) { return []; } };
+  const merken = id => { try { const g = gesehen(); if (!g.includes(id)) { g.push(id); sessionStorage.setItem(LS, JSON.stringify(g)); } } catch (e) {} };
+  const L = () => window.APLicht || null;
+  const sichtbar = e => { if (!e || e.hidden) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const nach = (ms, f) => uhren.push(setTimeout(f, ms * TEMPO));
+  const rein = (e, ms, dauer = 650, von = { opacity:0, translate:'0 12px', filter:'blur(3px)' }) => { if (!sichtbar(e)) return;
+    anis.push(e.animate([von, { opacity:1, translate:'0 0', filter:'blur(0)' }], { duration:dauer * TEMPO, delay:ms * TEMPO, easing:EASE, fill:'backwards' })); };
+  /* Balken fahren von 0 hoch: nur scale, damit width und transform der Seite unberührt bleiben */
+  const wachsen = (e, ms, dauer = 900) => { if (!sichtbar(e)) return; e.style.transformOrigin = 'left center';
+    anis.push(e.animate([{ scale:'0 1' }, { scale:'1 1' }], { duration:dauer * TEMPO, delay:ms * TEMPO, easing:EASE, fill:'backwards' })); };
+  /* Zahlen zählen hoch (erster Textknoten, z. B. „86“ in „86 %“) */
+  const zaehlen = (e, ms, dauer = 900) => { const t = e && [...e.childNodes].find(n => n.nodeType === 3 && /\d/.test(n.nodeValue)); if (!t) return;
+    const roh = t.nodeValue, m = roh.match(/-?\d+/); if (!m) return; const ziel = +m[0];
+    t.nodeValue = roh.replace(m[0], '0');
+    nach(ms, () => { const t0 = performance.now(); const tick = () => { if (!t.isConnected) return;
+      const u = laeuft ? Math.min(1, (performance.now() - t0) / (dauer * TEMPO)) : 1, w = Math.round(ziel * (1 - (1 - u) ** 3));
+      t.nodeValue = roh.replace(m[0], String(w)); if (u < 1) requestAnimationFrame(tick); }; tick(); });
+    uhren.push({ fertig:() => { if (t.isConnected) t.nodeValue = roh; } }); };
+  const licht = (ms, ziel, modus = 'schweben') => nach(ms, () => { const l = mitLicht && L(); if (l && ziel && sichtbar(ziel)) l.setze(modus, ziel); });
+
+  function satz(text, ziel){
+    if (!satzEl) { satzEl = document.createElement('div'); satzEl.className = 'ab-satz'; satzEl.setAttribute('role', 'status'); document.body.appendChild(satzEl); }
+    satzEl.innerHTML = text; satzEl.hidden = false; satzEl.classList.remove('an');
+    const r = ziel.getBoundingClientRect(), bw = satzEl.offsetWidth, bh = satzEl.offsetHeight;
+    let l = r.right + 18, t = r.top + Math.min(r.height, 120) / 2 - bh / 2;
+    if (l + bw > innerWidth - 14) { l = r.left + 12; t = r.bottom + 12; if (t + bh > innerHeight - 14) t = r.top - bh - 12; }
+    satzEl.style.left = Math.max(14, Math.min(innerWidth - bw - 14, l)) + 'px'; satzEl.style.top = Math.max(14, Math.min(innerHeight - bh - 14, t)) + 'px';
+    requestAnimationFrame(() => satzEl.classList.add('an'));
+    addEventListener('scroll', satzZu, { once:true, passive:true });   /* die Blase hängt am Bildschirm, nicht an der Seite */
+    clearTimeout(satzT); satzT = setTimeout(satzZu, 4200);
+  }
+  function satzZu(){ if (!satzEl) return; satzEl.classList.remove('an'); clearTimeout(satzT); setTimeout(() => { if (satzEl && !satzEl.classList.contains('an')) satzEl.hidden = true; }, 400); lichtZurueck(); }
+  function lichtZurueck(){ const l = L(); if (!l) return; if (lichtVorher === 'aus') l.setze('aus'); else l.setze('ruhe', l.ruhe()); }
+
+  /* Worauf es heute ankommt: Überlast im Team, sonst ein roter BC, sonst nichts */
+  function schluss(seite){
+    const rot = seite.querySelector('.pdw-kpi .rot b'), n = rot ? parseInt(rot.textContent, 10) || 0 : 0;
+    if (n) return [`<b>Heute wichtig:</b> ${n === 1 ? 'eine Person ist' : n + ' Personen sind'} diese Woche über 100 % verplant.`, seite.querySelector('.pdw-kpi')];
+    const bc = [...seite.querySelectorAll('#pdBc .pdb')].find(b => /F07067/i.test(b.style.getPropertyValue('--c')));
+    if (bc) return [`<b>Heute wichtig:</b> ${bc.querySelector('.pdb-k b').textContent} ist rot (${bc.querySelector('.pdb-t').textContent}).`, bc];
+    return null;
+  }
+
+  function ablauf(seite, t, mitL){
+    const ab = seite.querySelector('.pd-ablauf-h'); rein(ab, t); rein(seite.querySelector('#pdLeute'), t + 150);
+    const st = [...seite.querySelectorAll('.pd-fluss > .pd-st')].filter(sichtbar), band = seite.querySelector('#pdRaster .pd-band');
+    if (band) rein(band, t + 200);
+    st.forEach((e, i) => { rein(e, t + 200 + i * 130, 500, { opacity:0, scale:'.9' }); if (mitL) licht(t + 200 + i * 130, e); });
+    rein(seite.querySelector('.pd-linien'), t + 250 + st.length * 130, 500, { opacity:0 });
+    return t + 300 + Math.max(2, st.length) * 130 + 500;
+  }
+  function produktiv(seite, start){
+    const $s = s => seite.querySelector(s), $$s = s => [...seite.querySelectorAll(s)];
+    let t = start;
+    /* 1 · Uhr mit dem Issue, Datei-Knopf darüber */
+    rein($s('#pdFeld'), t, 800, { opacity:0, scale:'.94', filter:'blur(4px)' }); rein($s('#pdDatei'), t + 150); licht(t, $s('#pdFeld .wbz-mitte') || $s('#pdFeld'));
+    /* 2 · Ablauf: Kachel, dann Schritt für Schritt, zuletzt die Linien.
+       Liegt er unter dem sichtbaren Ausschnitt, baut er sich erst auf, wenn er ins Bild kommt. */
+    const ab = $s('.pd-ablauf-h'), imBild = e => { const r = e.getBoundingClientRect(); return r.top < innerHeight * .85 && r.bottom > 0; };
+    if (ab && imBild(ab)) { t += 500; t = ablauf(seite, t, true) - 300; }
+    else if (ab && window.IntersectionObserver) {
+      ab.style.opacity = '0';
+      const io = new IntersectionObserver(es => { if (!es.some(x => x.isIntersecting)) return; io.disconnect(); ab.style.opacity = '';
+        spaet = null; const zuvor = laeuft; laeuft = true; const ende = ablauf(seite, 0, true); uhren.push(setTimeout(() => { if (!zuvor) fertig(false, null, true); }, ende * TEMPO)); if (!zuvor) { addEventListener('pointerdown', ueberspringen, true); addEventListener('keydown', ueberspringen, true); } },
+        { threshold:.3 });
+      io.observe(ab); spaet = { io, ab };
+    }
+    /* 3 · Auslastung: Zahlen zählen, Balken fahren von 0 hoch, Zeilen nacheinander */
+    t += 500; const kap = $s('.pd-l .pd-karte');
+    rein(kap, t); licht(t, kap);
+    $$s('.pdw-kpi b').forEach(b => zaehlen(b, t + 150));
+    $$s('.pdw-liste > *').forEach((z, i) => { rein(z, t + 200 + i * 70, 450); z.querySelectorAll('.pd-spur i').forEach(b => wachsen(b, t + 260 + i * 70)); zaehlen(z.querySelector('.pdw-s b'), t + 260 + i * 70); });
+    /* 4 · rechte Seite von oben: Meine Woche, BC Planung, Notizen */
+    t += 450; $$s('.pd-rr > .pd-karte').forEach((k, i) => { rein(k, t + i * 250); licht(t + i * 250, k);
+      k.querySelectorAll('.pd-spur i').forEach((b, j) => wachsen(b, t + i * 250 + 150 + j * 60)); });
+    /* 5 · Ideensonne zum Schluss, leise */
+    t += 800; rein($s('#pdSonne'), t, 700, { opacity:0 });
+    return t + 700;
+  }
+
+  function fertig(mitSatz, seite, bleibt){
+    if (!bleibt && spaet) { spaet.io.disconnect(); spaet.ab.style.opacity = ''; spaet = null; }   /* übersprungen: Ablauf gleich zeigen */
+    if (!laeuft) return; laeuft = false;
+    uhren.forEach(u => u.fertig ? u.fertig() : clearTimeout(u)); uhren = [];
+    anis.forEach(a => { try { a.finish(); } catch (e) {} }); anis = [];
+    removeEventListener('pointerdown', ueberspringen, true); removeEventListener('keydown', ueberspringen, true);
+    const s = mitSatz && seite && L() ? schluss(seite) : null;
+    const imBild = e => { const r = e.getBoundingClientRect(); return r.width && r.top >= 0 && r.bottom <= innerHeight; };
+    if (s && s[1] && imBild(s[1])) {   /* nur, wenn das Ziel im Bild ist – nie von selbst scrollen */
+      L().setze('kreisen', s[1]); setTimeout(() => { if (imBild(s[1])) satz(s[0], s[1]); else lichtZurueck(); }, 350);
+    } else if (mitLicht) lichtZurueck();
+  }
+  function ueberspringen(e){ if (e.type === 'keydown' && /^(Shift|Control|Alt|Meta|Tab)$/.test(e.key)) return; fertig(false); }
+
+  /* Aufruf aus zuSlide: true = baut jetzt auf (dann kein allgemeines Einblenden) */
+  function vielleicht(seite, verz = 0){
+    if (!seite || seite.id !== 's-produktiv' || reduce || !Element.prototype.animate) return false;
+    if (gesehen().includes(seite.id)) return false;
+    merken(seite.id);
+    if (document.documentElement.classList.contains('bgr-offen')) return false;   /* Begrüßung führt schon */
+    /* Beim Laden erst warten, bis Uhr, Ablauf und Kacheln gefüllt sind – bis dahin bleibt die Seite leer */
+    if (document.readyState !== 'complete') {
+      seite.classList.add('ab-vorab');
+      addEventListener('load', () => setTimeout(() => { seite.classList.remove('ab-vorab'); los(seite, 0); }, 150), { once:true });
+      return true;
+    }
+    los(seite, verz); return true;
+  }
+  function los(seite, verz){
+    fertig(false); laeuft = true;
+    const l = L(), morgen = document.querySelector('.mg-blase:not([hidden])');
+    lichtVorher = l ? l.modus : 'aus';
+    mitLicht = !morgen;   /* führt „Guter Start“ gerade, bleibt das Licht dort */
+    const ende = produktiv(seite, verz);
+    uhren.push(setTimeout(() => fertig(mitLicht, seite, true), (ende + 200) * TEMPO));
+    addEventListener('pointerdown', ueberspringen, true); addEventListener('keydown', ueberspringen, true);
+  }
+  return { vielleicht, get laeuft(){ return laeuft; } };
+})();
+window.APAufbau = APAufbau;
 function zuSlide(k, glatt = true){
   const w = Math.max(1, slidesEl.clientWidth), von = slideIdx();
   const springen = () => { sprungAb = 0; slidesEl.scrollTo({ left: k * w, behavior:'auto' }); if (obenBeimSprung) { obenBeimSprung = false; scrollTo({ top:0, behavior:'auto' }); } hoeheAnpassen(); };
@@ -6755,7 +6887,7 @@ function zuSlide(k, glatt = true){
   kachelAnis.splice(0).forEach(a => a.cancel());
   laufendeSeiten.forEach(el => { el.style.transform = el.style.transformOrigin = el.style.clipPath = el.style.opacity = ''; }); laufendeSeiten = [];
   const alt = alle[von], neu = alle[k];
-  if (!glatt || reduce || k === von || !alt || !neu || !alt.animate) { springen(); return; }
+  if (!glatt || reduce || k === von || !alt || !neu || !alt.animate) { springen(); APAufbau.vielleicht(neu); return; }
   /* Seit 18.12.2026 (Maik): Die Seite wird in die aktive Dock-Kugel
      gesogen, die Kugel wandert zum neuen Werkzeug, und das neue Werkzeug
      fließt aus ihr heraus. Ziel ist jeden Frame die echte Kugel – sie
@@ -6792,7 +6924,7 @@ function zuSlide(k, glatt = true){
   laufendeSeiten.forEach(frei); laufendeSeiten = [alt, neu];
   lauf(AUS, t => { const e = easeIn(t); zeigen(alt, 1 - e, t < .7 ? 1 : 1 - (t - .7) / .3); }, () => {
     springen(); frei(alt);
-    kachelnEinblenden(neu);   /* vor dem Verformen messen */
+    if (!APAufbau.vielleicht(neu, EIN * .6)) kachelnEinblenden(neu);   /* vor dem Verformen messen; Produktiv baut sich beim ersten Mal ruhig auf */
     zeigen(neu, 0, 0);
     lauf(EIN, t => { const e = easeOut(t); zeigen(neu, e, Math.min(1, t / .25)); }, () => { frei(neu); laufendeSeiten = []; });
   });
@@ -8639,6 +8771,15 @@ html[data-theme="light"] .mg-leiste{background:rgba(255,255,255,.94);color:var(-
   border:1px solid rgba(242,179,61,.55);background:rgba(10,14,20,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
   box-shadow:0 18px 44px -14px rgba(0,0,0,.7),0 0 0 6px rgba(242,179,61,.06);color:var(--text);font-family:var(--display);animation:bgrAuf .45s var(--kurve)}
 .mg-blase[hidden]{display:none}
+/* Ruhiger Aufbau: ein Satz am Ende, worauf es ankommt */
+.ab-satz{position:fixed;z-index:2147483300;max-width:min(300px,calc(100vw - 28px));padding:10px 14px;border-radius:16px;border:1px solid rgba(242,179,61,.55);
+  background:rgba(10,14,20,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 18px 44px -14px rgba(0,0,0,.7);color:var(--text);
+  font:14px/1.45 var(--display);pointer-events:none;opacity:0;translate:0 6px;transition:opacity .4s,translate .4s var(--kurve)}
+.ab-satz.an{opacity:1;translate:0 0}
+#s-produktiv.ab-vorab .pd{opacity:0}
+.ab-satz[hidden]{display:none}
+.ab-satz b{color:var(--amber-text,var(--amber))}
+html[data-theme="light"] .ab-satz{background:rgba(255,255,255,.96)}
 .mg-blase.ok{border-color:rgba(91,211,154,.6)}
 .mg-bk{display:flex;align-items:center;gap:8px;font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
 .mg-blase.ok .mg-bk{color:#5BD39A}
@@ -9111,6 +9252,8 @@ html[data-theme="light"] .mg-blase{background:rgba(255,255,255,.96)}
   const dockRuhe = () => { const d = document.getElementById('drow'); if (!d) return null; const r = d.getBoundingClientRect();
     return { getBoundingClientRect:() => r.height > r.width ? { left:r.left, top:r.bottom + 8, width:r.width, height:14, right:r.right, bottom:r.bottom + 22 }
       : { left:r.right + 8, top:r.top, width:14, height:r.height, right:r.right + 22, bottom:r.bottom } }; };
+  /* Für den ruhigen Aufbau (APAufbau) */
+  window.APLicht = { setze:(m, z) => Licht.setze(m, z), get modus(){ return Licht.modus; }, ruhe:() => dockRuhe() };
 
   /* ───── Führen: eine Sprechblase am Ziel, ein Punkt nach dem anderen ───── */
   let blase = null, blaseZiel = null, blaseP = '';
