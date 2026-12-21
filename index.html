@@ -2351,12 +2351,51 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
      ruft über WBBeispiel.tun('laden'|'leeren') zurück. So verdeckt nichts den Inhalt. */
   var imAp = false, an0 = false, t0 = '';
   try { imAp = /[?&]im=arbeitsplatz(&|$)/.test(location.search) && window.parent !== window && !!window.parent.document; } catch (e) { imAp = false; }
+  /* Seit 21.12.2026 (Ketten-Review, Maik): eine Beispiel-Kette für alle Werkzeuge im Arbeitsplatz.
+     Steht der Arbeitsplatz im Beispiel (Gerät ohne echte Lesekopien der Kette), legt er die Beispiel-Lesekopien
+     (Issues mit L1, aktives Issue, Anforderungsbuch mit L1–L4, Schaltplan) in sessionStorage „wb-ap-beispiel“.
+     Im Reiter liest das Werkzeug sie, solange der echte Wert fehlt. Schreiben in fremde Lesekopien und Eingänge
+     bleibt im Arbeitsspeicher; die eigene Lesekopie schreibt das Werkzeug echt (erster echter Import beendet das
+     Beispiel). Nicht in KapazitätenPlaner/Zeiterfassung (Quelle der Issues), NoteOS, IdeaHub, Belegungsplan. */
+  var kette = null;
+  (function () {
+    var wz = (location.pathname.split('/')[1] || '').toLowerCase();
+    if (!imAp || /^(kapazitaetenplaner|noteos|ideahub|belegungsplan)$/.test(wz)) return;
+    var P = window.Storage && Storage.prototype; if (!P) return;
+    var oGet = P.getItem, oSet = P.setItem, oDel = P.removeItem, schatten = {}, cache = null;
+    var EIGEN = { anforderungsbuch:'wb-anforderungsbuch-data', schaltplan:'wb-schaltplan-data' }[wz] || '';
+    var EINGANG = { 'wb-anf-fn':1, 'wb-anf-neu':1, 'wb-sif-neu':1, 'wb-produktiv-zuordnung':1, 'wb-zeit-eingang':1, 'wb-wirkkette-ergebnis':1 };
+    function demo() {
+      try { var r = sessionStorage.getItem('wb-ap-beispiel'); if (!r) return null;
+        if (!cache || cache.r !== r) cache = { r:r, d:JSON.parse(r) }; return cache.d; } catch (e) { return null; }
+    }
+    function hat(d, k) { return !!d && Object.prototype.hasOwnProperty.call(d, k); }
+    function fremd(k) { var d = demo(); return !!d && k !== EIGEN && (hat(d, k) || EINGANG[k]); }
+    P.getItem = function (k) {
+      if (this === localStorage) {
+        if (Object.prototype.hasOwnProperty.call(schatten, k) && demo()) return schatten[k];
+        var echt = oGet.call(this, k), d = demo();
+        if (echt === null && hat(d, k)) return d[k];
+        return echt;
+      }
+      return oGet.call(this, k);
+    };
+    P.setItem = function (k, v) { if (this === localStorage && fremd(k)) { schatten[k] = String(v); return; } return oSet.call(this, k, v); };
+    P.removeItem = function (k) { if (this === localStorage && fremd(k)) { schatten[k] = null; return; } return oDel.call(this, k); };
+    kette = function () { return !!demo(); };
+  })();
   function melden() {
     try { window.parent.postMessage({ typ:'wb-beispiel', an:an0, text:t0, laden:typeof o.laden === 'function', leeren:typeof o.leeren === 'function' }, location.origin); } catch (e) {}
   }
   function setzen(an, opt) {
     o = opt || o || {};
     if (an && schaufenster()) an = false;
+    /* Beispiel-Kette aus dem Arbeitsplatz: immer als Beispiel kennzeichnen; „Ausblenden“ beendet sie für die Sitzung */
+    if (imAp && kette && kette() && !schaufenster()) {
+      var eig = o; an = true;
+      o = { text:'Beispiel-Issue aus dem Arbeitsplatz · ' + (eig.text || 'wird nicht gespeichert'), laden:eig.laden,
+        leeren:function () { try { sessionStorage.setItem('wb-beispiel-aus', '1'); sessionStorage.removeItem('wb-ap-beispiel'); } catch (e) {} location.reload(); } };
+    }
     if (imAp) {
       var t = an ? (o.text || '') : '';
       if (an !== an0 || t !== t0) { an0 = !!an; t0 = t; melden(); }
@@ -2438,18 +2477,21 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
     /* Issues mit Ablauf: [Schritt, Teil, Bearbeiter, lcs, Review?, Stunden, von, bis] */
     var A = 'Anna Mueller', K = 'Klaus Schmidt', W = 'Sara Weber', n = 0;
     var ISS = [
-      { id:'RQONE00012345', titel:'SCR-Dosierung bei Kaltstart anpassen', bc:'Release 2.0', fcs:['Reporting'], aufwand:96, ws:[
+      { id:'RQONE00012345', titel:'SCR-Dosierung bei Kaltstart anpassen', bc:'Release 2.0', fcs:['Reporting'], aufwand:96,
+        l1:'Kunde meldet Harnstoff-Ablagerungen nach Kaltstarts bei −7 °C. Die Dosierung soll erst beginnen, wenn das Abgas vor dem Kat warm genug ist (etwa 423 K).', ws:[
         ['EIN','ia',A,'closed',0,4,-30,-28], ['EIN','ia',K,'closed',1,1,-28,-27], ['EIN','aw',A,'closed',0,2,-27,-26],
         ['SWE.1','s1',K,'closed',0,8,-25,-20], ['SWE.1','s1',A,'closed',1,2,-20,-19], ['SWE.2','s2',K,'closed',0,6,-19,-14],
         ['SWE.3','mod',A,'started',0,16,-10,4], ['SWE.3','mod',K,'new',1,3,4,6], ['SWE.3','tsp',W,'started',0,8,-3,5],
         ['SWE.3','cod',A,'new',0,12,5,12], ['SWE.3','cod',K,'new',1,3,12,14], ['SWE.4','t4',W,'new',0,10,14,20],
         ['SWE.5','int',K,'new',0,8,20,26], ['SWE.5','int',W,'new',1,2,26,27] ],
         frei:[['CQ-48211','Abgleich Kennfeld Dosiermenge',W,'new',6,2,8], ['CQ-48217','Review Testspezifikation SCR',K,'new',3,6,9]] },
-      { id:'RQONE00012377', titel:'Plausibilisierung Abgastemperatur', bc:'Release 1.0', fcs:['Login Modul'], aufwand:64, ws:[
+      { id:'RQONE00012377', titel:'Plausibilisierung Abgastemperatur', bc:'Release 1.0', fcs:['Login Modul'], aufwand:64,
+        l1:'Bei Ausfall eines Temperatursensors vor oder nach Kat soll ein plausibler Ersatzwert gelten und ein Fehler eingetragen werden.', ws:[
         ['EIN','ia',K,'closed',0,3,-45,-44], ['SWE.1','s1',A,'closed',0,6,-42,-38], ['SWE.2','s2',K,'closed',0,6,-37,-33],
         ['SWE.3','mod',K,'closed',0,12,-32,-20], ['SWE.3','mod',A,'closed',1,3,-20,-18], ['SWE.3','cod',K,'closed',0,10,-18,-9],
         ['SWE.4','t4',W,'started',0,10,-6,3], ['SWE.4','t4',A,'new',1,2,3,4], ['SWE.5','int',K,'new',0,8,5,12], ['SWE.6','qbc',W,'new',0,6,13,18] ] },
-      { id:'RQONE00012401', titel:'Diagnose Dosierventil erweitern', bc:'Release 2.0', fcs:['Benachrichtigungen'], aufwand:40, ws:[
+      { id:'RQONE00012401', titel:'Diagnose Dosierventil erweitern', bc:'Release 2.0', fcs:['Benachrichtigungen'], aufwand:40,
+        l1:'Ein klemmendes Dosierventil soll früher erkannt werden; bei Übertemperatur muss das Ventil in den Fehlerzustand gehen.', ws:[
         ['EIN','ia',A,'started',0,4,-1,2], ['EIN','ia',K,'new',1,1,2,3], ['EIN','aw',A,'new',0,2,3,4] ] }
     ];
     var ORD = ['EIN','SWE.1','SWE.2','SWE.3','SWE.4','SWE.5','SWE.6','ABS'];
@@ -2479,7 +2521,7 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
       var frei = (I.frei || []).map(function (f) { if (bet.indexOf(f[2]) < 0) bet.push(f[2]);
         return { id:f[0], ma:f[2], titel:f[1], lcs:f[3], h:f[4], rest:f[4], start:tag(f[5]), ende:tag(f[6]), rolle:/review/i.test(f[1]) ? 'review' : '' }; });
       return { id:I.id, titel:I.titel, lcs:'', bc:I.bc, bcPlan:'', fcs:I.fcs, fcPlan:I.fcs.map(function (f) { return { name:f, plan:'' }; }),
-        aufwand:I.aufwand, imV:true, beteiligt:bet, l1:[], ordner:{ link:'' }, schritte:sch, stand:stand,
+        aufwand:I.aufwand, imV:true, beteiligt:bet, l1:I.l1 ? [{ t:I.l1 }] : [], ordner:{ link:'' }, schritte:sch, stand:stand,
         cq:frei.length ? { workitems:frei.length, status:'new', start:frei[0].start, ende:frei[frei.length - 1].ende, frei:frei } : null };
     });
     out['wb-kapazitaetenplaner-auftraege'] = JSON.stringify({ quelle:'kapazitaetenplaner', version:'beispiel', beispiel:true, updated:new Date().toISOString(),
@@ -2520,8 +2562,28 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
       laden:function () { var b = document.getElementById('pdDateiLaden'); if (b && b.offsetParent) b.click(); else location.hash = 'kapazitaetenplaner'; },
       leeren:function () { try { sessionStorage.setItem('wb-beispiel-aus', '1'); } catch (e) {} location.reload(); } });
   }
-  global.APBeispiel = { an:an, band:band };
-  function start() { band(); setInterval(band, 1000); }
+  /* Seit 21.12.2026 (Ketten-Review, Maik): dieselbe Beispiel-Kette in allen Werkzeug-Reitern. Die Werkzeuge laufen in
+     eigenen Rahmen und sehen dieses getItem nicht; deshalb liegt ihr Beispiel in sessionStorage „wb-ap-beispiel“ (gilt nur
+     in diesem Tab), der WBBeispiel-Block im Werkzeug liest es. Nur auf einem Gerät ganz ohne echte Lesekopien der Kette,
+     damit nie Beispiel und Echtes gemischt werden. Anforderungsbuch (L1–L4 zu RQONE00012345) und Schaltplan sind deren
+     eingebaute Beispiele als Lesekopie. */
+  var KETTE_ECHT = ['wb-anforderungsbuch-data', 'wb-schaltplan-data', 'wb-funktionsentwurf-stand', 'wb-codecompare-stand', 'wb-testcasemanager-data'];
+  var BSP_ANF = {"app":"werkbank-anforderungsbuch","version":1,"updated":"2026-12-21T12:00:00.000Z","stand":{"id":"B4","name":"B4","datum":"2026-11-03T10:00:00Z"},"vorher":{"id":"B3","name":"B3"},"anzahl":23,"befunde":3,"aenderung":{"neu":3,"geaendert":5,"geloescht":1},"reqs":[{"id":"SWR-ExhTSens-001","t":"ExhTSens muss die Rohwerte mit einem PT1-Filter (Faktor 0,25) glätten und als ExhTSens_tUs und ExhTSens_tDs bereitstellen.","chg":"geaendert","c":"ExhTSens"},{"id":"SWR-ExhTSens-004","t":"ExhTSens_tDs muss bei Epm_nEng unter 500 1/min auf den Wert vor Kat gesetzt werden.","chg":"geaendert","c":"ExhTSens"},{"id":"SWR-ExhTSens-007","t":"ExhTSens_GetTMax() muss das Maximum aus ExhTSens_tUs und ExhTSens_tDs liefern.","chg":"neu","c":"ExhTSens"},{"id":"SWR-NOxSens-003","t":"NOxSens_stRdy darf erst gesetzt werden, wenn ExhTSens_tDs 30 s lang über der Taupunktschwelle liegt.","c":"NOxSens"},{"id":"SWR-NOxSens-005","t":"NOxSens_rNOxUs und NOxSens_rNOxDs müssen in ppm im 20-ms-Raster bereitstehen.","c":"NOxSens"},{"id":"SWR-NOxSens-008","t":"Der Sensor sollte möglichst schnell nach dem Start betriebsbereit sein.","c":"NOxSens"},{"id":"SWR-ExhMod-001","t":"ExhMod_mfExh muss als Summe aus AirMod_mfAir und Kraftstoffmasse berechnet werden.","c":"ExhMod"},{"id":"SWR-ExhMod-002","t":"ExhMod_tSCRCat muss aus ExhTSens_tUs und ExhMod_mfExh als Speichermodell 2. Ordnung berechnet werden.","chg":"geaendert","c":"ExhMod"},{"id":"SWR-SCRMod-001","t":"SCRMod_mNH3Ld muss als NH3-Beladung aus SCRDos_mfDosDes, NOxSens_rNOxUs und ExhMod_tSCRCat integriert werden.","c":"SCRMod"},{"id":"SWR-SCRDos-010","t":"SCRDos_mfDosDes muss 0 sein, solange ExhTSens_tUs unter 423 K liegt.","chg":"geaendert","c":"SCRDos","auf":["RQONE00012345"],"ebene":2,"release":"Release 2.0"},{"id":"SWR-SCRDos-012","t":"Bei FId_stInhDos = 1 muss SCRDos_mfDosDes innerhalb eines Rasters auf 0 gehen.","c":"SCRDos"},{"id":"SWR-SCRDos-015","t":"SCRDos_mfDosDes muss mit SCRAdap_facCorr korrigiert werden, begrenzt auf 0,7 bis 1,3.","c":"SCRDos"},{"id":"SWR-DosVlv-004","t":"Liefert ExhTSens_GetTMax() mehr als 973 K, muss DosVlv_stVlv auf Fehler gehen.","chg":"neu","c":"DosVlv"},{"id":"SWR-SCRAdap-001","t":"SCRAdap_facCorr darf nur adaptiert werden, solange NOxSens_stRdy = 1 ist.","c":"SCRAdap"},{"id":"SWR-UTnk-002","t":"UTnk_volLvl muss über 10 s gleitend gemittelt werden.","c":"UTnk"},{"id":"SWR-UPmp-002","t":"UPmp_stRdy darf erst gesetzt werden, wenn UPmp_pAct 2 s lang über 4,5 bar liegt.","c":"UPmp"},{"id":"SWR-UPmp-006","t":"UPmp_stHtr muss eingeschaltet werden, solange UTnk_tUrea unter −5 °C liegt.","chg":"geaendert","c":"UPmp"},{"id":"SWR-UPmp-009","t":"Der Pumpendruck wird überwacht und bei Abweichung angemessen reagiert. TBD","c":"UPmp"},{"id":"SWR-DiaSCR-001","t":"DiaSCR_stEffLo muss gesetzt werden, wenn der Umsatz aus NOxSens_rNOxUs und NOxSens_rNOxDs unter 60 % liegt.","c":"DiaSCR"},{"id":"SWR-DiaSCR-002","t":"Die Wirkungsgradüberwachung muss gesperrt bleiben, bis der NOx-Sensor nach Kat betriebsbereit ist.","chg":"neu","c":"DiaSCR"},{"id":"SWR-DSM-002","t":"DSM_stMIL muss gesetzt werden, sobald ein abgasrelevanter Fehler entprellt ist, und DSM_stDTC muss den Fehlerspeichereintrag führen.","c":"DSM"},{"id":"SWR-FId-001","t":"FId_stInhDos muss gesetzt werden, solange DSM_stDTC einen Dosierventilfehler meldet.","c":"FId"},{"id":"SWR-ComTx-001","t":"ComTx_frmDash muss UTnk_volLvl und DSM_stMIL alle 100 ms senden.","c":"ComTx"},{"id":"RQONE00012345-L3-01","t":"Der Cluster SCR sperrt die Dosiermenge, solange das Abgas vor Kat kalt ist.","auf":["RQONE00012345"],"ebene":3,"eltern":"SWR-SCRDos-010","cl":"SCR"},{"id":"RQONE00012345-L4-01","t":"SCRDos_CalcDem() muss SCRDos_mfDosDes auf 0 setzen, solange ExhTSens_tUs < 423 K ist.","auf":["RQONE00012345"],"ebene":4,"eltern":"RQONE00012345-L3-01","cl":"SCR","fn":"SCRDos_CalcDem"},{"id":"RQONE00012345-L4-02","t":"Das Dosierventil muss geschlossen bleiben, solange die Dosierung gesperrt ist.","auf":["RQONE00012345"],"ebene":4,"eltern":"RQONE00012345-L3-01","cl":"SCR"}],"geloescht":["SWR-SCRDos-011"],"auftraege":{"RQONE00012345":{"l1":[{"id":"RQONE00012345-L1","t":"Die SCR-Dosierung muss nach einem Kaltstart gesperrt bleiben, bis ExhTSens_tUs 423 K erreicht.","formuliert":true}],"reqs":[{"id":"SWR-SCRDos-010","ebene":2,"eltern":"RQONE00012345-L1","t":"SCRDos_mfDosDes muss 0 sein, solange ExhTSens_tUs unter 423 K liegt.","art":"betroffen","release":"Release 2.0","sig":["SCRDos_mfDosDes","ExhTSens_tUs"]},{"id":"RQONE00012345-L3-01","ebene":3,"eltern":"SWR-SCRDos-010","t":"Der Cluster SCR sperrt die Dosiermenge, solange das Abgas vor Kat kalt ist.","art":"neu","cl":"SCR","sig":["SCRDos_mfDosDes"]},{"id":"RQONE00012345-L4-01","ebene":4,"eltern":"RQONE00012345-L3-01","t":"SCRDos_CalcDem() muss SCRDos_mfDosDes auf 0 setzen, solange ExhTSens_tUs < 423 K ist.","art":"neu","cl":"SCR","fn":"SCRDos_CalcDem","sig":["SCRDos_mfDosDes","ExhTSens_tUs"]},{"id":"RQONE00012345-L4-02","ebene":4,"eltern":"RQONE00012345-L3-01","t":"Das Dosierventil muss geschlossen bleiben, solange die Dosierung gesperrt ist.","art":"neu","cl":"SCR","sig":["DosVlv_stVlv"]}]}},"interfaces":[]};
+  var BSP_SP = {"app":"werkbank-schaltplan","version":1,"updated":"2026-12-21T12:00:00.000Z","quelle":{"dateien":8,"c":4,"pv":4,"konfiguration":"alle Varianten"},"anzahl":{"komponenten":3,"prozesse":5,"messages":6,"fluesse":7},"comps":[{"n":"Exh_TSens","cl":"Exh","procs":[{"p":"ExhTSens_Proc10ms","R":["Epm_nEng","ExhTSens_tDs","ExhTSens_tUs"],"W":["ExhTSens_tDs","ExhTSens_tUs"],"ms":10},{"p":"ExhTSens_Ini","R":[],"W":["ExhTSens_tDs","ExhTSens_tUs"],"ms":null},{"p":"ExhTSens_GetTMax","fn":true,"R":["ExhTSens_tDs","ExhTSens_tUs"],"W":["ExhTSens_GetTMax()"]}]},{"n":"SCR_Dos","cl":"SCR","procs":[{"p":"SCRDos_Proc100ms","R":["DosVlv_stVlv","ExhTSens_tDs","ExhTSens_tUs","NOxSens_rNOxUs"],"W":["SCRDos_mfDosDes"],"ms":100}]},{"n":"SCR_DosVlv","cl":"SCR","procs":[{"p":"DosVlv_Proc10ms","R":["ExhTSens_GetTMax()","ExhTSens_tDs","ExhTSens_tUs","SCRDos_mfDosDes"],"W":["DosVlv_stVlv"],"ms":10}]}],"cond":{"ExhTSens_tUs>SCR_DosVlv":"SY_DOSVLVDIAG == SY_ON","ExhTSens_tDs>SCR_Dos":"SY_SCRVAR > 0"},"funktionen":{"ExhTSens_Filter":{"fc":"Exh_TSens","cl":"Exh","d":"Sensorik/Exh_TSens.c","r":["10 ms"],"von":["ExhTSens_Proc10ms"],"R":[],"W":[]},"ExhTSens_Plaus":{"fc":"Exh_TSens","cl":"Exh","d":"Sensorik/Exh_TSens.c","r":["10 ms"],"von":["ExhTSens_Proc10ms"],"R":["Epm_nEng","ExhTSens_tDs","ExhTSens_tUs"],"W":["ExhTSens_tDs"]},"ExhTSens_GetTMax":{"fc":"Exh_TSens","cl":"Exh","d":"Sensorik/Exh_TSens.c","r":["10 ms"],"von":["DosVlv_Protect"],"R":["ExhTSens_tDs","ExhTSens_tUs"],"W":[]},"ExhTSens_Proc10ms":{"fc":"Exh_TSens","cl":"Exh","d":"Sensorik/Exh_TSens.c","r":["10 ms"],"von":[],"R":[],"W":["ExhTSens_tDs","ExhTSens_tUs"]},"ExhTSens_Ini":{"fc":"Exh_TSens","cl":"Exh","d":"Sensorik/Exh_TSens.c","r":["Init"],"von":[],"R":[],"W":["ExhTSens_tDs","ExhTSens_tUs"]},"SCRDos_CalcEff":{"fc":"SCR_Dos","cl":"SCR","d":"SCR/SCR_Dos.c","r":["100 ms"],"von":["SCRDos_Proc100ms"],"R":["ExhTSens_tDs"],"W":[]},"SCRDos_CalcDem":{"fc":"SCR_Dos","cl":"SCR","d":"SCR/SCR_Dos.c","r":["100 ms"],"von":["SCRDos_Proc100ms"],"R":["ExhTSens_tUs","NOxSens_rNOxUs"],"W":[]},"SCRDos_Proc100ms":{"fc":"SCR_Dos","cl":"SCR","d":"SCR/SCR_Dos.c","r":["100 ms"],"von":[],"R":["DosVlv_stVlv"],"W":["SCRDos_mfDosDes"]},"DosVlv_Drive":{"fc":"SCR_DosVlv","cl":"SCR","d":"SCR/SCR_DosVlv.c","r":["10 ms"],"von":["DosVlv_Proc10ms"],"R":[],"W":[]},"DosVlv_Protect":{"fc":"SCR_DosVlv","cl":"SCR","d":"SCR/SCR_DosVlv.c","r":["10 ms"],"von":["DosVlv_Proc10ms"],"R":[],"W":["DosVlv_stVlv"]},"DosVlv_Proc10ms":{"fc":"SCR_DosVlv","cl":"SCR","d":"SCR/SCR_DosVlv.c","r":["10 ms"],"von":[],"R":["SCRDos_mfDosDes"],"W":["DosVlv_stVlv"]}},"varianten":null,"interfaces":[]};
+  function kette() {
+    try {
+      var mit = an() && KETTE_ECHT.every(function (k) { return roh(k) === null; });
+      if (!mit) { if (sessionStorage.getItem('wb-ap-beispiel') !== null) sessionStorage.removeItem('wb-ap-beispiel'); return; }
+      if (!demo) demo = bauen();
+      var aktiv = Object.prototype.hasOwnProperty.call(schatten, 'wb-aktiver-auftrag') ? schatten['wb-aktiver-auftrag'] : demo['wb-aktiver-auftrag'];
+      var w = JSON.stringify({ 'wb-kapazitaetenplaner-auftraege':demo['wb-kapazitaetenplaner-auftraege'], 'wb-kapa-bc':demo['wb-kapa-bc'],
+        'wb-aktiver-auftrag':aktiv, 'wb-anforderungsbuch-data':JSON.stringify(BSP_ANF), 'wb-schaltplan-data':JSON.stringify(BSP_SP) });
+      if (sessionStorage.getItem('wb-ap-beispiel') !== w) sessionStorage.setItem('wb-ap-beispiel', w);
+    } catch (e) {}
+  }
+  kette();
+  global.APBeispiel = { an:an, band:band, kette:kette };
+  function start() { band(); kette(); setInterval(function () { band(); kette(); }, 1000); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once:true }); else start();
 })(window);
 /* ═══ APBeispiel-Ende ═══ */
@@ -4452,7 +4514,9 @@ function pdPunkte(){
     { k:'qfc', vf:'t6', key:'SWE.6', id:'testcasemanager', tab:'system', name:'SwQT FC', art:'Software-Qualifikationstest', rev:true, titel:'Software-Qualifikationstest FC' },
     { k:'met', vf:'abs', key:'ABS', id:'auswertung', name:'Metric Check', art:'Abschluss' },
     { k:'kom', vf:'abs', key:'ABS', name:'Kommunikation zum Projekt', art:'Abschluss' }];
-  let nr = 0; l.forEach(b => { b.rev = !!b.rev; if (b.form !== 'ereignis') b.nr = String(++nr); });
+  /* Seit 21.12.2026 (Maik, Ketten-Review): nur die Schritte 1–11 aus VF_SCHRITTE – Unterpunkte tragen die Nummer ihres Schritts
+     (Modellieren … FCI = 7, Integrationstest und BCI Check = 10, SwQT = 11), Eingang und Abschluss ohne Nummer. Vorher zählte die Kachel 01–18. */
+  l.forEach(b => { b.rev = !!b.rev; if (!b.nr && b.vf && vf[b.vf]) b.nr = vf[b.vf].nr || ''; });
   return (pdPunkte.l = l);
 }
 const pdVorId = (k, ma, p, rev) => 'vor:' + k + ':' + ma + ':' + (p || '') + ':' + (rev ? 'r' : '');
@@ -4660,7 +4724,7 @@ const vfSpX = r => 16 + r * VF_SP, vfZY = z => VF_Y0 + z * VF_Z;
 const VF_SCHRITTE = [
   { k:'ein', z:0, r:'po', id:'kapazitaetenplaner', name:'Auftragseingang', key:'EIN', art:'Ereignis', form:'ereignis' },
   { k:'ia', z:1, r:'po', id:'kapazitaetenplaner', nr:'1', name:'Impact-Analyse', art:'PO / Entwickler', rev:true,
-    titel:'Sieben Pflichtpunkte vor SWE.1 – Checkliste je Auftrag im Kontor.' },
+    titel:'Sieben Pflichtpunkte vor SWE.1 – Checkliste je Auftrag hier im Dashboard.' },
   { k:'aw', z:2, r:'po', id:'kapazitaetenplaner', nr:'2', name:'Aufwand je Schritt', art:'PO / Entwickler', konzept:true, rev:true,
     titel:'Abschätzung je Prozessschritt – Grundlage für die Workitems im Planer. Inhalt noch zu erarbeiten.' },
   { k:'doors', z:3, r:'po', ext:'ext-anf', name:'DOORS · RQ1', art:'Nach außen · geplant', form:'ext' },
