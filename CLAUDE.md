@@ -1,6 +1,6 @@
 # Arbeitsplatz
 
-> Gemeinsame Regeln aller Werkzeuge stehen in `.claude/rules/` (Kette L1–L4, Schritte 1–11, gemeinsame Blöcke, Beispielmodus, Arbeitsweise). Werkzeug mit Maik durchgehen: Skill `werkzeug-durchgehen`.
+> Gemeinsame Regeln aller Werkzeuge stehen in `.claude/rules/` (Kette L1–L4, Schritte 1–11, gemeinsame Blöcke, Beispielmodus, Arbeitsweise). Werkzeug mit Maik durchgehen: Skill `werkzeug-durchgehen`. Ruhiger Aufbau und Lesbarkeit: Skill `usability`.
 
 ## Was es ist
 
@@ -21,6 +21,7 @@ Startseite der Werkzeugkette (`index.html`, eine Datei, GitHub Pages). Bereiche 
 - Werkzeuge bekommen die volle Breite und maximale Höhe; Navigation und Fußzeile schmal und mittig.
 - Kein Werkzeug zeigt im Arbeitsplatz eine eigene Kopfzeile.
 - Übergänge ruhig (Reiterwechsel 1,5 s, Kacheln blenden nacheinander ein).
+- Produktiv baut sich beim ersten Öffnen der Sitzung in Ablauf-Reihenfolge auf (`APAufbau`, sessionStorage `wb-ap-aufbau`), das Licht (`window.APLicht`) führt und sagt am Ende einen Satz.
 
 ## Immer
 
