@@ -13,6 +13,7 @@ Startseite der Werkzeugkette (`index.html`, eine Datei, GitHub Pages). Bereiche 
 - Uhr im Dashboard (`WBZeit.einbetten`), Stopp mit Workitem → `wb-zeit-eingang`; aktives Issue → `wb-aktiver-auftrag`.
 - Unterpunkte am Dock (Modul `UP`, Wasserfeld): Werkzeuge mit `unterpunkte:true` liefern `window.wbUnterpunkte` {liste, zeige, tafel, daten, datenTun}.
 - Avatar-Vormerkungen → `wb-produktiv-zuordnung`, der KapazitätenPlaner legt Workitems an.
+- „Kann starten“ (`APFrei`): liest `frei` aus der Lesekopie des KapazitätenPlaners, markiert das Workitem im Ablauf, das Licht sagt es mit „Auf die Uhr“. Eigene Workitems, der Product Owner (Rolle `po`) alle.
 - `APBeispiel`: Demo-Lesekopien per `getItem`-Overlay, solange keine echte Planungsdatei geladen ist.
 - Dock-Reihenfolge/Farben: `wb-arbeitsplatz-dock-reihe` / `-dock-farben`; Reiterwechsel per `zuSlide` (Seite fließt in die Dock-Kugel).
 

@@ -2481,8 +2481,8 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
         l1:'Kunde meldet Harnstoff-Ablagerungen nach Kaltstarts bei −7 °C. Die Dosierung soll erst beginnen, wenn das Abgas vor dem Kat warm genug ist (etwa 423 K).', ws:[
         ['EIN','ia',A,'closed',0,4,-30,-28], ['EIN','ia',K,'closed',1,1,-28,-27], ['EIN','aw',A,'closed',0,2,-27,-26],
         ['SWE.1','s1',K,'closed',0,8,-25,-20], ['SWE.1','s1',A,'closed',1,2,-20,-19], ['SWE.2','s2',K,'closed',0,6,-19,-14],
-        ['SWE.3','mod',A,'started',0,16,-10,4], ['SWE.3','mod',K,'new',1,3,4,6], ['SWE.3','tsp',W,'started',0,8,-3,5],
-        ['SWE.3','cod',A,'new',0,12,5,12], ['SWE.3','cod',K,'new',1,3,12,14], ['SWE.4','t4',W,'new',0,10,14,20],
+        ['SWE.3','mod',A,'closed',0,16,-10,-2], ['SWE.3','mod',K,'closed',1,3,-2,0], ['SWE.3','tsp',W,'started',0,8,-3,5],
+        ['SWE.3','cod',A,'new',0,12,1,8], ['SWE.3','cod',K,'new',1,3,8,10], ['SWE.4','t4',W,'new',0,10,14,20],
         ['SWE.5','int',K,'new',0,8,20,26], ['SWE.5','int',W,'new',1,2,26,27] ],
         frei:[['CQ-48211','Abgleich Kennfeld Dosiermenge',W,'new',6,2,8], ['CQ-48217','Review Testspezifikation SCR',K,'new',3,6,9]] },
       { id:'RQONE00012377', titel:'Plausibilisierung Abgastemperatur', bc:'Release 1.0', fcs:['Login Modul'], aufwand:64,
@@ -2524,8 +2524,13 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
         aufwand:I.aufwand, imV:true, beteiligt:bet, l1:I.l1 ? [{ t:I.l1 }] : [], ordner:{ link:'' }, schritte:sch, stand:stand,
         cq:frei.length ? { workitems:frei.length, status:'new', start:frei[0].start, ende:frei[frei.length - 1].ende, frei:frei } : null };
     });
+    /* Seit 21.12.2026: Kann starten – Klaus hat das Review zum Modellieren abgeschlossen, Anna kann codieren */
+    var s3 = auftraege[0].schritte['SWE.3'].wis, cod = s3.filter(function (w) { return w.teil === 'cod' && w.ma === A && !w.rolle; })[0],
+      rmod = s3.filter(function (w) { return w.teil === 'mod' && w.rolle === 'review'; })[0];
+    var frei = cod && rmod ? [{ id:cod.id, titel:'SWE3_Codieren - ##[SupCh-12345] ' + ISS[0].titel, ma:A, issue:ISS[0].id, k:'SWE.3', seit:iso(h),
+      vorg:[{ id:rmod.id, titel:'SWE3_Modell_Review - ##[SupCh-12345] ' + ISS[0].titel, ma:K }] }] : [];
     out['wb-kapazitaetenplaner-auftraege'] = JSON.stringify({ quelle:'kapazitaetenplaner', version:'beispiel', beispiel:true, updated:new Date().toISOString(),
-      angemeldet:A, heute:iso(h), rollen:[], mitarbeiter:S._lk.mitarbeiter, schritte:S._lk.schritte, auftraege:auftraege, zeit:S._lk.zeit });
+      angemeldet:A, heute:iso(h), rollen:[], mitarbeiter:S._lk.mitarbeiter, schritte:S._lk.schritte, auftraege:auftraege, zeit:S._lk.zeit, frei:frei });
     out['wb-aktiver-auftrag'] = JSON.stringify({ id:ISS[0].id, titel:ISS[0].titel, bc:ISS[0].bc, ordner:null, gesetzt:new Date().toISOString(), von:'beispiel' });
     var ID = 0; function kern(t, sub, icon, tags, det) { ID++; return { id:'bsp-c' + ID, text:t, subtitle:sub, icon:icon, tags:tags, notes:'',
       details:det.map(function (d, i) { return { id:'bsp-d' + ID + '-' + i, text:d[0], status:d[1] }; }) }; }
@@ -4487,6 +4492,7 @@ function pdAblauf(d, ziel){
   const ablage = frei.length ? `<div class="pd-cqa"><span class="pd-cqk" title="ClearQuest-Workitems dieses Issues, die noch keinem Schritt zugeordnet sind – auf einen Schritt, Unterpunkt oder eine Raute ziehen">Nicht zugeordnet (CQ) · ${frei.length}</span>${frei.map(f => { const [c, txt] = PD_ST[f.lcs] || PD_ST.new;
     return `<button type="button" class="pd-w2 pd-cq" style="--c:${c}" data-pd-wi="${esc(f.id)}" data-pd-wk="*|${esc(f.ma || '–')}" title="${esc(f.id + ' · ' + (f.titel || '') + ' · ' + (f.ma || 'ohne Bearbeiter') + ' · ' + txt + ' – auf einen Schritt, Unterpunkt oder eine Raute ziehen')}"><i></i><span>${esc(f.ma ? pdKurz(f.ma) : '–')} · ${esc(f.titel || f.id)}</span><small>${f.h ? nf1.format(+f.h) + 'h' : esc(f.id)}</small></button>`; }).join('')}</div>` : '';
   r.innerHTML = ablage + `<div class="pd-fluss" style="--n:${KP_SCHRITTE.length}">${KP_SCHRITTE.map(schritt).join('')}<svg class="pd-linien" aria-hidden="true"></svg></div>`;
+  try { if (window.APFrei) APFrei.markieren(r, d); } catch (e) {}   /* Kann starten (21.12.2026) */
   pdLinien();
   PD.frisch = '';
   pdAvatare(d);
@@ -6844,6 +6850,7 @@ const APAufbau = (() => {
     uhren.forEach(u => u.fertig ? u.fertig() : clearTimeout(u)); uhren = [];
     anis.forEach(a => { try { a.finish(); } catch (e) {} }); anis = [];
     removeEventListener('pointerdown', ueberspringen, true); removeEventListener('keydown', ueberspringen, true);
+    if (mitSatz && seite && window.APFrei && APFrei.melden()) return;   /* Kann starten geht vor */
     const s = mitSatz && seite && L() ? schluss(seite) : null;
     const imBild = e => { const r = e.getBoundingClientRect(); return r.width && r.top >= 0 && r.bottom <= innerHeight; };
     if (s && s[1] && imBild(s[1])) {   /* nur, wenn das Ziel im Bild ist – nie von selbst scrollen */
@@ -6878,6 +6885,95 @@ const APAufbau = (() => {
   return { vielleicht, get laeuft(){ return laeuft; } };
 })();
 window.APAufbau = APAufbau;
+
+/* ───────── Kann starten (seit 21.12.2026, Maik) ─────────
+   Sind alle Vorgänger eines Workitems closed, meldet der KapazitätenPlaner es in der Lesekopie
+   (`frei`, ab KP v3.80.0: [{id,titel,ma,issue,k,seit,vorg:[{id,titel,ma}]}]). Hier: das Workitem
+   steht im Ablauf mit „frei“, das Licht kreist darum und sagt einen Satz; „Auf die Uhr“ startet es.
+   Eigene Workitems; der Product Owner (Rolle „po“) sieht alle, damit er mit den Kollegen sprechen kann.
+   Weg ist die Meldung, sobald Zeit auf dem Workitem läuft oder seit dem Freiwerden gebucht ist.
+   Je Sitzung sagt das Licht ein Workitem nur einmal (sessionStorage „wb-ap-frei-gesagt“). */
+const APFrei = (() => {
+  const GESAGT = 'wb-ap-frei-gesagt';
+  let el = null, lichtVorher = 'aus', zuT = 0;
+  const L = () => window.APLicht || null;
+  const gesagt = () => { try { return JSON.parse(sessionStorage.getItem(GESAGT) || '[]'); } catch (e) { return []; } };
+  const kurz = t => String(t || '').split(' - ')[0].trim() || String(t || '');
+  const vorname = n => String(n || '').trim().split(/\s+/)[0] || '';
+  function gebucht(id, seit){
+    id = String(id); seit = String(seit || '');
+    let e = [], act = null, ein = [];
+    try { e = JSON.parse(localStorage.getItem('ptool_time_entries') || '[]'); } catch (x) {}
+    try { act = JSON.parse(localStorage.getItem('ptool_time_active') || 'null'); } catch (x) {}
+    try { ein = JSON.parse(localStorage.getItem('wb-zeit-eingang') || '[]'); } catch (x) {}
+    if (act && act.wiId != null && String(act.wiId) === id) return true;
+    if (Array.isArray(e) && e.some(x => x && x.wiId != null && String(x.wiId) === id && String(x.date || '') >= seit)) return true;
+    return Array.isArray(ein) && ein.some(x => x && x.start && x.wiId != null && String(x.wiId) === id && String(x.zeit || '').slice(0, 10) >= seit);
+  }
+  /* sichtbare Meldungen: eigene zuerst, der Product Owner sieht alle */
+  function liste(d){
+    d = d || kpLesen(); if (!d || !Array.isArray(d.frei)) return [];
+    const ich = d.angemeldet || '', po = (d.rollen || []).includes('po');
+    return d.frei.filter(f => f && f.id && (pdGleich(f.ma, ich) || po) && !gebucht(f.id, f.seit))
+      .map(f => Object.assign({}, f, { eigen:pdGleich(f.ma, ich) })).sort((a, b) => b.eigen - a.eigen);
+  }
+  /* im Ablauf: Workitem-Zeile und Schritt bekommen „frei“ */
+  function markieren(box, d){
+    const l = liste(d); if (!box || !l.length) return;
+    l.forEach(f => box.querySelectorAll(`.pd-w2[data-pd-wi="${CSS.escape(String(f.id))}"]`).forEach(b => {
+      b.classList.add('frei'); b.title = 'Kann starten – Vorgänger closed · ' + b.title;
+      const st = b.closest('.pd-st'); if (st && f.eigen) st.classList.add('frei'); }));
+  }
+  function produktivImBild(){ const s = document.getElementById('s-produktiv'); if (!s) return false;
+    const r = s.getBoundingClientRect(); return r.width > 0 && r.left > -40 && r.left < innerWidth / 2; }
+  function ziel(f){
+    const z = [...document.querySelectorAll(`#pdRaster .pd-w2[data-pd-wi="${CSS.escape(String(f.id))}"]`)][0], r = z && z.getBoundingClientRect();
+    if (r && r.width && r.top >= 0 && r.bottom <= innerHeight) return z;
+    const u = document.querySelector('#pdFeld .wbz-mitte') || document.getElementById('pdFeld'); return u;
+  }
+  function zu(){ if (!el) return; el.classList.remove('an'); clearTimeout(zuT);
+    setTimeout(() => { if (el && !el.classList.contains('an')) el.hidden = true; }, 400);
+    const l = L(); if (l) { if (lichtVorher === 'aus') l.setze('aus'); else l.setze('ruhe', l.ruhe()); } }
+  function uhr(f){
+    try { if (window.WBZeit && WBZeit.starten) WBZeit.starten({ id:f.issue || '', wi:f.id, titel:kurz(f.titel) }, 'Arbeitsplatz'); } catch (e) {}
+    zu(); setTimeout(() => { try { pdBauen(); } catch (e) {} }, 300);
+  }
+  /* sagt die neuen Meldungen; true = es hat etwas gesagt */
+  function melden(){
+    if ((window.APAufbau && APAufbau.laeuft) || !produktivImBild() || document.documentElement.classList.contains('bgr-offen')
+      || document.querySelector('.mg-blase:not([hidden])')) return false;
+    const g = gesagt(), neu = liste().filter(f => !g.includes(String(f.id))); if (!neu.length) return false;
+    try { sessionStorage.setItem(GESAGT, JSON.stringify(g.concat(neu.map(f => String(f.id))).slice(-60))); } catch (e) {}
+    const f = neu[0], v = (f.vorg || [])[0], zielEl = ziel(f);
+    if (!el) { el = document.createElement('div'); el.className = 'ap-frei'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    const wer = v && v.ma ? (pdGleich(v.ma, (kpLesen() || {}).angemeldet) ? 'Du hast' : esc(vorname(v.ma)) + ' hat') : 'Der Vorgänger ist';
+    const satz = f.eigen
+      ? `<b>Kann starten:</b> ${esc(kurz(f.titel))}${f.issue ? ` <small>${esc(f.issue)}</small>` : ''}<br>${v ? `${wer} ${esc(kurz(v.titel))} abgeschlossen.` : 'Alle Vorgänger sind closed.'}`
+      : `<b>Kann starten:</b> ${esc(f.ma || 'ohne Bearbeiter')} mit ${esc(kurz(f.titel))}${f.issue ? ` <small>${esc(f.issue)}</small>` : ''}<br>Vorgänger closed – kurz absprechen?`;
+    const mehr = neu.length > 1 ? `<div class="ap-frei-mehr">${neu.slice(1, 4).map(x => '· ' + esc(kurz(x.titel)) + (x.eigen ? '' : ' (' + esc(vorname(x.ma)) + ')')).join('<br>')}${neu.length > 4 ? '<br>· …' : ''}</div>` : '';
+    el.innerHTML = `<div>${satz}</div>${mehr}<div class="ap-frei-k">${f.eigen ? '<button type="button" class="ja" data-af="uhr">Auf die Uhr</button><button type="button" data-af="zu">Später</button>' : '<button type="button" data-af="zu">OK</button>'}</div>`;
+    el.querySelector('[data-af="zu"]').onclick = zu;
+    const u = el.querySelector('[data-af="uhr"]'); if (u) u.onclick = () => uhr(f);
+    el.hidden = false; el.classList.remove('an');
+    const l = L(); lichtVorher = l ? l.modus : 'aus';
+    if (l && zielEl) l.setze('kreisen', zielEl);
+    setTimeout(() => {
+      const r = zielEl ? zielEl.getBoundingClientRect() : { left:innerWidth / 2, right:innerWidth / 2, top:innerHeight / 3, bottom:innerHeight / 3, height:0 };
+      const bw = el.offsetWidth, bh = el.offsetHeight;
+      let x = r.right + 18, y = r.top + Math.min(r.height, 120) / 2 - bh / 2;
+      if (x + bw > innerWidth - 14) { x = r.left + 12; y = r.bottom + 12; if (y + bh > innerHeight - 14) y = r.top - bh - 12; }
+      el.style.left = Math.max(14, Math.min(innerWidth - bw - 14, x)) + 'px'; el.style.top = Math.max(14, Math.min(innerHeight - bh - 14, y)) + 'px';
+      requestAnimationFrame(() => el.classList.add('an'));
+    }, 350);
+    clearTimeout(zuT); zuT = setTimeout(zu, 20000);   /* ruhig wieder weg; die Markierung im Ablauf bleibt */
+    return true;
+  }
+  const spaeter = ms => setTimeout(melden, ms);
+  addEventListener('storage', e => { if (e.key === 'wb-kapazitaetenplaner-auftraege') spaeter(1200); });
+  addEventListener('load', () => spaeter(2600));
+  return { liste, markieren, melden, spaeter };
+})();
+window.APFrei = APFrei;
 function zuSlide(k, glatt = true){
   const w = Math.max(1, slidesEl.clientWidth), von = slideIdx();
   const springen = () => { sprungAb = 0; slidesEl.scrollTo({ left: k * w, behavior:'auto' }); if (obenBeimSprung) { obenBeimSprung = false; scrollTo({ top:0, behavior:'auto' }); } hoeheAnpassen(); };
@@ -6887,7 +6983,7 @@ function zuSlide(k, glatt = true){
   kachelAnis.splice(0).forEach(a => a.cancel());
   laufendeSeiten.forEach(el => { el.style.transform = el.style.transformOrigin = el.style.clipPath = el.style.opacity = ''; }); laufendeSeiten = [];
   const alt = alle[von], neu = alle[k];
-  if (!glatt || reduce || k === von || !alt || !neu || !alt.animate) { springen(); APAufbau.vielleicht(neu); return; }
+  if (!glatt || reduce || k === von || !alt || !neu || !alt.animate) { springen(); if (!APAufbau.vielleicht(neu) && window.APFrei) APFrei.spaeter(400); return; }
   /* Seit 18.12.2026 (Maik): Die Seite wird in die aktive Dock-Kugel
      gesogen, die Kugel wandert zum neuen Werkzeug, und das neue Werkzeug
      fließt aus ihr heraus. Ziel ist jeden Frame die echte Kugel – sie
@@ -6924,7 +7020,7 @@ function zuSlide(k, glatt = true){
   laufendeSeiten.forEach(frei); laufendeSeiten = [alt, neu];
   lauf(AUS, t => { const e = easeIn(t); zeigen(alt, 1 - e, t < .7 ? 1 : 1 - (t - .7) / .3); }, () => {
     springen(); frei(alt);
-    if (!APAufbau.vielleicht(neu, EIN * .6)) kachelnEinblenden(neu);   /* vor dem Verformen messen; Produktiv baut sich beim ersten Mal ruhig auf */
+    if (!APAufbau.vielleicht(neu, EIN * .6)) { kachelnEinblenden(neu); if (window.APFrei) APFrei.spaeter(EIN + 600); }   /* vor dem Verformen messen; Produktiv baut sich beim ersten Mal ruhig auf */
     zeigen(neu, 0, 0);
     lauf(EIN, t => { const e = easeOut(t); zeigen(neu, e, Math.min(1, t / .25)); }, () => { frei(neu); laufendeSeiten = []; });
   });
@@ -8780,6 +8876,23 @@ html[data-theme="light"] .mg-leiste{background:rgba(255,255,255,.94);color:var(-
 .ab-satz[hidden]{display:none}
 .ab-satz b{color:var(--amber-text,var(--amber))}
 html[data-theme="light"] .ab-satz{background:rgba(255,255,255,.96)}
+/* Kann starten (21.12.2026): Blase am Licht mit „Auf die Uhr“, Marke im Ablauf */
+.ap-frei{position:fixed;z-index:2147483300;width:min(320px,calc(100vw - 28px));padding:11px 14px;border-radius:16px;border:1px solid rgba(91,211,154,.6);
+  background:rgba(10,14,20,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 18px 44px -14px rgba(0,0,0,.7),0 0 0 6px rgba(91,211,154,.07);color:var(--text);
+  font:14px/1.45 var(--display);opacity:0;translate:0 6px;transition:opacity .5s,translate .5s var(--kurve)}
+.ap-frei.an{opacity:1;translate:0 0}
+.ap-frei[hidden]{display:none}
+.ap-frei b{color:#5BD39A}
+.ap-frei small{font:500 11px var(--mono);color:var(--text-2)}
+.ap-frei-mehr{margin-top:6px;font-size:12.5px;color:var(--text-2)}
+.ap-frei-k{display:flex;gap:8px;margin-top:10px}
+.ap-frei-k button{border:1px solid var(--line,rgba(255,255,255,.14));background:transparent;color:var(--text);border-radius:10px;padding:5px 12px;font:600 13px var(--display);cursor:pointer}
+.ap-frei-k button.ja{background:#5BD39A;border-color:#5BD39A;color:#062317}
+html[data-theme="light"] .ap-frei{background:rgba(255,255,255,.97)}
+html[data-theme="light"] .ap-frei b{color:#2E9E68}
+.pd-w2.frei{box-shadow:inset 0 0 0 1.5px #5BD39A;position:relative}
+.pd-w2.frei::after{content:"frei";position:absolute;top:-7px;right:6px;font:700 9.5px/1.4 var(--display);background:#5BD39A;color:#062317;border-radius:20px;padding:0 6px}
+.pd-st.frei{border-color:color-mix(in srgb,#5BD39A 70%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,#5BD39A 18%,transparent)}
 .mg-blase.ok{border-color:rgba(91,211,154,.6)}
 .mg-bk{display:flex;align-items:center;gap:8px;font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
 .mg-blase.ok .mg-bk{color:#5BD39A}
@@ -9380,6 +9493,7 @@ html[data-theme="light"] .mg-blase{background:rgba(255,255,255,.96)}
     clearTimeout(tippT); el.classList.add('zu');
     setTimeout(() => { el.hidden = true; el.classList.remove('zu'); document.documentElement.classList.remove('bgr-offen');
       fertigDatei = null; $b('#bgrBeleg').hidden = true; if (!weiter) leisteZeigen();
+      if (window.APFrei) APFrei.spaeter(1500);   /* Kann starten: nach der Begrüßung sagen */
       try { vorher && vorher.focus && vorher.focus({ preventScroll:true }); } catch (e) {} }, ruhig ? 0 : 800);
   }
   function faellig(){
