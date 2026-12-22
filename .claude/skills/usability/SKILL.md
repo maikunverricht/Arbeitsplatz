@@ -35,6 +35,8 @@ Maik (21.12.2026) zu einer Liste von zehn Website-Animationen: „Lerne diese Bu
 | Füllt sich wie Wasser (Liquid heart) | Nur wenn ein Schritt 1–11 fertig wird | Einmal, 1,3 s, dann Haken; nicht beim erneuten Öffnen |
 | Knopf folgt der Maus (Magnetic button) | Nicht einsetzen | Unruhig in dichten Ansichten, ohne Wirkung auf dem Tablet |
 
+Im Arbeitsplatz eingebaut (`index.html`, Abschnitt „Bewegung an Bedienelementen“) und als Vorlage für die Werkzeuge: `WBHalten` (Block mit Start/Ende-Marken, dazu die CSS-Klasse `.halten`), `berWahlGleiten`, `menueUrsprung` mit `.ans-panel`, `fortschritt` in `WBPlan`, `.ger` im Ladeschleier, `pdNeigen`, `pdWasser`. Aufklappende Suche: im Arbeitsplatz keine passende Stelle.
+
 Dabei gilt immer:
 
 - **Höchstens eine Bewegung je Handgriff**, 0,15–0,45 s (Ausnahmen: Halten und Wasser). Die Aktion wirkt sofort und wartet nie auf die Animation.

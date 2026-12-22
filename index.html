@@ -2292,6 +2292,50 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
 @media (max-width:700px){
   .ea-kette{grid-template-columns:minmax(0,1fr)}
   .ea-mit{grid-template-columns:minmax(0,1fr)}}
+/* ═══ Bewegung an Bedienelementen (seit 22.12.2026, Maik) – Regeln im Skill „usability“ ═══ */
+/* Markierung gleitet: eine Pille wandert zwischen „Produktiv | Büro“ */
+.bereich-wahl{position:relative}
+.bereich-wahl button{position:relative;transition:color .3s}
+.bereich-wahl.gleitet::before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:var(--bw-b);translate:var(--bw-x) 0;border-radius:100px;background:var(--bw-f);
+  transition:translate .45s var(--kurve),width .45s var(--kurve),background-color .45s}
+.bereich-wahl.gleitet button.an{background:none}
+/* Schalter gibt nach: Knauf wird beim Drücken breiter */
+.ans-zeile input::after{transform-origin:0 50%;transition:transform var(--t-s) var(--kurve,ease),scale .25s var(--kurve,ease)}
+.ans-zeile input:checked::after{transform-origin:100% 50%}
+.ans-zeile:active input:not(:disabled)::after{scale:1.3 .9}
+/* Menü wächst aus seinem Knopf (--mx = Mitte des Knopfs) und geht schneller zu */
+.ans-panel{transform-origin:var(--mx,100%) -10px;transition:opacity .3s var(--kurve),scale .3s var(--kurve)}
+.ans-panel{background:color-mix(in srgb,var(--void) 94%,var(--text))}   /* deckend: im Glas der Kopfzeile wirkt kein zweiter Weichzeichner */
+html[data-theme="light"] .ans-panel{background:#F8FAFC}
+@starting-style{.ans-panel:not([hidden]){opacity:0;scale:.6}}
+.ans-panel[hidden]{opacity:0;scale:.85;pointer-events:none;transition:opacity .15s,scale .15s,display .15s allow-discrete}
+/* Knopf wird Fortschritt: Planungsdatei laden */
+#pdDateiLaden{position:relative;isolation:isolate;overflow:hidden}
+#pdDateiLaden::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--teal) 38%,transparent);transform-origin:0 50%;
+  scale:var(--weit,0) 1;opacity:0;transition:scale .35s linear,opacity .4s}
+#pdDateiLaden.laeuft{justify-content:center}
+#pdDateiLaden.laeuft::before{opacity:1}
+/* Gerüst statt „wird geladen …“; erscheint erst, wenn es spürbar dauert */
+.veil .ger{position:absolute;inset:0;padding:clamp(16px,3vw,34px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:34px 110px;grid-auto-rows:38px;gap:14px;align-content:start;overflow:hidden;
+  animation:ger-da .3s .4s both}
+.veil .ger i{border-radius:12px;background:color-mix(in srgb,var(--text) 7%,transparent);transition:opacity .35s calc(var(--i)*45ms)}
+.veil .ger i:nth-child(1){grid-column:1/3;width:55%}.veil .ger i:nth-child(2){justify-self:end;width:60%}.veil .ger i:nth-child(n+6){grid-column:1/-1;width:var(--b)}
+.veil.gone .ger i{opacity:0}
+.frame.im-reiter .veil{background:none;animation:none}   /* kein Rahmen im Reiter: nur das Gerüst */
+.veil .ger-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes ger-da{from{opacity:0}}
+/* Halten zum Bestätigen (WBHalten) */
+.halten{position:relative;isolation:isolate;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.halten::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,#E5484D 55%,transparent);clip-path:inset(0 100% 0 0);transition:clip-path .25s var(--kurve,ease)}
+.halten.haelt::before{clip-path:inset(0);transition:clip-path 1s linear}
+/* Ein Schritt wird fertig: läuft einmal voll wie Wasser */
+.pd-wasser{position:absolute;inset:0;border-radius:14px;overflow:hidden;pointer-events:none}
+.pd-wasser svg{position:absolute;left:0;top:-10px;width:calc(100% + 80px);height:calc(100% + 10px)}
+@media (prefers-reduced-motion:reduce){
+  .bereich-wahl.gleitet::before,.bereich-wahl button,.ans-zeile input::after,.ans-panel,.ans-panel[hidden],#pdDateiLaden::before,.veil .ger i{transition:none}
+  .ans-zeile:active input:not(:disabled)::after{scale:none}
+  .veil .ger{animation-duration:.01s}
+}
 </style>
 <script>
 /* ═══ WBBeispiel-Start: Band „Beispieldaten“ – gleich in allen Werkzeugen ═══
@@ -3368,7 +3412,9 @@ LISTE.forEach((w, i) => {
   if (!echt) return;
   const rahmen = document.createElement('div');
   rahmen.className = 'frame';
-  rahmen.innerHTML = '<div class="vp"></div><div class="veil"><span>' + esc(w.name) + ' wird geladen …</span></div>';
+  rahmen.innerHTML = '<div class="vp"></div><div class="veil"><span class="ger-t">' + esc(w.name) + ' wird geladen …</span>'
+    /* Seit 22.12.2026 (Maik): Gerüst, das in den Inhalt übergeht */
+    + '<div class="ger" aria-hidden="true">' + [0, 0, 0, 0, 0, 96, 82, 90, 70, 86, 64].map((b, i) => '<i style="--i:' + i + ';--b:' + b + '%"></i>').join('') + '</div></div>';
   document.body.appendChild(rahmen);
   const t = { app:w, i:prodTiles.length, el, shot:$('.shot',el), frame:rahmen, vp:$('.vp',rahmen), veil:$('.veil',rahmen),
               state:$('.state',el), push:$('.push',el), loaded:false, liste:prodTiles };
@@ -4022,13 +4068,29 @@ const WBPlan = (() => {
   let fehler = '';
   async function ablegen(file, handle){
     if (!/\.(xlsx|xls|csv)$/i.test(file.name || '')) { fehler = (file.name || 'Datei') + ' ist keine Excel- oder CSV-Datei.'; zeigen(); return; }
+    fortschritt(.3, 'Datei lesen …');
+    try { await speichern(file, handle); }
+    catch (e) { fehler = 'Datei ließ sich nicht laden: ' + (e && (e.message || e.name) || 'unbekannt'); fortschritt(0); zeigen(); }
+  }
+  /* Seit 22.12.2026 (Maik): der Knopf zeigt den echten Schritt und behält dabei seine Breite */
+  let fortT = 0;
+  function fortschritt(weit, text){
+    const b = $('#pdDateiLaden'), t = b && b.querySelector('.hide-sm'); if (!t) return;
+    clearTimeout(fortT);
+    if (weit && !b.classList.contains('laeuft')) { b.style.width = b.offsetWidth + 'px'; b.classList.add('laeuft'); }
+    if (weit) { b.style.setProperty('--weit', weit); t.textContent = text; }
+    else { b.classList.remove('laeuft'); b.style.width = ''; b.style.removeProperty('--weit'); t.textContent = 'Planungsdatei laden'; }
+    if (weit === 1) fortT = setTimeout(() => fortschritt(0), 1800);
+  }
+  async function speichern(file, handle){
     const blob = new Blob([await file.arrayBuffer()], { type:file.type || '' });
+    fortschritt(.7, 'Datei ablegen …');
     const m0 = meta() || {}, m = { name:file.name, groesse:file.size, geaendert:file.lastModified || 0, geladen:new Date().toISOString(), ordner:m0.ordner || '' };
     await put('datei', Object.assign({ blob }, m));
     if (handle) await put('handle', handle);
     fehler = ''; try { localStorage.setItem(LS, JSON.stringify(m)); } catch (e) {}
     try { new BroadcastChannel('werkbank').postMessage({ thema:'planungsdatei', geladen:m.geladen }); } catch (e) {}
-    zeigen(true);
+    fortschritt(1, '✓ Geladen'); zeigen(true);
     /* Seit 19.12.2026: die Begrüßung hört darauf, egal ob die Datei per Ziehen, Auswahl oder Neu einlesen kam. */
     try { dispatchEvent(new CustomEvent('wb-planungsdatei', { detail:m })); } catch (e) {}
   }
@@ -4152,7 +4214,7 @@ const PlanMenue = (() => {
   function auf(an){
     if (an) bauen();
     panel.hidden = !an; btn.setAttribute('aria-expanded', String(!!an));
-    if (an) { const b = panel.querySelector('button'); if (b) b.focus(); }
+    if (an) { menueUrsprung(btn, panel); const b = panel.querySelector('button'); if (b) b.focus(); }
   }
   btn.addEventListener('click', e => { e.stopPropagation(); auf(panel.hidden); });
   document.addEventListener('click', e => { if (!panel.hidden && !e.target.closest('#pdDatei')) auf(false); });
@@ -4404,6 +4466,43 @@ function pdIdeeBinden(){
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => pdIdeeBinden()); else setTimeout(() => pdIdeeBinden(), 0);
 
 /* Ablauf: Spalten = Schritte, Zeilen = Bearbeiter (nach ihrem ersten Schritt sortiert) */
+/* Seit 22.12.2026 (Maik): Gezogenes neigt sich nach Tempo, höchstens 6°, und steht beim Anhalten wieder gerade */
+function pdNeigen(g){
+  if (reduce) return;
+  let lx = null, v = 0, w = 0;
+  requestAnimationFrame(function bild(){
+    if (!g.isConnected) return;
+    const x = parseFloat(g.style.left) || 0; if (lx === null) lx = x;
+    v = v * .7 + (x - lx) * .3; lx = x; w += (Math.max(-6, Math.min(6, v * .8)) - w) * .2;
+    g.style.rotate = w.toFixed(2) + 'deg'; requestAnimationFrame(bild);
+  });
+}
+/* Seit 22.12.2026 (Maik): Wird das letzte Workitem eines Schritts closed, läuft der Schritt einmal voll wie Wasser.
+   Verglichen wird mit dem letzten Aufbau in dieser Sitzung; ist der Schritt gerade nicht im Bild, wartet er. */
+const pdWasser = (() => {
+  const vorher = {}, offen = new Set(), laeuft = new Map(); let io = null;   /* laeuft: überlebt einen Neuaufbau mitten im Füllen */
+  function giessen(el, x){
+    const h = el.clientHeight, w = document.createElement('span'); w.className = 'pd-wasser'; w.setAttribute('aria-hidden', 'true');
+    const n = Math.ceil((el.clientWidth + 80) / 40) + 1;
+    w.innerHTML = '<svg><path fill="#5BD39A" fill-opacity=".38" d="M0 6q10-8 20 0' + 't20 0'.repeat(n * 2) + 'V' + (h + 20) + 'H0z"/></svg>';
+    el.appendChild(w); laeuft.set(x, w); const s = w.firstChild;
+    s.animate([{ translate:'0 ' + (h + 10) + 'px' }, { translate:'-40px 0' }], { duration:1300, easing:'cubic-bezier(.3,.6,.3,1)', fill:'both' });
+    w.animate([{ opacity:1 }, { opacity:0 }], { duration:700, delay:1500, fill:'both' });
+    setTimeout(() => { w.remove(); laeuft.delete(x); }, 2300);
+  }
+  const feld = (box, x) => box.querySelector('[data-pd-drop="' + x.split('|').pop() + '"]');
+  return (id, fertig, box) => {
+    const alt = vorher[id]; vorher[id] = new Set(fertig);
+    if (alt) fertig.forEach(k => { if (!alt.has(k)) offen.add(id + '|' + k); });
+    [...offen].forEach(x => { if (x.startsWith(id + '|') && !vorher[id].has(x.slice(id.length + 1))) offen.delete(x); });
+    laeuft.forEach((w, x) => { const el = x.startsWith(id + '|') && feld(box, x); if (el) el.appendChild(w); });
+    if (io) io.disconnect();
+    if (reduce || !window.IntersectionObserver) { offen.clear(); return; }
+    io = new IntersectionObserver(es => es.forEach(e => { const x = id + '|' + e.target.dataset.pdDrop;
+      if (e.isIntersecting && offen.delete(x)) { io.unobserve(e.target); giessen(e.target, x); } }), { threshold:.5 });
+    offen.forEach(x => { if (!x.startsWith(id + '|')) return; const el = feld(box, x); if (el) io.observe(el); });
+  };
+})();
 function pdAblauf(d, ziel){
   const r = $('#pdRaster'), leute = $('#pdLeute'), a = ziel && ziel.art === 'issue' ? ziel.a : null;
   if (!a) {
@@ -4484,7 +4583,7 @@ function pdAblauf(d, ziel){
     return `<div class="pd-st${key === standK ? ' stand' : ''}${istWeg ? ' weg' : ''}${istLeer ? ' leer' : ''}" data-pd-drop="${key}" style="--b:${tiefe(i)}">
       <div class="pd-ecke">${zeig.join('')}</div>
       <button type="button" class="pd-stk" data-pd-sk="${key}" title="${esc(s.n)} im Werkzeug öffnen"><span class="nr">${key === 'EIN' ? 'Start' : key === 'ABS' ? 'Ende' : key}</span><b>${esc(PD_NAME[key] || s.n)}</b>
-      <span class="zl">${istWeg ? 'entfällt' : n.length ? ok + '/' + n.length + ' erledigt' : v.length ? 'vorgemerkt' : 'keine Workitems'}</span></button>
+      <span class="zl">${istWeg ? 'entfällt' : n.length ? (ok === n.length ? '✓ ' : '') + ok + '/' + n.length + ' erledigt' : v.length ? 'vorgemerkt' : 'keine Workitems'}</span></button>
       ${pk.length ? `<div class="pd-aps">${pk.map((b, i) => (b.grp && (!i || pk[i - 1].grp !== b.grp) ? `<span class="pd-grp">${esc(b.grp)}</span>` : '') + punkt(b)).join('')}</div>` : ''}
       <div class="pd-wl">${liste}</div>${istLeer && !wis.some(w => w.s === key) ? '<span class="pd-hl">Avatar auf Schritt, Punkt oder Raute ziehen</span>' : ''}</div>`; };
   /* Seit 14.12.2026 (Maik): CQ-Workitems ohne Schritt (Lesekopie ab KP v3.53.0: cq.frei) als Ablage über der Kette */
@@ -4494,6 +4593,7 @@ function pdAblauf(d, ziel){
   r.innerHTML = ablage + `<div class="pd-fluss" style="--n:${KP_SCHRITTE.length}">${KP_SCHRITTE.map(schritt).join('')}<svg class="pd-linien" aria-hidden="true"></svg></div>`;
   try { if (window.APFrei) APFrei.markieren(r, d); } catch (e) {}   /* Kann starten (21.12.2026) */
   pdLinien();
+  pdWasser(a.id, KP_SCHRITTE.map(s => s.k).filter(k => { const n = wis.filter(w => w.s === k && !w.vor); return n.length && n.every(w => w.lcs === 'closed'); }), r);
   PD.frisch = '';
   pdAvatare(d);
 }
@@ -4667,7 +4767,7 @@ function pdBinden(){
   avs.addEventListener('pointerdown', e => { const k = e.target.closest('.pd-avk'); if (!k || e.button > 0) return;
     zug = { n:k.dataset.pdP, x:e.clientX, y:e.clientY, el:k, g:null, k:'' }; try { k.setPointerCapture(e.pointerId); } catch (x) {} });
   avs.addEventListener('pointermove', e => { if (!zug) return;
-    if (!zug.g && Math.hypot(e.clientX - zug.x, e.clientY - zug.y) > 6) { zug.g = zug.el.cloneNode(true); zug.g.classList.add('pd-geist'); document.body.appendChild(zug.g); }
+    if (!zug.g && Math.hypot(e.clientX - zug.x, e.clientY - zug.y) > 6) { zug.g = zug.el.cloneNode(true); zug.g.classList.add('pd-geist'); document.body.appendChild(zug.g); pdNeigen(zug.g); }
     if (!zug.g) return; zug.g.style.left = e.clientX + 'px'; zug.g.style.top = e.clientY + 'px';
     const t = document.elementFromPoint(e.clientX, e.clientY), zp = t && t.closest('#pdRaster [data-pd-ziel]'), z = zp || (t && t.closest('#pdRaster [data-pd-drop]'));
     const k = zp ? zp.dataset.pdZiel : z ? z.dataset.pdDrop + '||' : '';
@@ -4683,7 +4783,7 @@ function pdBinden(){
   ras.addEventListener('pointerdown', e => { const r = e.target.closest('.pd-w2[data-pd-wk]'); if (!r || e.button > 0) return;
     const [k, ma] = r.dataset.pdWk.split('|'); wz = { wi:r.dataset.pdWi, k, ma, x:e.clientX, y:e.clientY, el:r, g:null, z:'' }; pdBinden.gezogen = false; });
   addEventListener('pointermove', e => { if (!wz) return;
-    if (!wz.g && Math.hypot(e.clientX - wz.x, e.clientY - wz.y) > 6) { wz.g = wz.el.cloneNode(true); wz.g.classList.add('pd-geist'); document.body.appendChild(wz.g); }
+    if (!wz.g && Math.hypot(e.clientX - wz.x, e.clientY - wz.y) > 6) { wz.g = wz.el.cloneNode(true); wz.g.classList.add('pd-geist'); document.body.appendChild(wz.g); pdNeigen(wz.g); }
     if (!wz.g) return; e.preventDefault(); wz.g.style.left = e.clientX + 'px'; wz.g.style.top = e.clientY + 'px';
     const t = document.elementFromPoint(e.clientX, e.clientY), zp = t && t.closest('#pdRaster [data-pd-ziel]'), sp = t && t.closest('#pdRaster [data-pd-drop]'), cq = wz.k === '*';
     /* Zeilen ohne Unterpunkt: nur Unterpunkt/Raute im selben Schritt. CQ-Ablage: jeder Schritt, Unterpunkt oder Raute */
@@ -5610,7 +5710,7 @@ function lizenzSeiteFuellen(){
     + '<p class="liz-msg" id="lizMsg" role="status"></p>'
     + '<p class="hinweis" style="margin:4px 0 0">Der Schlüssel liegt nur auf diesem Gerät und gilt für alle Werkzeuge der Werkbank. Geprüft wird ohne Netz.</p></div>';
   $('#lizWeg').style.display = store.get(LIZ_LS) ? '' : 'none';
-  $('#lizWeg').textContent = 'Schlüssel entfernen'; $('#lizWeg').dataset.sicher = '';
+  $('#lizWeg').textContent = 'Schlüssel entfernen';
 }
 /* Für die Begrüßung (eigenes Skript am Ende): Lesekopie, Lizenz */
 window.APKern = { kpLesen:() => kpLesen(), lizenzLesen:() => lizenzLesen(), lizenzSeite:() => lizenzSeite(), tagDe:x => tagDe(x),
@@ -5645,9 +5745,26 @@ $('#lizZu').addEventListener('click', () => $('#dlgLiz').close());
 $('#lizOk').addEventListener('click', lizenzUebernehmen);
 $('#dlgLiz').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 $('#dlgLiz').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); lizenzUebernehmen(); } });
-$('#lizWeg').addEventListener('click', async () => {
-  const b = $('#lizWeg');
-  if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = 'Wirklich entfernen?'; return; }
+/* ═══ WBHalten-Start ═══ Halten zum Bestätigen (seit 22.12.2026, Maik)
+   1 s halten (Zeiger, Enter, Leertaste) löst aus, Loslassen bricht ab. Ein Klick ohne Zeiger (Screenreader)
+   fragt mit einem zweiten Auslösen nach. Braucht die CSS-Klasse .halten. */
+function WBHalten(b, tun){
+  let t = 0, zuletzt = 0, frage = 0, text = '', hT = 0;
+  const hinweis = x => { if (!hT) text = b.textContent; clearTimeout(hT); b.textContent = x; hT = setTimeout(() => { hT = 0; if (b.textContent === x) b.textContent = text; }, 2500); };
+  const los = () => { clearTimeout(hT); hT = 0; frage = 0; tun(); };
+  const an = () => { if (t || b.disabled) return; b.classList.add('haelt'); t = setTimeout(() => { t = 0; zuletzt = Date.now(); b.classList.remove('haelt'); los(); }, 1000); };
+  const aus = () => { if (!t) return; clearTimeout(t); t = 0; zuletzt = Date.now(); b.classList.remove('haelt'); hinweis('1 s gedrückt halten'); };
+  b.classList.add('halten'); b.setAttribute('aria-live', 'polite');
+  b.addEventListener('pointerdown', e => { if (e.button === 0) an(); });
+  ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(x => b.addEventListener(x, aus));
+  b.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); if (!e.repeat) an(); });
+  b.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aus(); } });
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('click', e => { if (e.detail !== 0 || Date.now() - zuletzt < 400) return;
+    if (Date.now() - frage < 6000) los(); else { frage = Date.now(); hinweis('Zum Bestätigen noch einmal'); } });
+}
+/* ═══ WBHalten-Ende ═══ */
+WBHalten($('#lizWeg'), async () => {
   try { localStorage.removeItem(LIZ_LS); } catch (e) {}
   try { WB.melden('lizenz'); } catch (e) {}
   await meinBauen(); lizenzSeiteFuellen();
@@ -6700,7 +6817,16 @@ function bereichWahlZeigen(da){
     const an = b.dataset.bereich === BEREICH;
     b.classList.toggle('an', an); b.setAttribute('aria-pressed', String(an));
   });
+  berWahlGleiten();
 }
+/* Seit 22.12.2026 (Maik): die Markierung gleitet zum gewählten Bereich */
+function berWahlGleiten(){
+  const b = berWahl.querySelector('.an'); if (!b || !b.offsetWidth) return;
+  berWahl.style.setProperty('--bw-x', (b.offsetLeft) + 'px'); berWahl.style.setProperty('--bw-b', b.offsetWidth + 'px');
+  berWahl.style.setProperty('--bw-f', b.dataset.bereich === 'buero' ? '#8FB8E8' : '#63D9C4');
+  berWahl.classList.add('gleitet');
+}
+new ResizeObserver(berWahlGleiten).observe(berWahl);
 /* Ein Tipp auf die Marke führt vom Werkzeug zurück zur Übersicht des Bereichs. */
 $('#home').addEventListener('click', () => {
   if (current) return;
@@ -7660,9 +7786,12 @@ function kastenWahlZeigen(){
 }
 addEventListener('storage', e => { if (e.key === AUS_LS) ansichtenAnwenden();
   if (e.key === KASTEN_AUS_LS) { meinKacheln(LIZ || {}); kastenWahlZeigen(); } });
+/* Seit 22.12.2026 (Maik): das Menü wächst aus der Mitte seines Knopfs */
+function menueUrsprung(btn, panel){ panel.style.setProperty('--mx', (btn.offsetLeft + btn.offsetWidth / 2 - panel.offsetLeft) + 'px'); }
 const ansBtn = $('#ansBtn'), ansPanel = $('#ansPanel');
 function ansMenue(auf){
   ansPanel.hidden = !auf; ansBtn.setAttribute('aria-expanded', String(auf));
+  if (auf) menueUrsprung(ansBtn, ansPanel);
   if (auf) { const f = ansPanel.querySelector('input:not(:disabled)'); if (f) f.focus(); }
 }
 ansBtn.addEventListener('click', e => { e.stopPropagation(); ansMenue(ansPanel.hidden); });
