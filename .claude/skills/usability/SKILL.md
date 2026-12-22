@@ -1,6 +1,6 @@
 ---
 name: usability
-description: Ansichten der Werkzeuge ruhig und lesbar gestalten – ruhiger Aufbau in Ablauf-Reihenfolge, Diagramme wachsen, das Licht führt. Nutzen bei neuen oder geänderten Ansichten, Reiterwechseln, Dashboards, Diagrammen oder wenn Maik „zu viel auf einmal“, „unruhig“ oder „Usability“ sagt.
+description: Ansichten der Werkzeuge ruhig und lesbar gestalten – ruhiger Aufbau in Ablauf-Reihenfolge, Diagramme wachsen, das Licht führt; Animationen für Knöpfe, Schalter, Menüs, Suche und Ziehen. Nutzen bei neuen oder geänderten Ansichten, Reiterwechseln, Dashboards, Diagrammen, Knöpfen, Menüs, Lösch-Abfragen oder wenn Maik „zu viel auf einmal“, „unruhig“ oder „Usability“ sagt.
 ---
 
 # Usability
@@ -17,6 +17,33 @@ Maik (21.12.2026): „Ein Switch des Bildschirms ist zu viel Info.“ Eine Ansic
 6. **Nie im Weg.** Tippen oder eine Taste zeigt sofort alles. Bei „Bewegung reduzieren“ kein Aufbau. Nie von selbst scrollen: Was unterhalb liegt, baut sich erst auf, wenn es ins Bild kommt (IntersectionObserver), und der Schluss-Satz erscheint nur, wenn sein Ziel im Bild ist.
 7. **Erst gefüllt, dann zeigen.** Beim Laden warten, bis die Daten gerendert sind (`load` + kurz), vorher die Fläche leer halten statt halbe Kacheln zu zeigen.
 8. **Wenig Text.** Ein Satz, kein Absatz. Begriffe wie Maik: Issue, Workitem, BC, FC, L1–L4, SWE.x.
+
+## Bewegung an Bedienelementen
+
+Maik (21.12.2026) zu einer Liste von zehn Website-Animationen: „Lerne diese Button Möglichkeiten und nutze sie wenn es Sinn macht.“ Zum Ausprobieren mit Code: Mockup `/animationen/index.html` in den Projektdateien. Eine Bewegung macht Sinn, wenn sie zeigt, was gerade passiert, woher etwas kommt, oder einen Fehler verhindert. Nur zur Zierde: weglassen.
+
+| Animation | Wann | So |
+|---|---|---|
+| Halten zum Bestätigen (Hold to confirm) | Löschen und Verwerfen eines einzelnen Eintrags, statt `confirm()` | 1 s halten, Knopf füllt sich rot; Loslassen bricht ab und sagt es. Danach „Rückgängig“, wo es geht |
+| Knopf wird Fortschritt (Button to progress) | Datei laden, einlesen, exportieren | Knopf behält seine Breite und nennt den echten Schritt; keine erfundenen Prozente. Ende: ✓ oder der Fehler |
+| Markierung gleitet (Tab pill glide) | Umschalter mit 2–5 Werten, z. B. „Produktiv \| Büro“ | Eine Markierung wandert, 0,45 s; Farbe des Ziels |
+| Gerüst geht in Inhalt über (Skeleton handoff) | Erstes Laden eines Werkzeugs, wenn es über etwa 0,4 s dauert | Gerüst liegt genau dort, wo der Inhalt erscheint, und blendet zeilenweise über. Ersetzt den leeren Platz aus Regel 7, nie zusätzlich zum ruhigen Aufbau |
+| Menü wächst aus dem Knopf (Origin-aware menu) | Jedes Menü an einem Knopf | `transform-origin` auf den Knopf, auf 0,3 s, zu 0,15 s |
+| Schalter gibt nach (Toggle squash) | Jeder Schalter (`role="switch"`) | Knauf wird beim Drücken breiter; sonst nichts |
+| Suche klappt auf (Search expand) | Nur schmale Leisten und Handy | Fokus springt ins Feld, Esc schließt, mit Text bleibt sie offen. Wo ständig gesucht wird, bleibt das Feld offen |
+| Karte neigt sich (Velocity tilt) | Nur während des Ziehens (Workitem, Avatar, Kanban) | Nach Tempo, höchstens 6°, beim Ablegen wieder gerade |
+| Füllt sich wie Wasser (Liquid heart) | Nur wenn ein Schritt 1–11 fertig wird | Einmal, 1,3 s, dann Haken; nicht beim erneuten Öffnen |
+| Knopf folgt der Maus (Magnetic button) | Nicht einsetzen | Unruhig in dichten Ansichten, ohne Wirkung auf dem Tablet |
+
+Im Arbeitsplatz eingebaut (`index.html`, Abschnitt „Bewegung an Bedienelementen“) und als Vorlage für die Werkzeuge: `WBHalten` (Block mit Start/Ende-Marken, dazu die CSS-Klasse `.halten`), `berWahlGleiten`, `menueUrsprung` mit `.ans-panel`, `fortschritt` in `WBPlan`, `.ger` im Ladeschleier, `pdNeigen`, `pdWasser`. Aufklappende Suche: im Arbeitsplatz keine passende Stelle.
+
+Dabei gilt immer:
+
+- **Höchstens eine Bewegung je Handgriff**, 0,15–0,45 s (Ausnahmen: Halten und Wasser). Die Aktion wirkt sofort und wartet nie auf die Animation.
+- **Tastatur und Screenreader:** Halten geht auch mit Enter oder Leertaste; ein Klick ohne Zeiger (`detail === 0`) fragt mit einem zweiten Auslösen nach. Zustände über `aria-pressed`, `aria-expanded`, `role="status"`.
+- **Bewegung reduzieren:** alles sofort. Nur die Füllung beim Halten bleibt, weil sie die Zeit anzeigt.
+- **Große Folgen brauchen Text:** „Alle Stände löschen“ oder „Bestand durch Sicherung ersetzen“ behalten einen Dialog, der sagt, was verloren geht; der Knopf darin wird gehalten.
+- Nur `translate`, `scale`, `opacity` und `clip-path` bewegen. Einzige Ausnahme zu Regel 2: die Breite der gleitenden Markierung.
 
 ## Vorgehen bei einer Ansicht
 
