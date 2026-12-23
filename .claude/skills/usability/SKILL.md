@@ -33,6 +33,7 @@ Maik (21.12.2026) zu einer Liste von zehn Website-Animationen: „Lerne diese Bu
 | Suche klappt auf (Search expand) | Nur schmale Leisten und Handy | Fokus springt ins Feld, Esc schließt, mit Text bleibt sie offen. Wo ständig gesucht wird, bleibt das Feld offen |
 | Karte neigt sich (Velocity tilt) | Nur während des Ziehens (Workitem, Avatar, Kanban) | Nach Tempo, höchstens 6°, beim Ablegen wieder gerade |
 | Füllt sich wie Wasser (Liquid heart) | Nur wenn ein Schritt 1–11 fertig wird | Einmal, 1,3 s, dann Haken; nicht beim erneuten Öffnen |
+| Symbol erklärt sein Werkzeug | Nur im Dock: beim Öffnen und nach 0,14 s Verweilen mit der Maus | Einmal, höchstens 0,45 s; Teile mit `sb-`Klassen, `SymbolBewegung(svg)`. Jedes Symbol hat einen eigenen Umriss, der bei 22 px erkennbar ist |
 | Knopf folgt der Maus (Magnetic button) | Nicht einsetzen | Unruhig in dichten Ansichten, ohne Wirkung auf dem Tablet |
 
 Im Arbeitsplatz eingebaut (`index.html`, Abschnitt „Bewegung an Bedienelementen“) und als Vorlage für die Werkzeuge: `WBHalten` (Block mit Start/Ende-Marken, dazu die CSS-Klasse `.halten`), `berWahlGleiten`, `menueUrsprung` mit `.ans-panel`, `fortschritt` in `WBPlan`, `.ger` im Ladeschleier, `pdNeigen`, `pdWasser`. Aufklappende Suche: im Arbeitsplatz keine passende Stelle.
