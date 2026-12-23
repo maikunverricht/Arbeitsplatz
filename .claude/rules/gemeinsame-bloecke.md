@@ -23,6 +23,7 @@ Diese Blöcke stehen wortgleich in mehreren Dateien, zwischen Kommentar-Markern 
 | `WBGedaechtnis` | Issue-Gedächtnis, IndexedDB `wb-gedaechtnis` |
 | `WBHalten` | Halten zum Bestätigen und Dialog für große Folgen, statt `confirm()` (Skill `usability`) |
 | `WBAufbau` | Ruhiger Aufbau, gleitende Markierung, Menüs aus dem Knopf; Aufruf mit den Auswahlen des Werkzeugs darunter |
+| `WBWeich` | Jede Aktion geht weich über: Öffnen, Schließen, Verschieben, Ansichtswechsel (Skill `usability`); auch im Arbeitsplatz |
 
 ## Im Arbeitsplatz eingebettet
 
