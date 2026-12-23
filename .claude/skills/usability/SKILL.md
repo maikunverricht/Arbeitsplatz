@@ -5,7 +5,7 @@ description: Ansichten der Werkzeuge ruhig und lesbar gestalten – ruhiger Aufb
 
 # Usability
 
-Maik (21.12.2026): „Ein Switch des Bildschirms ist zu viel Info.“ Eine Ansicht soll sich so aufbauen, wie man sie erfassen soll – eins nach dem anderen. Vorlage: Mockup „Ruhiger Aufbau der Ansichten“ (`/ruhiger-aufbau/index.html` in den Projektdateien), umgesetzt zuerst im Produktiv-Dashboard (`APAufbau` in `index.html`).
+Maik (21.12.2026): „Ein Switch des Bildschirms ist zu viel Info.“ Eine Ansicht soll sich so aufbauen, wie man sie erfassen soll – eins nach dem anderen. Vorlage: Mockup „Ruhiger Aufbau der Ansichten“ (`/ruhiger-aufbau/index.html` in den Projektdateien), umgesetzt im Produktiv-Dashboard des Arbeitsplatzes (`APAufbau` in `Arbeitsplatz/index.html`) und in den Werkzeugen (gemeinsamer Block `WBAufbau`, siehe unten).
 
 ## Die Regeln
 
@@ -13,7 +13,7 @@ Maik (21.12.2026): „Ein Switch des Bildschirms ist zu viel Info.“ Eine Ansic
 2. **Eine Sache zur Zeit.** Kacheln kommen nacheinander, rund 0,15–0,3 s versetzt, je Kachel 0,5–0,8 s. Gesamtaufbau etwa 2,5–3 s. Nur `opacity`, `translate`, `scale`, `filter` animieren (Web Animations API, `fill:'backwards'`), nie `transform` oder `width` überschreiben.
 3. **Diagramme wachsen.** Balken fahren von 0 hoch (`scale:'0 1'`, `transform-origin:left`), Zahlen zählen hoch (Ease-out), Ketten und Abläufe bauen Schritt für Schritt auf, Verbindungslinien zuletzt.
 4. **Das Licht führt.** Der Begleiter aus Licht (`window.APLicht.setze(modus, ziel)`) fliegt zu dem, was gerade erscheint. Am Ende umkreist er den wichtigsten Punkt und sagt **einen** Satz, worauf es ankommt (z. B. „3 Personen sind diese Woche über 100 % verplant“). Gibt es nichts Wichtiges, sagt er nichts. Führt gerade „Guter Start“ oder die Begrüßung, bleibt das Licht dort.
-5. **Nur beim ersten Öffnen.** Einmal je Sitzung und Ansicht (sessionStorage, im Arbeitsplatz `wb-ap-aufbau`). Rückkehr zeigt die Ansicht sofort.
+5. **Nur beim ersten Öffnen.** Einmal je Sitzung und Ansicht (sessionStorage, im Arbeitsplatz `wb-ap-aufbau`, in den Werkzeugen `wb-aufbau-<id>`). Rückkehr zeigt die Ansicht sofort.
 6. **Nie im Weg.** Tippen oder eine Taste zeigt sofort alles. Bei „Bewegung reduzieren“ kein Aufbau. Nie von selbst scrollen: Was unterhalb liegt, baut sich erst auf, wenn es ins Bild kommt (IntersectionObserver), und der Schluss-Satz erscheint nur, wenn sein Ziel im Bild ist.
 7. **Erst gefüllt, dann zeigen.** Beim Laden warten, bis die Daten gerendert sind (`load` + kurz), vorher die Fläche leer halten statt halbe Kacheln zu zeigen.
 8. **Wenig Text.** Ein Satz, kein Absatz. Begriffe wie Maik: Issue, Workitem, BC, FC, L1–L4, SWE.x.
@@ -36,7 +36,12 @@ Maik (21.12.2026) zu einer Liste von zehn Website-Animationen: „Lerne diese Bu
 | Symbol erklärt sein Werkzeug | Nur im Dock: beim Öffnen und nach 0,14 s Verweilen mit der Maus | Einmal, höchstens 0,45 s; Teile mit `sb-`Klassen, `SymbolBewegung(svg)`. Jedes Symbol hat einen eigenen Umriss, der bei 22 px erkennbar ist |
 | Knopf folgt der Maus (Magnetic button) | Nicht einsetzen | Unruhig in dichten Ansichten, ohne Wirkung auf dem Tablet |
 
-Im Arbeitsplatz eingebaut (`index.html`, Abschnitt „Bewegung an Bedienelementen“) und als Vorlage für die Werkzeuge: `WBHalten` (Block mit Start/Ende-Marken, dazu die CSS-Klasse `.halten`), `berWahlGleiten`, `menueUrsprung` mit `.ans-panel`, `fortschritt` in `WBPlan`, `.ger` im Ladeschleier, `pdNeigen`, `pdWasser`. Aufklappende Suche: im Arbeitsplatz keine passende Stelle.
+Gemeinsame Blöcke, wortgleich in allen Dateien, die sie tragen (siehe `gemeinsame-bloecke.md`):
+
+- **`WBHalten(knopf, tun)`** bindet das Halten samt CSS. `WBHalten.in(bereich, auswahl, tun)` für Listen, die neu gezeichnet werden; in React über `ref`. `WBHalten.fragen({titel, text, knoepfe})` ist der Dialog für große Folgen und ersetzt `confirm()`.
+- **`WBAufbau({id, flaeche, stufen, balken, gleiten, menues, spaeter})`** im `<head>` jedes Werkzeugs: ruhiger Aufbau in der Reihenfolge von `stufen`, gleitende Markierung in `gleiten`, Menüs aus dem Knopf in `menues`. Neue Kacheln, Umschalter und Menüs dort eintragen. Das Licht führt in den Werkzeugen noch nicht.
+
+Nur im Arbeitsplatz (`Arbeitsplatz/index.html`, Abschnitt „Bewegung an Bedienelementen“) und dort Vorlage: `berWahlGleiten`, `menueUrsprung` mit `.ans-panel`, `fortschritt` in `WBPlan`, `.ger` im Ladeschleier, `pdNeigen`, `pdWasser`. Aufklappende Suche: im Arbeitsplatz keine passende Stelle.
 
 Dabei gilt immer:
 
@@ -54,7 +59,7 @@ Aus der Prüfung eines Windows-11-Bilds (23.12.2026, Maik wählte „Elemente un
 - **Ruhende Kacheln sind deckend** mit heller Oberkante (`--pd-flaeche`, `--pd-kante`). Durchscheinendes Glas nur für Schwebendes wie Menüs und Dock.
 - **Schichten unter der Dock-Kugel** heißen: Dieses Werkzeug hat Unterpunkte. Nirgends als Schmuck verwenden.
 - **Signalfarben nur als Signal.** Rot und Koralle heißen „über 100 %“ oder „Verzug“, nie Dekoration.
-- **Schrift in Signalfarbe** nimmt in Hell den dunkleren Ton (`--rot-text`, `--amber-text`, `--teal-text`; im Skript `pdSchrift`). Mindestkontrast 4,5 : 1, ab 24 px 3 : 1. Vergangenes entsättigen statt durchscheinend machen.
+- **Schrift in Signalfarbe** nimmt in Hell den dunkleren Ton (`--rot-text`, `--amber-text`, `--teal-text`, in den Werkzeugen auch `--over-text`; im Arbeitsplatz-Skript `pdSchrift`). Mindestkontrast 4,5 : 1, ab 24 px 3 : 1. Vergangenes entsättigen statt durchscheinend machen.
 - **Weglassen:** 3D-Symbole, Stoff- und Papiertexturen, schräge Perspektive.
 
 ## Vorgehen bei einer Ansicht

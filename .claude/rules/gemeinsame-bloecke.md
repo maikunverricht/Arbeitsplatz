@@ -21,10 +21,13 @@ Diese Blöcke stehen wortgleich in mehreren Dateien, zwischen Kommentar-Markern 
 | `WBDockUnterpunkte` | Ansichten als Unterpunkte im Dock des Arbeitsplatzes (`window.wbUnterpunkte`) |
 | `WBAblage` | Teilen über Ablage-Ordner (`wb-ablage`, `wb-ablage-cfg`) |
 | `WBGedaechtnis` | Issue-Gedächtnis, IndexedDB `wb-gedaechtnis` |
+| `WBHalten` | Halten zum Bestätigen und Dialog für große Folgen, statt `confirm()` (Skill `usability`) |
+| `WBAufbau` | Ruhiger Aufbau, gleitende Markierung, Menüs aus dem Knopf; Aufruf mit den Auswahlen des Werkzeugs darunter |
 
 ## Im Arbeitsplatz eingebettet
 
 - Der Arbeitsplatz lädt jedes Werkzeug mit `?im=arbeitsplatz`. Das Werkzeug setzt dann `html.im-ap`, zeigt **keine eigene Kopfzeile** (Marke, Uhr, Hell/Dunkel, Freischalten, Werkbank aus) und folgt `wb-theme` per `storage`-Event.
+- **Kein großer Titel im Inhalt**: Der Name steht schon in der Kopfzeile, allein wie im Arbeitsplatz. Die `h1` bleibt nur für Vorleseprogramme (`.nur-vorlesen`). Sätze, die etwas aussagen („2 offene Fragen“), dürfen groß stehen.
 - Allein geöffnet bleibt alles wie bisher. Jede Änderung in beiden Fällen prüfen.
 - Neue Werkzeuge ziehen dieses Muster nach.
 

@@ -2380,10 +2380,6 @@ html[data-theme="light"] .ans-panel{background:#F8FAFC}
 .frame.im-reiter .veil{background:none;animation:none}   /* kein Rahmen im Reiter: nur das Gerüst */
 .veil .ger-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @keyframes ger-da{from{opacity:0}}
-/* Halten zum Bestätigen (WBHalten) */
-.halten{position:relative;isolation:isolate;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.halten::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,#E5484D 55%,transparent);clip-path:inset(0 100% 0 0);transition:clip-path .25s var(--kurve,ease)}
-.halten.haelt::before{clip-path:inset(0);transition:clip-path 1s linear}
 /* Ein Schritt wird fertig: läuft einmal voll wie Wasser */
 .pd-wasser{position:absolute;inset:0;border-radius:14px;overflow:hidden;pointer-events:none}
 .pd-wasser svg{position:absolute;left:0;top:-10px;width:calc(100% + 80px);height:calc(100% + 10px)}
@@ -5803,24 +5799,61 @@ $('#lizZu').addEventListener('click', () => $('#dlgLiz').close());
 $('#lizOk').addEventListener('click', lizenzUebernehmen);
 $('#dlgLiz').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 $('#dlgLiz').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); lizenzUebernehmen(); } });
-/* ═══ WBHalten-Start ═══ Halten zum Bestätigen (seit 22.12.2026, Maik)
-   1 s halten (Zeiger, Enter, Leertaste) löst aus, Loslassen bricht ab. Ein Klick ohne Zeiger (Screenreader)
-   fragt mit einem zweiten Auslösen nach. Braucht die CSS-Klasse .halten. */
+/* ═══ WBHalten-Start ═══ Halten zum Bestätigen – gleich in allen Werkzeugen (seit 22.12.2026, Maik)
+   WBHalten(knopf, tun): 1 s halten (Zeiger, Enter, Leertaste) löst aus, Loslassen bricht ab und sagt es.
+   Ein Klick ohne Zeiger (Screenreader) fragt mit einem zweiten Auslösen nach. Mehrfach aufrufen schadet nicht.
+   WBHalten.in(bereich, auswahl, tun): dasselbe für Knöpfe, die immer wieder neu gezeichnet werden.
+   WBHalten.fragen({ titel, text, knoepfe:[{ text, wert, halten }] }): Dialog für große Folgen, liefert den Wert oder null. */
 function WBHalten(b, tun){
-  let t = 0, zuletzt = 0, frage = 0, text = '', hT = 0;
-  const hinweis = x => { if (!hT) text = b.textContent; clearTimeout(hT); b.textContent = x; hT = setTimeout(() => { hT = 0; if (b.textContent === x) b.textContent = text; }, 2500); };
-  const los = () => { clearTimeout(hT); hT = 0; frage = 0; tun(); };
+  if (!b) return;
+  if (b._wbh) { b._wbh.tun = tun; return; }
+  const z = b._wbh = { tun };
+  let t = 0, zuletzt = 0, frage = 0;
+  WBHalten.stil();
+  const los = () => { frage = 0; WBHalten.hinweis(null); z.tun(b); };
   const an = () => { if (t || b.disabled) return; b.classList.add('haelt'); t = setTimeout(() => { t = 0; zuletzt = Date.now(); b.classList.remove('haelt'); los(); }, 1000); };
-  const aus = () => { if (!t) return; clearTimeout(t); t = 0; zuletzt = Date.now(); b.classList.remove('haelt'); hinweis('1 s gedrückt halten'); };
-  b.classList.add('halten'); b.setAttribute('aria-live', 'polite');
-  b.addEventListener('pointerdown', e => { if (e.button === 0) an(); });
+  const aus = () => { if (!t) return; clearTimeout(t); t = 0; zuletzt = Date.now(); b.classList.remove('haelt'); WBHalten.hinweis(b, '1 s gedrückt halten'); };
+  b.classList.add('halten');
+  b.addEventListener('pointerdown', e => { if (e.button === 0) { b.classList.add('halten'); an(); } });
   ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(x => b.addEventListener(x, aus));
-  b.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); if (!e.repeat) an(); });
+  b.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); e.stopPropagation(); if (!e.repeat) an(); });
   b.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aus(); } });
   b.addEventListener('contextmenu', e => e.preventDefault());
-  b.addEventListener('click', e => { if (e.detail !== 0 || Date.now() - zuletzt < 400) return;
-    if (Date.now() - frage < 6000) los(); else { frage = Date.now(); hinweis('Zum Bestätigen noch einmal'); } });
+  b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (e.detail !== 0 || Date.now() - zuletzt < 400) return;
+    if (Date.now() - frage < 6000) los(); else { frage = Date.now(); WBHalten.hinweis(b, 'Zum Bestätigen noch einmal'); } });
 }
+WBHalten.stil = () => { if (document.getElementById('wbh-stil')) return; const s = document.createElement('style'); s.id = 'wbh-stil';
+  s.textContent = ':where(.halten){position:relative}.halten{isolation:isolate;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}'
+    + '.halten::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,#E5484D 55%,transparent);clip-path:inset(0 100% 0 0);transition:clip-path .25s ease}'
+    + '.halten.haelt::before{clip-path:inset(0);transition:clip-path 1s linear}'
+    + '.wbh-tipp,.wbh-dlg{--f:#17212E;--t:#EDF0F3;--t2:#A3AEBA;--l:rgba(255,255,255,.18);font-family:"Archivo","Helvetica Neue",Arial,sans-serif;color:var(--t);background:var(--f);border:1px solid var(--l)}'
+    + 'html[data-theme="light"] :is(.wbh-tipp,.wbh-dlg){--f:#FCFDFF;--t:#111923;--t2:#4A5563;--l:rgba(17,25,35,.16)}'
+    + '.wbh-tipp{position:fixed;inset:auto;margin:0;padding:6px 11px;border-radius:10px;font-size:13px;line-height:1.3;font-weight:600;pointer-events:none;box-shadow:0 2px 5px rgba(0,0,0,.2),0 14px 28px -12px rgba(0,0,0,.45)}'
+    + '.wbh-dlg{width:min(440px,calc(100vw - 32px));max-width:none;padding:20px;margin:auto;border-radius:18px;box-shadow:0 2px 5px rgba(0,0,0,.25),0 22px 44px -16px rgba(0,0,0,.6)}'
+    + '.wbh-dlg::backdrop{background:rgba(5,8,13,.55)}.wbh-dlg h2{margin:0 0 8px;font-size:18px;line-height:1.25;letter-spacing:-.01em;color:var(--t)}.wbh-dlg p{margin:0;font-size:14px;line-height:1.5;color:var(--t2);white-space:pre-line}'
+    + '.wbh-dlg div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:18px}.wbh-dlg button{min-height:40px;padding:0 16px;border-radius:100px;border:1px solid var(--l);background:transparent;color:var(--t);font:600 14px/1 inherit;font-family:inherit;cursor:pointer}'
+    + '.wbh-dlg button.rot{border-color:color-mix(in srgb,#E5484D 65%,transparent)}.wbh-dlg button:focus-visible{outline:2px solid #E0A21F;outline-offset:2px}';
+  document.head.appendChild(s); };
+WBHalten.hinweis = (b, text) => { let h = document.getElementById('wbh-tipp'); clearTimeout(WBHalten.hT);
+  if (!b) { if (h) h.remove(); return; }
+  if (h) h.remove();
+  h = document.createElement('div'); h.id = 'wbh-tipp'; h.className = 'wbh-tipp'; h.setAttribute('role', 'status');
+  (b.closest('dialog[open]') || document.body).appendChild(h); h.textContent = text;
+  if (h.showPopover) { h.popover = 'manual'; h.showPopover(); } else h.style.zIndex = 2147483600;
+  const r = b.getBoundingClientRect(), w = h.offsetWidth, o = r.top - h.offsetHeight - 6;
+  h.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; h.style.top = (o < 8 ? r.bottom + 6 : o) + 'px';
+  WBHalten.hT = setTimeout(() => h.remove(), 2500); };
+WBHalten.in = (bereich, auswahl, tun) => { if (!bereich) return;
+  const binden = e => { const b = e.target.closest && e.target.closest(auswahl); if (b && bereich.contains(b)) WBHalten(b, tun); };
+  ['pointerover', 'pointerdown', 'focusin', 'click'].forEach(x => bereich.addEventListener(x, binden, true)); };
+WBHalten.fragen = o => new Promise(fertig => { WBHalten.stil();
+  const d = document.createElement('dialog'), zu = w => { if (d.isConnected) { d.close(); d.remove(); } fertig(w); };
+  const h = document.createElement('h2'), p = document.createElement('p'), k = document.createElement('div');
+  d.className = 'wbh-dlg'; h.id = 'wbh-titel'; h.textContent = o.titel; p.textContent = o.text || ''; d.setAttribute('aria-labelledby', 'wbh-titel');
+  const nein = document.createElement('button'); nein.type = 'button'; nein.textContent = 'Abbrechen'; nein.onclick = () => zu(null); k.append(nein);
+  o.knoepfe.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.text; if (x.halten) { b.className = 'rot'; b.title = '1 s gedrückt halten'; WBHalten(b, () => zu(x.wert)); } else b.onclick = () => zu(x.wert); k.append(b); });
+  d.append(h, p, k); d.addEventListener('cancel', e => { e.preventDefault(); zu(null); }); d.addEventListener('keydown', e => e.stopPropagation());
+  document.body.appendChild(d); d.showModal(); nein.focus(); });
 /* ═══ WBHalten-Ende ═══ */
 WBHalten($('#lizWeg'), async () => {
   try { localStorage.removeItem(LIZ_LS); } catch (e) {}
