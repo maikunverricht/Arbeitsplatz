@@ -21,6 +21,8 @@ Diese Blöcke stehen wortgleich in mehreren Dateien, zwischen Kommentar-Markern 
 | `WBDockUnterpunkte` | Ansichten als Unterpunkte im Dock des Arbeitsplatzes (`window.wbUnterpunkte`) |
 | `WBAblage` | Teilen über Ablage-Ordner (`wb-ablage`, `wb-ablage-cfg`) |
 | `WBGedaechtnis` | Issue-Gedächtnis, IndexedDB `wb-gedaechtnis` |
+| `WBHalten` | Halten zum Bestätigen und Dialog für große Folgen, statt `confirm()` (Skill `usability`) |
+| `WBAufbau` | Ruhiger Aufbau, gleitende Markierung, Menüs aus dem Knopf; Aufruf mit den Auswahlen des Werkzeugs darunter |
 
 ## Im Arbeitsplatz eingebettet
 
