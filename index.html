@@ -2010,6 +2010,17 @@ button.pdw-z:hover,button.pdw-z[aria-expanded=true]{background:color-mix(in srgb
   .dock-name{display:none}}
 @media (max-width:1599px){.pd-kgt em,.pd-kgt small{display:none}.pd-kgo{width:48px;height:48px}.pd-kgo::after{-webkit-mask:radial-gradient(circle,transparent 25px,#000 26px);mask:radial-gradient(circle,transparent 25px,#000 26px)}.pd-kgt b{font-size:13px}}
 .pd-werk .wbz-fest{--r:clamp(100px,7.6vw,150px)}
+/* 23.12.2026: Bei schmaler Mitte überlagerten sich Texte. Überschriften am Bogen brechen um und wachsen nach oben,
+   die Knöpfe rücken vom untersten Issue ab, Kerngedanken stehen unter ihrer Kugel statt daneben. */
+@media (min-width:721px){
+  #s-produktiv .wbz-bogen .wbz-bt{top:auto;bottom:calc(100% - 8px);max-width:calc(100% - 8px);white-space:normal;letter-spacing:.1em}
+  #s-produktiv .wbz-bogen.r .wbz-bt{left:8px}#s-produktiv .wbz-bogen.l .wbz-bt{right:8px;text-align:right}
+  #s-produktiv .wbz-nr{white-space:nowrap}
+  #s-produktiv .wbz-unten{margin-top:26px}}
+@media (min-width:601px) and (max-width:1599px){
+  .pd-kg.l,.pd-kg.r{justify-content:center;text-align:center}
+  .pd-kg .pd-kgb,.pd-kg.l .pd-kgb{flex-direction:column;gap:8px;padding:4px 0}
+  .pd-kgt b{font-size:12.5px}}
 @media (max-width:1599px){.pd-buehne{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}}
 .pd-feld .fa-orb.pd-uhr{width:var(--uhr);cursor:default}
 .pd-uhr .fa-orb-in{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 14%;max-width:100%}
