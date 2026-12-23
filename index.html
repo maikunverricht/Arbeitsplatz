@@ -52,7 +52,7 @@ document.documentElement.classList.add('wb-vorab');})();
   /* Drei Höhen (seit 23.12.2026): flach = nur Kontur, Kachel = --shadow, schwebend = --shadow-lg.
      Je zwei Lagen: eine enge am Rand, eine weite darunter. Keine weiteren Schatten erfinden. */
   --shadow-lg:0 2px 5px rgba(0,0,0,.45),0 22px 44px -16px rgba(0,0,0,.8);
-  --dock-schatten:drop-shadow(0 1px 2px rgba(0,0,0,.4)) drop-shadow(0 12px 18px rgba(0,0,0,.35));
+  --dock-schatten:0 3px 6px -2px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.35);
   --display:"Archivo","Helvetica Neue",Arial,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --max:1120px;--pad:22px;
@@ -74,7 +74,7 @@ html[data-theme="light"]{
   --glow-a:rgba(224,162,31,.13);--glow-t:rgba(47,168,148,.10);
   --shadow:0 1px 2px rgba(38,56,112,.14),0 12px 26px -14px rgba(38,56,112,.30);
   --shadow-lg:0 2px 5px rgba(38,56,112,.16),0 22px 40px -16px rgba(38,56,112,.40);
-  --dock-schatten:drop-shadow(0 1px 2px rgba(38,56,112,.18)) drop-shadow(0 12px 18px rgba(38,56,112,.16));
+  --dock-schatten:0 3px 6px -2px rgba(38,56,112,.2),0 12px 32px rgba(38,56,112,.16);
 }
 *,*::before,*::after{box-sizing:border-box}
 html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%}
@@ -455,13 +455,14 @@ h1{font-size:clamp(20px,2.6vw,28px);line-height:1.15;letter-spacing:-.03em;margi
 html[data-theme="light"]{--dacc:#E0A21F;--plate-1:#FFFFFF;--plate-2:#E8EDF5;--plate-rim:#FFFFFF}
 footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
 .dock{position:fixed;z-index:20;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);
-  touch-action:none;filter:var(--dock-schatten);transition:opacity .35s,transform .35s}
+  touch-action:none;transition:opacity .35s,transform .35s}
 body.zoomed .dock{opacity:0;pointer-events:none;transform:translate(-50%,24px)}
 .dock-wash{position:absolute;width:300px;height:190px;left:0;top:0;pointer-events:none;
   transform:translate(-50%,-14%);opacity:.3;transition:opacity .4s;
   background:radial-gradient(circle,var(--dacc) 0%,transparent 66%);filter:blur(14px)}
-.dock-blur{position:absolute;inset:0;-webkit-backdrop-filter:blur(16px) saturate(150%);
-  backdrop-filter:blur(16px) saturate(150%);pointer-events:none}
+/* Seit 23.12.2026: Der Schatten ist ein eigenes Feld hinter der Leiste. Vorher lagen Schattenfilter, Weichzeichner
+   und Drehung auf dem ganzen Dock – auf dem iPad blieb davon ein altes Bild stehen (Wölbung falsch, Symbole weg). */
+.dock-schatten{position:absolute;border-radius:22px;box-shadow:var(--dock-schatten);pointer-events:none}
 .dock-skin{position:absolute;inset:0;overflow:visible;pointer-events:none}
 .dock-plate{fill:url(#plateFill);stroke:url(#plateRim);stroke-width:1}
 #plateFill stop:first-child{stop-color:var(--plate-1)}
@@ -492,7 +493,6 @@ html[data-theme="light"] .dock-name{color:var(--text-2)}
 html[data-theme="light"] .dock-bead{color:#11202B;
   box-shadow:0 0 22px -4px var(--dacc),0 8px 18px rgba(20,36,60,.22),inset 0 -6px 14px rgba(0,0,0,.10)}
 html[data-theme="light"] .dock-wash{opacity:.22}
-html[data-theme="light"] .dock-blur{-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
 .wipe{position:fixed;left:0;top:0;width:520px;height:520px;border-radius:50%;z-index:18;pointer-events:none;
   transform:translate(-50%,-50%) scale(.2);opacity:0;
   background:radial-gradient(circle,var(--dacc) 0%,transparent 62%)}
@@ -592,8 +592,7 @@ html[data-theme="light"] .up-schleier{background:radial-gradient(ellipse var(--u
 .up-feld .up-mehr > b{font-weight:500;opacity:.7}
 :root{--up-auf:#0A141B;--up-an-g:#0A141B;--up-an-t:var(--dacc)}
 html[data-theme="light"]{--up-auf:#FFFFFF;--up-an-g:#FFFFFF;--up-an-t:#11202B}
-/* Schichten unter der Kugel: dieses Werkzeug hat Unterpunkte (seit 23.12.2026, statt pulsierendem Punkt).
-   Die Leiste links ist um 90° gedreht, darum zeigt dort die x-Achse nach unten. */
+/* Schichten unter der Kugel: dieses Werkzeug hat Unterpunkte (seit 23.12.2026, statt pulsierendem Punkt). */
 .dock-bead.hat-up{--mi:#0B1016;--fu:rgba(255,255,255,.25);--s1:0 6px;--s2:0 12px;--s3:0 18px;
   --k1:color-mix(in srgb,var(--dacc) 72%,var(--mi));--k2:color-mix(in srgb,var(--dacc) 48%,var(--mi));--k3:color-mix(in srgb,var(--dacc) 30%,var(--mi));
   box-shadow:inset 0 2px 3px rgba(255,255,255,.55),inset 0 -5px 10px rgba(0,0,0,.12),
@@ -601,7 +600,6 @@ html[data-theme="light"]{--up-auf:#FFFFFF;--up-an-g:#FFFFFF;--up-an-t:#11202B}
 html[data-theme="light"] .dock-bead.hat-up{--mi:#fff;--fu:rgba(20,60,70,.45);
   box-shadow:inset 0 2px 3px rgba(255,255,255,.55),inset 0 -5px 10px rgba(0,0,0,.12),
     var(--s1) 0 -2px var(--k1),var(--s1) 0 -1px var(--fu),var(--s2) 0 -4px var(--k2),var(--s2) 0 -3px var(--fu),var(--s3) 0 -6px var(--k3),var(--s3) 0 -5px var(--fu)}
-html.dock-links .dock-bead.hat-up{--s1:6px 0;--s2:12px 0;--s3:18px 0}
 @media (prefers-reduced-motion:reduce){
   .up.auf .up-hals,.up.auf .up-wasser,.up.zu .up-wasser,.up.zu .up-hals{animation:none}
   .up.auf .up-feld,.up-feld button{transition:opacity .15s linear!important;transform:none!important}
@@ -1814,7 +1812,8 @@ html.dock-links body .wbb{left:134px;max-width:calc(100vw - 148px)}
    rückt oben nach rechts und teilt sich die Zeile mit dem Kopf des Reiters. So
    bekommt jedes Werkzeug fast die ganze Höhe des Monitors. Die Klasse setzt das
    Skript (dockLinks), damit Gestaltung und Dock-Rechnung dieselbe Grenze nutzen.
-   Das Dock wird dafür als Ganzes um 90° gedreht: die Kugel wölbt sich zur Seite. */
+   Nur der Pfad der Leiste ist dafür um 90° gedreht (die Kugel wölbt sich zur Seite); Symbole und Kugel
+   liegen ungedreht darin, das Skript rechnet ihre Lage um (Dock.lege). */
 html.dock-links{--rail:92px}
 html.dock-links .slide{padding-left:calc(var(--rail) + var(--pad));padding-right:calc(var(--pad) + 26px)} /* rechts Platz für die Laschen Notiz/Zeit (Review 18.12.2026) */
 html.dock-links footer{padding-left:calc(var(--rail) + var(--pad));padding-bottom:calc(24px + env(safe-area-inset-bottom))!important;max-width:none}
@@ -1824,10 +1823,11 @@ html.dock-links .w-slide{padding-top:calc(12px + env(safe-area-inset-top))}
 html.dock-links .w-kopf{padding-right:calc(var(--navB,640px) + 12px)}
 html.dock-links.kopf-eng .w-slide{padding-top:calc(76px + env(safe-area-inset-top))}
 html.dock-links.kopf-eng .w-kopf{padding-right:0}
-html.dock-links .dock{left:12px;top:50%;bottom:auto;transform-origin:0 0;
-  transform:translate(var(--dHt,108px),calc(var(--dW,600px) / -2)) rotate(90deg)}
-html.dock-links body.zoomed .dock{transform:translate(calc(var(--dHt,108px) - 24px),calc(var(--dW,600px) / -2)) rotate(90deg)}
-html.dock-links .dock-btn svg,html.dock-links .dock-bead svg{transform:rotate(-90deg)}
+html.dock-links .dock{left:12px;top:50%;bottom:auto;transform:translateY(-50%)}
+html.dock-links body.zoomed .dock{transform:translate(-24px,-50%)}
+html.dock-links .dock-row{flex-direction:column}
+html.dock-links .dock-btn{width:100%}
+html.dock-links .dock-wash{width:190px;height:300px;transform:translate(-86%,-50%)}
 html.dock-links .dock-name,html.dock-links .dock-hint{display:none}
 .dock-namen{position:fixed;inset:0;pointer-events:none;z-index:60}
 .dock-namen span{position:absolute;transform:translate(-6px,-50%);opacity:0;padding:4px 10px;border-radius:999px;white-space:nowrap;
@@ -1835,6 +1835,14 @@ html.dock-links .dock-name,html.dock-links .dock-hint{display:none}
   box-shadow:0 6px 18px -10px rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:opacity .22s ease,transform .22s ease}
 .dock-namen.auf span{opacity:1;transform:translate(0,-50%)}
 .dock-namen span.an{color:var(--ink,#12171F);background:var(--dacc,#63D9C4);border-color:transparent;font-weight:600}
+.dock-namen.fest span{pointer-events:auto;cursor:pointer;padding:9px 14px;font-size:14px}
+/* Knopf „Namen“ am Ende der Leiste: für Tippen, wo keine Maus zeigen kann (seit 23.12.2026, Maik) */
+.dock-nb{display:none}
+html.dock-links .dock-nb{position:absolute;left:3px;width:56px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--text-2);cursor:pointer}
+.dock-nb span{padding:5px 7px;border-radius:999px;border:1px solid var(--line);font:600 11px/1 var(--body);transition:background .25s,color .25s,border-color .25s}
+.dock-nb:hover span{color:var(--text)}
+.dock-nb[aria-expanded=true] span{background:var(--dacc);border-color:transparent;color:var(--ink,#12171F)}
+.dock-nb:focus-visible{outline:2px solid var(--dacc);outline-offset:-2px;border-radius:12px}
 .bereich-wahl{display:inline-flex;gap:4px;padding:3px;border-radius:100px;border:1px solid var(--line);background:var(--glass)}
 .bereich-wahl[hidden]{display:none}
 .bereich-wahl button{height:28px;padding:0 12px;border:0;border-radius:100px;background:none;color:var(--text-2);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
@@ -2704,7 +2712,7 @@ function WBWeich(o){
   WBWeich.halt = () => { mo.disconnect(); lauf = null; platz(); };   /* eigene große Bewegung beginnt, z. B. der Reiterwechsel */
 }
 /* ═══ WBWeich-Ende ═══ */
-WBWeich({ ansichten:'[data-bereich]', aus:'.dock,.up,.up-schleier,.wipe,.frame,.scrim,.bar,.pd-geist,.bgr,.ab-satz,.ap-frei,.lw-dreh' });
+WBWeich({ ansichten:'[data-bereich]', aus:'.dock,.dock-namen,.up,.up-schleier,.wipe,.frame,.scrim,.bar,.pd-geist,.bgr,.ab-satz,.ap-frei,.lw-dreh' });
 </script>
 <script>
 /* ═══ APBeispiel: Beispieldaten im Arbeitsplatz (seit 15.12.2026, Maik) ═══
@@ -3102,7 +3110,7 @@ WBWeich({ ansichten:'[data-bereich]', aus:'.dock,.up,.up-schleier,.wipe,.frame,.
 
 <nav class="dock" id="dock" aria-label="Ansicht wählen">
   <div class="dock-wash" id="wash" aria-hidden="true"></div>
-  <div class="dock-blur" id="dblur" aria-hidden="true"></div>
+  <div class="dock-schatten" id="dschatten" aria-hidden="true"></div>
   <svg class="dock-skin" id="skin" aria-hidden="true">
     <defs>
       <linearGradient id="plateFill" x1="0" y1="0" x2="0" y2="1">
@@ -3127,6 +3135,7 @@ WBWeich({ ansichten:'[data-bereich]', aus:'.dock,.up,.up-schleier,.wipe,.frame,.
     <button class="dock-btn" type="button" data-label="Dashboard" data-key="Dashboard" data-marke="Dashboard" data-acc="#B79CF2" data-acc-hell="#7552C9" aria-label="Dashboard">
       <svg viewBox="0 0 24 24"><path class="sb-zug" d="M5 19a9.3 9.3 0 1 1 14 0"/><circle cx="12" cy="14" r="1.7"/><path class="sb-auf sb-d2" d="M13.2 12.8l3.6-3.9"/></svg></button>
   </div>
+  <button class="dock-nb" id="dockNb" type="button" aria-expanded="false" title="Namen der Werkzeuge zeigen"><span>Namen</span></button>
   <div class="dock-name" id="dockName">Produktiv</div>
   <div class="dock-bead" id="bead" role="slider" tabindex="0" aria-label="Ansicht, mit den Pfeiltasten wechseln"
        aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext="Produktiv"></div>
@@ -7463,13 +7472,14 @@ function SymbolBewegung(svg){
 const Dock = (function(){
   const K = DOCK;
   const dock=$('#dock'), row=$('#drow'), skin=$('#skin'), plate=$('#plate'),
-        blur=$('#dblur'), wash=$('#wash'), bead=$('#bead'), nameEl=$('#dockName'), hint=$('#dhint');
+        schatten=$('#dschatten'), wash=$('#wash'), bead=$('#bead'), nameEl=$('#dockName'), hint=$('#dhint');
   let alleBtns=[...row.querySelectorAll('.dock-btn')];
   let btns=alleBtns.slice(), aktivBtn=null;
   const G={}, centers=[];
   let active=0, x=0, vx=0, ziel=0, zieht=false, raf=null, last=0;
-  const kannSchneiden = window.CSS && CSS.supports && CSS.supports('clip-path','path("M0 0Z")');
-  if (!kannSchneiden) blur.style.display='none';
+  /* Gerechnet wird immer liegend: u längs der Leiste, v quer dazu (oben = Kugelseite).
+     Senkrecht wird daraus x = Ht − v, y = u. */
+  function lege(el,u,v){ el.style.left=(G.links ? G.Ht-v : u)+'px'; el.style.top=(G.links ? u : v)+'px'; }
 
   function masse(){
     alleBtns=[...row.querySelectorAll('.dock-btn')];   /* Reihenfolge kann sich ändern (Dock anpassen) */
@@ -7477,7 +7487,7 @@ const Dock = (function(){
     centers.length = 0;
     if (active >= btns.length) active = 0;
     const links = dockLinks(), schmal = !links && innerWidth < K.schmalAb;
-    dock.classList.toggle('senkrecht', links);
+    G.links=links; dock.classList.toggle('senkrecht', links);
     bead.setAttribute('aria-orientation', links ? 'vertical' : 'horizontal');
     G.item=schmal?K.feldSchmal:K.feldBreit; G.pad=schmal?K.randSchmal:K.randBreit;
     G.R=schmal?K.eckradiusSchmal:K.eckradius;
@@ -7488,20 +7498,25 @@ const Dock = (function(){
     G.reach=schmal?K.reichweiteSchmal:K.reichweite;
     /* Seit 11.12.2026 viele Reiter: passt das Dock nicht in die Breite, rücken die Felder zusammen. */
     const platz=links ? innerHeight-24 : innerWidth-16;
-    if (btns.length*G.item+2*G.pad>platz) { G.pad=Math.min(G.pad,18); G.item=Math.max(26, Math.floor((platz-2*G.pad)/Math.max(1,btns.length))); }
-    G.W=btns.length*G.item+2*G.pad; G.Ht=G.H+G.top;
+    if (btns.length*G.item+2*G.pad>platz) { G.pad=Math.min(G.pad,18); G.item=Math.max(26, Math.floor((platz-G.pad-(links?50:G.pad))/Math.max(1,btns.length))); }
+    G.ende=links ? Math.max(G.pad,50) : G.pad;   /* links steht am Ende der Knopf „Namen“ */
+    G.W=btns.length*G.item+G.pad+G.ende; G.Ht=G.H+G.top;
   }
   function aufbauen(){
     masse();
-    dock.style.width=G.W+'px'; dock.style.height=G.Ht+'px';
-    root.style.setProperty('--dW', G.W+'px'); root.style.setProperty('--dHt', G.Ht+'px');
+    const L=G.links, B=L?G.Ht:G.W, H=L?G.W:G.Ht;   /* äußere Maße des Docks */
+    dock.style.width=B+'px'; dock.style.height=H+'px';
+    root.style.setProperty('--dHt', G.Ht+'px');
     /* Senkrecht fehlt der Name unter der Kugel – der Tooltip nennt das Werkzeug. */
     btns.forEach(b => { if (!b.title) b.title=b.dataset.label; });
-    skin.setAttribute('viewBox','0 0 '+G.W+' '+G.Ht);
-    skin.setAttribute('width',G.W); skin.setAttribute('height',G.Ht);
-    row.style.top=G.top+'px'; row.style.left=G.pad+'px';
-    row.style.height=G.H+'px'; row.style.width=(btns.length*G.item)+'px';
-    btns.forEach((b,i) => { b.style.width=G.item+'px'; centers[i]=G.pad+G.item*i+G.item/2; });
+    skin.setAttribute('viewBox','0 0 '+B+' '+H);
+    skin.setAttribute('width',B); skin.setAttribute('height',H);
+    if (L) plate.setAttribute('transform','translate('+G.Ht+' 0) rotate(90)'); else plate.removeAttribute('transform');
+    const lang=btns.length*G.item, feld=(el,ab,len) => { el.style.left=(L?0:ab)+'px'; el.style.top=(L?ab:G.top)+'px';
+      el.style.width=(L?G.H:len)+'px'; el.style.height=(L?len:G.H)+'px'; };
+    $('#dockNb').style.top=(G.W-49)+'px';
+    feld(row,G.pad,lang); feld(schatten,0,G.W); schatten.style.borderRadius=G.R+'px';
+    btns.forEach((b,i) => { b.style.width=L?'':G.item+'px'; b.style.height=L?G.item+'px':''; centers[i]=G.pad+G.item*i+G.item/2; });
     bead.style.width=bead.style.height=(G.rb*2)+'px';
     nameEl.style.top=(G.top+G.H-17)+'px';
     bead.setAttribute('aria-valuemax', btns.length);
@@ -7531,10 +7546,9 @@ const Dock = (function(){
   function zeichnen(){
     const p=pfad(x,vx);
     plate.setAttribute('d',p);
-    if (kannSchneiden) blur.style.clipPath='path("'+p+'")';
-    bead.style.left=x+'px'; bead.style.top=(G.top-G.h)+'px'; bead.style.transform='translate(-50%,-50%)';
+    lege(bead,x,G.top-G.h); bead.style.transform='translate(-50%,-50%)';
     nameEl.style.left=x+'px';
-    wash.style.left=x+'px'; wash.style.top=(G.top+G.H*.28)+'px';
+    lege(wash,x,G.top+G.H*.28);
   }
   function schritt(ts){
     const dt=Math.min(.032,(ts-last)/1000||.016); last=ts;
@@ -7631,6 +7645,7 @@ const Dock = (function(){
   /* Wischen in den Ansichten: die Kugel läuft live mit. */
   slidesEl.addEventListener('scroll', () => {
     if (zieht || gesperrt) { if (gesperrt) sperren(); return; }
+    if (laufendeSeiten.length) return;   /* Seitenwechsel läuft noch: auf langsamen Geräten länger als die Sperre, sonst spränge die Kugel zurück */
     const w=Math.max(1, slidesEl.clientWidth), f=slidesEl.scrollLeft/w;
     const i0=Math.max(0, Math.min(btns.length-1, Math.floor(f))), i1=Math.min(btns.length-1, i0+1);
     ziel=centers[i0]+(centers[i1]-centers[i0])*(f-i0);
@@ -7709,11 +7724,14 @@ Dock.aufbauen(); Dock.setzen(0,false,true);
    tafel() für Zoom, Suche und Mehr (Daten seit 17.12.2026 im Kopf-Menü „Plandaten“). */
 /* ───────── Namen am Dock (seit 18.12.2026, Review: 14 Symbole ohne Beschriftung) ─────────
    Mit der Maus kurz auf dem senkrechten Dock verweilen (oder per Tastatur hineinspringen):
-   neben jedem Symbol erscheint sein Name, das aktive Werkzeug hervorgehoben. */
+   neben jedem Symbol erscheint sein Name, das aktive Werkzeug hervorgehoben.
+   Seit 23.12.2026 (Maik, iPad): Der Knopf „Namen“ am Ende der Leiste hält sie offen, bis man ein Werkzeug
+   wählt (Symbol oder Name antippen), daneben tippt oder Escape drückt. */
 (function(){
   const dock = $('#dock'); if (!dock) return;
   const lage = document.createElement('div'); lage.className = 'dock-namen'; lage.setAttribute('aria-hidden', 'true'); document.body.appendChild(lage);
-  let t = null;
+  const nb = $('#dockNb');
+  let t = null, fest = false;
   function zeigen(){
     if (!root.classList.contains('dock-links') || root.classList.contains('up-offen')) return;
     const d = dock.getBoundingClientRect(), x = d.right + 10;
@@ -7723,16 +7741,24 @@ Dock.aufbauen(); Dock.setzen(0,false,true);
       const s = document.createElement('span'); s.textContent = b.dataset.label || '';
       if (b.classList.contains('is-active')) s.className = 'an';
       s.style.left = x + 'px'; s.style.top = (r.top + r.height / 2) + 'px';
+      s.addEventListener('click', () => { weg(); b.click(); });
       lage.appendChild(s);
     });
     lage.classList.add('auf');
   }
-  function weg(){ clearTimeout(t); lage.classList.remove('auf'); }
-  dock.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; clearTimeout(t); t = setTimeout(zeigen, 380); });
-  dock.addEventListener('pointerleave', weg);
-  dock.addEventListener('pointerdown', weg);
-  dock.addEventListener('focusin', () => { clearTimeout(t); t = setTimeout(zeigen, 120); });
-  dock.addEventListener('focusout', e => { if (!dock.contains(e.relatedTarget)) weg(); });
+  function weg(){ clearTimeout(t); fest = false; nb.setAttribute('aria-expanded', 'false'); lage.classList.remove('auf', 'fest'); }
+  nb.addEventListener('click', () => {
+    if (fest) { weg(); return; }
+    clearTimeout(t); fest = true; nb.setAttribute('aria-expanded', 'true'); lage.classList.add('fest'); zeigen();
+  });
+  document.addEventListener('pointerdown', e => { if (fest && !lage.contains(e.target) && !nb.contains(e.target)) weg(); }, true);
+  addEventListener('keydown', e => { if (fest && e.key === 'Escape') weg(); });
+  addEventListener('blur', () => { if (fest) weg(); });   /* Tippen ins Werkzeug (iframe) */
+  dock.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || fest) return; clearTimeout(t); t = setTimeout(zeigen, 380); });
+  dock.addEventListener('pointerleave', () => { if (!fest) weg(); });
+  dock.addEventListener('pointerdown', e => { if (!nb.contains(e.target)) weg(); });
+  dock.addEventListener('focusin', e => { if (fest || !e.target.matches(':focus-visible')) return; clearTimeout(t); t = setTimeout(zeigen, 120); });
+  dock.addEventListener('focusout', e => { if (!fest && !dock.contains(e.relatedTarget)) weg(); });
   addEventListener('resize', weg);
 })();
 
@@ -9714,7 +9740,8 @@ html[data-theme="light"] .mg-blase{background:rgba(255,255,255,.96)}
 
   /* Ruheplatz: am Ende des Docks (senkrecht links oder unten) */
   const dockRuhe = () => { const d = document.getElementById('drow'); if (!d) return null; const r = d.getBoundingClientRect();
-    return { getBoundingClientRect:() => r.height > r.width ? { left:r.left, top:r.bottom + 8, width:r.width, height:14, right:r.right, bottom:r.bottom + 22 }
+    const u = Math.min(innerHeight - 14, document.getElementById('dock').getBoundingClientRect().bottom + 6);   /* senkrecht: unter der Leiste, der Knopf „Namen“ bleibt frei */
+    return { getBoundingClientRect:() => r.height > r.width ? { left:r.left, top:u, width:r.width, height:14, right:r.right, bottom:u + 14 }
       : { left:r.right + 8, top:r.top, width:14, height:r.height, right:r.right + 22, bottom:r.bottom } }; };
   /* Für den ruhigen Aufbau (APAufbau) */
   window.APLicht = { setze:(m, z) => Licht.setze(m, z), get modus(){ return Licht.modus; }, ruhe:() => dockRuhe() };
