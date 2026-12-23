@@ -45,6 +45,17 @@ Dabei gilt immer:
 - **Große Folgen brauchen Text:** „Alle Stände löschen“ oder „Bestand durch Sicherung ersetzen“ behalten einen Dialog, der sagt, was verloren geht; der Knopf darin wird gehalten.
 - Nur `translate`, `scale`, `opacity` und `clip-path` bewegen. Einzige Ausnahme zu Regel 2: die Breite der gleitenden Markierung.
 
+## Tiefe, Flächen und Farbe
+
+Aus der Prüfung eines Windows-11-Bilds (23.12.2026, Maik wählte „Elemente und Lesbarkeit“). Vorher/Nachher: `/designelemente/index.html` in den Projektdateien.
+
+- **Drei Höhen:** flach (nur Kontur), Kachel (`--shadow`), schwebend (`--shadow-lg`). Je zwei Lagen, eine enge und eine weite. Keine eigenen Schatten erfinden.
+- **Ruhende Kacheln sind deckend** mit heller Oberkante (`--pd-flaeche`, `--pd-kante`). Durchscheinendes Glas nur für Schwebendes wie Menüs und Dock.
+- **Schichten unter der Dock-Kugel** heißen: Dieses Werkzeug hat Unterpunkte. Nirgends als Schmuck verwenden.
+- **Signalfarben nur als Signal.** Rot und Koralle heißen „über 100 %“ oder „Verzug“, nie Dekoration.
+- **Schrift in Signalfarbe** nimmt in Hell den dunkleren Ton (`--rot-text`, `--amber-text`, `--teal-text`; im Skript `pdSchrift`). Mindestkontrast 4,5 : 1, ab 24 px 3 : 1. Vergangenes entsättigen statt durchscheinend machen.
+- **Weglassen:** 3D-Symbole, Stoff- und Papiertexturen, schräge Perspektive.
+
 ## Vorgehen bei einer Ansicht
 
 1. Ansicht ansehen und die Reihenfolge des Erfassens festlegen (Regel 1). Bei sichtbaren Änderungen erst Mockup zeigen, Maik wählt.
