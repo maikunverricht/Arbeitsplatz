@@ -2511,6 +2511,200 @@ html[data-theme="light"] .ans-panel{background:#F8FAFC}
     tun: function (k) { var f = o[k]; if (typeof f === 'function') f(); } };
 })();
 /* ═══ WBBeispiel-Ende ═══ */
+/* ═══ WBWeich-Start ═══ Jede Aktion geht weich über – gleich in allen Werkzeugen und im Arbeitsplatz (seit 23.12.2026, Maik; Regeln: Skill „usability“)
+   WBWeich({ ansichten, aus }) – im <head> aufrufen, nach WBAufbau.
+   Vergleicht nach jeder Aktion (Klick, Enter, Esc, Auswahl, Ablegen), was vorher und nachher zu sehen ist:
+   Neues blendet ein, Geschlossenes (Dialog, Menü, Fenster) blendet aus, Verschobenes gleitet an seinen Platz, gewachsene Kacheln rollen auf.
+   ansichten: Knöpfe, die eine ganze Ansicht tauschen – alte und neue blenden ineinander (View Transition, sonst nur einblenden).
+   aus: Bereiche mit eigener Bewegung. Was schon eine Bewegung hat, bleibt unberührt. Nur opacity, translate, scale, clip-path.
+   Die Aktion wirkt sofort; bei „Bewegung reduzieren“ geschieht nichts davon. */
+function WBWeich(o){
+  o = o || {};
+  if (window.__wbWeich || !Element.prototype.animate) return; window.__wbWeich = 1;
+  const ruhe = matchMedia('(prefers-reduced-motion:reduce)'), html = document.documentElement, EASE = 'cubic-bezier(.22,.61,.36,1)';
+  const AUS = '[class^="wbz-"],[class^="wbs-"],[class*=" wbz-"],[class*=" wbs-"],[data-weich="aus"],svg,canvas,iframe,video' + (o.aus ? ',' + o.aus : '');
+  const KEIN = /^(SCRIPT|STYLE|TEMPLATE|LINK|META|OPTION|BR|HR|NOSCRIPT)$/, BUDGET = 60;
+  const klasse = e => typeof e.className === 'string' ? e.className.split(' ')[0] : '';
+  const text = e => { let n = 0; const w = document.createTreeWalker(e, 4); for (let t = w.nextNode(); t && n < 12; t = w.nextNode(), n++) { const s = t.nodeValue.trim(); if (s) return s.slice(0, 40); } return ''; };
+  const sig = e => e.tagName + '|' + e.id + '|' + klasse(e) + '|' + text(e);
+  const bewegt = e => e.getAnimations().some(a => a.playState !== 'finished' && a.effect && a.effect.getTiming().iterations !== Infinity
+    && !(a.transitionProperty && !/^(opacity|transform|translate|scale|display|height|width|clip-path)$/.test(a.transitionProperty)));
+
+  const geister = new Map();   /* Element → Aufräumen, solange es verblasst */
+
+  /* Was ist zu sehen? Von oben nach unten, nur im Bild und ab etwa 40 × 40 px. */
+  function blick(){
+    const m = new Map(), H = innerHeight, W = innerWidth;
+    (function gehe(p, tiefe){
+      for (const e of p.children) {
+        if (m.size > 1400) return;
+        if (KEIN.test(e.tagName) || e.__weichGeist || geister.has(e)) continue;
+        const r = e.getBoundingClientRect();
+        if (r.width && r.height) {
+          if (r.right <= 0 || r.left >= W || r.bottom <= -H || r.top >= H * 2) continue;
+          if (r.width * r.height < 1500) continue;
+          const c = getComputedStyle(e);
+          if (c.visibility === 'hidden' || +c.opacity < .02) continue;
+          const x = { r, v:p, schwebt:c.position === 'fixed' || e.tagName === 'DIALOG' || (c.position === 'absolute' && +c.zIndex > 1), fest:c.position === 'fixed', disp:c.display, rollt:e.scrollTop, s:null };
+          if (e.tagName === 'DIALOG' && e.open) { const b = getComputedStyle(e, '::backdrop'); x.hinter = b.backgroundColor; x.hinterFilter = b.backdropFilter || b.webkitBackdropFilter; }
+          if (c.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(c.borderTopWidth)) x.kasten = true;
+          m.set(e, x);
+          if (e.matches(AUS)) { x.aus = true; continue; }
+        } else if (e.matches(AUS)) continue;
+        if (tiefe < 26) gehe(e, tiefe + 1);
+      }
+    })(document.body, 0);
+    return m;
+  }
+
+  /* ── Einblenden, Ausblenden, Gleiten ── */
+  /* Das erste Bild nach einer Aktion ist das teuerste (Layout, Weichzeichner). Die Bewegung hält am Anfang, bis es gezeichnet ist – sonst verschluckt ein langsames Gerät ihren Beginn. */
+  function start(e, bilder, zeit){ const a = e.animate(bilder, Object.assign({ fill:'backwards' }, zeit)); a.pause(); a.currentTime = 0; requestAnimationFrame(() => requestAnimationFrame(() => { if (a.playState === 'paused') a.play(); })); return a; }
+  function rein(e, x, verz){
+    const gross = x.r.width * x.r.height > innerWidth * innerHeight * .5;   /* große Flächen nur blenden: translate würde Festgestelltes darin verschieben */
+    start(e, gross ? [{ opacity:0 }, { opacity:1 }] : x.schwebt ? [{ opacity:0, scale:.97 }, { opacity:1, scale:1 }] : [{ opacity:0, translate:'0 6px' }, { opacity:1, translate:'0 0' }],
+      { duration:x.schwebt ? 220 : 300, delay:verz, easing:EASE });
+    if (e.tagName === 'DIALOG') try { start(e, [{ opacity:0 }, { opacity:1 }], { duration:220, easing:EASE, pseudoElement:'::backdrop' }); } catch (f) {}
+  }
+  const EIGEN = ['display','box-sizing','padding','background-color','background-image','border','border-radius','box-shadow','color','font','line-height','letter-spacing','text-align','flex-direction','align-items','justify-content','gap','grid-template-columns','position','width','height','overflow'];
+  function geist(e, x){   /* Geschlossenes steht noch 0,18 s und verblasst */
+    const da = e.isConnected, gesetzt = []; let g = e, zurueck = null;
+    if (da) {   /* nur versteckt: dasselbe Element kurz stehen lassen */
+      const inert = e.hasAttribute('inert');
+      zurueck = () => { gesetzt.forEach(([k, w, p, m]) => { if (e.style.getPropertyValue(k) !== m) return; if (w) e.style.setProperty(k, w, p); else e.style.removeProperty(k); });
+        if (!e.getAttribute('style')) e.removeAttribute('style'); if (!inert) e.removeAttribute('inert'); };
+    } else {
+      g = e.cloneNode(true); g.__weichGeist = 1;
+      const a = e.querySelectorAll('textarea,select,input'), b = g.querySelectorAll('textarea,select,input');
+      b.forEach((f, i) => { f.removeAttribute('name'); f.removeAttribute('autofocus'); try { if (f.type !== 'file') f.value = a[i].value; } catch (z) {} });
+      (x.v && x.v.isConnected ? x.v : document.body).appendChild(g);
+      const mitId = [g, ...g.querySelectorAll('[id]')].filter(n => n.id).slice(0, 40);
+      mitId.map(n => { const c = getComputedStyle(n); return [n, EIGEN.map(k => [k, c.getPropertyValue(k)])]; })
+        .forEach(([n, l]) => { l.forEach(([k, w]) => n.style.setProperty(k, w)); });
+      g.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); g.removeAttribute('id');
+    }
+    g.setAttribute('inert', '');
+    const s = (k, w) => { const v = g.style.getPropertyValue(k), p = g.style.getPropertyPriority(k); g.style.setProperty(k, w, 'important'); const i = gesetzt.findIndex(x => x[0] === k); if (i < 0) gesetzt.push([k, v, p, g.style.getPropertyValue(k)]); else gesetzt[i][3] = g.style.getPropertyValue(k); };
+    s('display', x.disp); s('pointer-events', 'none'); s('transition', 'none'); s('animation', 'none'); s('visibility', 'visible');
+    if (x.fest || e.tagName === 'DIALOG') { s('position', 'fixed'); s('right', 'auto'); s('bottom', 'auto'); ['margin-top', 'margin-right', 'margin-bottom', 'margin-left'].forEach(k => s(k, '0px')); s('left', '0px'); s('top', '0px'); s('width', x.r.width + 'px'); s('height', x.r.height + 'px'); s('box-sizing', 'border-box'); s('max-width', 'none'); s('max-height', 'none'); s('transform', 'none'); }
+    if (e.tagName === 'DIALOG') s('z-index', '2147483000');
+    let r = g.getBoundingClientRect();
+    if (x.fest || e.tagName === 'DIALOG') { s('left', x.r.left - r.left + 'px'); s('top', x.r.top - r.top + 'px'); r = x.r; }
+    let h = null;
+    if (x.hinter && x.hinter !== 'rgba(0, 0, 0, 0)') {
+      h = document.createElement('div'); h.__weichGeist = 1; h.setAttribute('aria-hidden', 'true');
+      h.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147482999;background:' + x.hinter + (x.hinterFilter && x.hinterFilter !== 'none' ? ';-webkit-backdrop-filter:' + x.hinterFilter + ';backdrop-filter:' + x.hinterFilter : '');
+      document.body.appendChild(h); start(h, [{ opacity:1 }, { opacity:0 }], { duration:180, easing:'ease-out', fill:'forwards' });
+    }
+    let fertig = false;
+    const ende = () => { if (fertig) return; fertig = true; geister.delete(e); if (h) h.remove();
+      if (da) zurueck(); else g.remove(); };
+    geister.set(e, ende);
+    if (Math.abs(r.left - x.r.left) > 3 || Math.abs(r.width - x.r.width) > 3) { ende(); return; }   /* sähe anders aus als vorher: lieber gleich weg */
+    start(g, [{ opacity:1, scale:1 }, { opacity:0, scale:.985 }], { duration:180, easing:'ease-out', fill:'forwards' }).finished.catch(() => {}).then(a => { ende(); if (a && a.cancel) a.cancel(); });
+    setTimeout(ende, 900);
+  }
+  /* Wird etwas im Ausblenden wieder geöffnet, macht der Geist sofort Platz. */
+  const platz = () => geister.forEach(f => f());
+
+  function vergleich(z){
+    const vor = z.vor, nach = blick(), sigs = z.sigs || (z.sigs = new Set([...vor].map(([e, x]) => x.s)));
+    /* 1 · Neu */
+    const neu = [], bekannt = e => { if (vor.has(e)) return true; const x = nach.get(e); return sigs.has(x.s || (x.s = sig(e))); };
+    const kinder = new Map(); nach.forEach((x, e) => { let p = e.parentElement; while (p && !nach.has(p)) p = p.parentElement; if (!kinder.has(p)) kinder.set(p, []); kinder.get(p).push(e); });
+    const flaeche = e => { const x = nach.get(e); return x.r.width * x.r.height; };
+    const altesDrin = e => (kinder.get(e) || []).reduce((n, k) => n + (bekannt(k) && /[^|]$/.test(nach.get(k).s || sig(k)) ? flaeche(k) : altesDrin(k)), 0);
+    const nurNeuGezeichnet = e => !nach.get(e).schwebt && altesDrin(e) > flaeche(e) * .3;
+    (function gehe(p){ for (const e of kinder.get(p) || []) { const x = nach.get(e);
+      if (x.aus || bewegt(e)) continue;
+      if (!vor.has(e) && !z.fertig.has(e) && x.r.bottom > 0 && x.r.top < innerHeight && !bekannt(e) && !nurNeuGezeichnet(e)) { neu.push(e); continue; }
+      gehe(e); } })(null);
+    /* 2 · Geschlossen: nur Schwebendes, nur das Oberste */
+    const weg = []; vor.forEach((x, e) => { if (x.aus || !x.schwebt || nach.has(e) || geister.has(e)) return; for (let p = x.v; p; p = vor.has(p) ? vor.get(p).v : p.parentElement) if (weg.includes(p) || (vor.has(p) && !nach.has(p) && !vor.get(p).schwebt)) return; weg.push(e); });
+    /* 3 · Verschoben und gewachsen */
+    const gleit = [], wuchs = [];
+    if (scrollY === z.y) (function gehe(p, dx, dy){ for (const e of kinder.get(p) || []) { const x = nach.get(e), a = vor.get(e);
+      if (x.aus || (a && a.rollt !== x.rollt) || bewegt(e)) continue;
+      let ex = dx, ey = dy;
+      if (a && !z.fertig.has(e)) {
+        const l = a.r.left - x.r.left - dx, t = a.r.top - x.r.top - dy;
+        if (!x.schwebt && Math.abs(x.r.width - a.r.width) < 40 && (Math.abs(t) > 3 || Math.abs(l) > 3) && Math.abs(t) < innerHeight * .9 && Math.abs(l) < innerWidth * .6) { gleit.push([e, l, t]); ex += l; ey += t; }
+        const plus = x.r.height - a.r.height;
+        if (x.kasten && !x.schwebt && plus > 6 && plus < innerHeight && x.r.top < innerHeight && !wuchs.some(w => w[0].contains(e))) wuchs.push([e, plus]);
+      }
+      gehe(e, ex, ey); } })(null, 0, 0);
+    if (z.nurZu) neu.length = gleit.length = wuchs.length = 0;
+    neu.slice(0, 30).forEach((e, i) => { z.fertig.add(e); rein(e, nach.get(e), Math.min(i * 22, 160)); });
+    if (gleit.length <= 60) gleit.forEach(([e, l, t]) => { z.fertig.add(e); start(e, [{ translate:l + 'px ' + t + 'px' }, { translate:'0 0' }], { duration:300, easing:EASE, composite:'add' }); });
+    if (gleit.length <= 60) wuchs.forEach(([e, p]) => { z.fertig.add(e); start(e, [{ clipPath:'inset(-40px -40px ' + p + 'px -40px)' }, { clipPath:'inset(-40px -40px -40px -40px)' }], { duration:300, easing:EASE }); });
+    weg.slice(0, 3).forEach(e => geist(e, vor.get(e)));
+    /* Weiter vergleichen gegen den neuen Stand (Nachgeladenes, verzögert Gezeichnetes) */
+    nach.forEach((x, e) => { if (!x.s) x.s = sig(e); sigs.add(x.s); });
+    z.vor = nach; z.y = scrollY;
+  }
+
+  /* ── Aktion ── */
+  let lauf = null, blende = 0;
+  const mo = new MutationObserver(() => {
+    if (!lauf || blende) return;
+    if (performance.now() > lauf.bis || lauf.kosten > BUDGET) { mo.disconnect(); lauf = null; return; }
+    if (lauf.raf) return;
+    lauf.raf = requestAnimationFrame(() => { const z = lauf; if (!z) return; z.raf = 0; if (blende) return; const t = performance.now(); mo.takeRecords(); try { vergleich(z); } catch (e) { mo.disconnect(); lauf = null; } mo.takeRecords(); z.kosten += performance.now() - t; });
+  });
+  /* nurZu: beim Drücken schließen sich Menüs, neben die getippt wird; alles andere wartet auf den Klick */
+  function aktion(e, nurZu){
+    if (ruhe.matches || blende || document.hidden || !document.body) return;
+    const t = e && e.target && e.target.closest ? e.target : null;
+    if (t && t.closest(AUS) && !t.closest('svg')) return;
+    if (nurZu || !e || e.type !== 'click') platz();
+    const t0 = performance.now(), vor = blick(); vor.forEach((x, el) => { x.s = sig(el); });
+    mo.disconnect(); if (lauf && lauf.raf) cancelAnimationFrame(lauf.raf);
+    lauf = { vor, fertig:new Set(), nurZu, y:scrollY, bis:t0 + 650, kosten:performance.now() - t0, raf:0 };
+    mo.observe(document.body, { subtree:true, childList:true, attributes:true, attributeFilter:['hidden', 'open', 'class', 'style', 'aria-expanded'] });
+  }
+
+  /* ── Ansicht tauschen ── */
+  const kann = () => !!document.startViewTransition && !ruhe.matches && !document.hidden;
+  function ueberblenden(tun){
+    if (!kann() || blende) return tun();
+    platz(); mo.disconnect(); lauf = null; blende++; html.classList.add('wbw-blende');
+    let v; const ende = () => { blende = Math.max(0, blende - 1); if (!blende) html.classList.remove('wbw-blende'); };
+    try { v = document.startViewTransition(() => { tun(); return new Promise(ok => setTimeout(ok, 20)); });   /* React zeichnet erst nach dem Aufruf */ } catch (e) { ende(); return tun(); }
+    v.ready.catch(() => {}); v.updateCallbackDone.catch(() => {}); v.finished.then(ende, ende);
+  }
+  const stil = document.createElement('style');
+  stil.textContent = 'html.wbw-blende::view-transition{pointer-events:none}'
+    /* Die alte Ansicht bleibt deckend liegen, die neue blendet darüber. Beide gegenläufig zu blenden, blitzt hell auf, sobald ein Bild stockt. */
+    + 'html.wbw-blende::view-transition-old(root){animation:none;opacity:1;mix-blend-mode:normal;z-index:1}'
+    + 'html.wbw-blende::view-transition-new(root){animation:wbwRein .3s cubic-bezier(.4,0,.2,1) both;mix-blend-mode:normal;z-index:2}'
+    + '@keyframes wbwRein{from{opacity:0}}';
+  document.head.appendChild(stil);
+  let selbst = false;
+  addEventListener('click', e => {
+    if (selbst) return;
+    const k = o.ansichten && e.target.closest && e.target.closest(o.ansichten);
+    if (k && kann() && !blende && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      const ziel = e.target, neu = new MouseEvent('click', { bubbles:true, cancelable:true, composed:true, view:window, detail:e.detail, button:e.button, clientX:e.clientX, clientY:e.clientY, altKey:e.altKey });
+      e.stopImmediatePropagation(); e.preventDefault();
+      ueberblenden(() => { selbst = true; try { (ziel.isConnected ? ziel : k).dispatchEvent(neu); } finally { selbst = false; } });
+      return;
+    }
+    aktion(e);
+  }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Enter') aktion(e); }, true);
+  addEventListener('change', e => aktion(e), true);
+  addEventListener('drop', e => aktion(e), true);
+  let ab = null;
+  addEventListener('pointerdown', e => { ab = [e.clientX, e.clientY]; aktion(e, true); }, true);
+  addEventListener('pointerup', e => { if (ab && Math.hypot(e.clientX - ab[0], e.clientY - ab[1]) > 12) aktion(e); ab = null; }, true);
+
+  /* Ansichten, die der Arbeitsplatz über das Dock wechselt (window.wbUnterpunkte.zeige) */
+  addEventListener('load', () => setTimeout(() => { const u = window.wbUnterpunkte; if (!u || !u.zeige || u.__weich) return; const z = u.zeige; try { u.zeige = function(){ const a = arguments; ueberblenden(() => z.apply(u, a)); }; u.__weich = 1; } catch (e) {} }, 0));
+  WBWeich.blenden = ueberblenden;
+  WBWeich.halt = () => { mo.disconnect(); lauf = null; platz(); };   /* eigene große Bewegung beginnt, z. B. der Reiterwechsel */
+}
+/* ═══ WBWeich-Ende ═══ */
+WBWeich({ ansichten:'[data-bereich]', aus:'.dock,.up,.up-schleier,.wipe,.frame,.scrim,.bar,.pd-geist,.bgr,.ab-satz,.ap-frei,.lw-dreh' });
 </script>
 <script>
 /* ═══ APBeispiel: Beispieldaten im Arbeitsplatz (seit 15.12.2026, Maik) ═══
@@ -7195,6 +7389,7 @@ function zuSlide(k, glatt = true){
   const w = Math.max(1, slidesEl.clientWidth), von = slideIdx();
   const springen = () => { sprungAb = 0; slidesEl.scrollTo({ left: k * w, behavior:'auto' }); if (obenBeimSprung) { obenBeimSprung = false; scrollTo({ top:0, behavior:'auto' }); } hoeheAnpassen(); };
   blendeNr++;
+  if (window.WBWeich && WBWeich.halt) WBWeich.halt();   /* der Reiterwechsel hat seine eigene Bewegung */
   const alle = sichtbareSlides();
   alle.forEach(el => el.getAnimations().forEach(a => a.cancel()));
   kachelAnis.splice(0).forEach(a => a.cancel());
@@ -7208,7 +7403,7 @@ function zuSlide(k, glatt = true){
      Ausschnitt (clip-path circle) um denselben Punkt. 0,6 s rein, 0,9 s raus. */
   const nr = blendeNr, kugel = document.getElementById('bead');
   const AUS = 600, EIN = 900;
-  uebergangEnde = performance.now() + AUS + EIN + 50; sprungAb = performance.now() + AUS;
+  uebergangEnde = performance.now() + AUS + EIN + 50; sprungAb = performance.now() + AUS * 3;   /* springen() hebt es auf */
   const punkt = el => {
     const r = slidesEl.getBoundingClientRect(), b = kugel ? kugel.getBoundingClientRect() : null;
     const bx = b ? b.left + b.width / 2 : innerWidth / 2, by = b ? b.top + b.height / 2 : innerHeight - 40;
@@ -7226,10 +7421,12 @@ function zuSlide(k, glatt = true){
   const easeIn = t => t * t * (2.2 * t - 1.2 * t * t);        /* weich anlaufen, zum Schluss ziehen */
   const easeOut = t => 1 - Math.pow(1 - t, 3);
   const lauf = (dauer, schritt, fertig) => {
-    const t0 = performance.now();
+    /* Seit 23.12.2026: höchstens 34 ms je Bild – stockt ein Bild, läuft die Bewegung danach weiter, statt zu springen */
+    let vor = performance.now(), weg = 0;
     const f = now => {
       if (nr !== blendeNr) return;
-      const t = Math.min(1, (now - t0) / dauer); schritt(t);
+      weg += Math.max(0, Math.min(34, now - vor)); vor = now;
+      const t = Math.min(1, weg / dauer); schritt(t);
       if (t < 1) requestAnimationFrame(f); else fertig();
     };
     requestAnimationFrame(f);
@@ -7983,90 +8180,7 @@ if (byId[startId]) {
   const warte = () => ansErst ? setTimeout(warte, 80) : open(startId, { animate:false });
   requestAnimationFrame(warte);
 }
-/* ───────── Weiches Öffnen und Ausklappen ─────────
-   Seit 18.12.2026 (Maik: „beim Öffnen und Ausklappen von mehr Infos zu
-   ruckartig“). Gilt für alles, was ein Klick aufklappt, ohne dass jede
-   Stelle eigenen Code braucht:
-   · Die Karte, in der geklickt wurde, wächst/schrumpft weich auf ihre neue
-     Höhe (statt zu springen), der Rest der Seite rückt mit.
-   · Was neu erscheint (neu gebaut, hidden weg, details offen), blendet ein.
-   · Aufgehende Menüs und Felder (hidden weg) blenden kurz ein.
-   Nur opacity/translate/height – vorhandene transforms bleiben unberührt.
-   Bei reduzierter Bewegung: aus. */
-(() => {
-  if (reduce || !Element.prototype.animate) return;
-  const KASTEN = '.pd-karte, .pv-w, .pdb, .pdb-l, details, article, section, .ea-karte, .mein-i, .er-karte, .tile, .karte, [class$="-karte"]';
-  const FREMD = '.slide-x, .dock, .frame, .up, .wipe, .scrim, .bar, [class*="wbz-"], [class*="wbs-"], .pd-geist';
-  const fremd = e => !e || !e.isConnected || e.matches('.slide, .dock-btn, #slides') || !!e.closest(FREMD);
-  const EASE = 'cubic-bezier(.22,.61,.36,1)';
-  let nutzerT = -1e9, lauf = null;
-  /* Erkennung „gab es schon“: Tag, erste Klasse, Textanfang (Zustandsklassen wie „auf“ zählen nicht). */
-  const sig = e => e.tagName + '|' + (typeof e.className === 'string' ? e.className.split(' ')[0] : '') + '|' + (e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
-  const sichtbar = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight; };
-  const einblenden = (e, verz = 40) => e.animate([{ opacity:0, translate:'0 6px' }, { opacity:1, translate:'0 0' }],
-    { duration:320, delay:verz, easing:EASE, fill:'backwards' });
-
-  /* Aufgehende Menüs, Felder, Hinweise: nur kurz nach einer Nutzeraktion. */
-  new MutationObserver(ms => {
-    if (performance.now() - nutzerT > 700) return;
-    const neu = new Set();
-    ms.forEach(m => {
-      const e = m.target;
-      if (m.attributeName === 'hidden' && !e.hidden) neu.add(e);
-      if (m.attributeName === 'open' && e.tagName === 'DETAILS' && e.open) [...e.children].forEach(c => { if (c.tagName !== 'SUMMARY') neu.add(c); });
-    });
-    neu.forEach(e => { if (!fremd(e) && sichtbar(e) && !e.getAnimations().length) einblenden(e, 0); });
-  }).observe(document.body, { subtree:true, attributes:true, attributeFilter:['hidden', 'open'] });
-
-  /* Karten: Höhe vorher merken, nach dem Klick weich hinüber. */
-  const vormerken = e => {
-    const t = e.target && e.target.closest ? e.target : null;
-    if (!t || fremd(t)) return;   /* Uhr, Laschen, Dock: haben eigene Bewegung – nichts nachblenden */
-    nutzerT = performance.now();
-    if (lauf || !t.closest('#slides, .ans-panel, main, .wrap')) return;
-    const kette = []; let k = t.closest(KASTEN);
-    while (k && kette.length < 4 && !fremd(k)) { kette.push([k, k.getBoundingClientRect().height]); k = k.parentElement && k.parentElement.closest(KASTEN); }
-    if (!kette.length) return;
-    const aussen = kette[kette.length - 1][0];
-    const alt = new Set(); let n = 0;
-    for (const d of aussen.querySelectorAll('*')) { if (++n > 1500) break; alt.add(sig(d)); }
-    const dazu = [];
-    const mo = new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(x => { if (x.nodeType === 1) dazu.push(x); })));
-    mo.observe(aussen, { subtree:true, childList:true });
-    lauf = { kette, alt, dazu, mo };
-    requestAnimationFrame(nachher);
-  };
-  function nachher(){
-    const { kette, alt, dazu, mo } = lauf; lauf = null;
-    mo.takeRecords().forEach(m => m.addedNodes.forEach(x => { if (x.nodeType === 1) dazu.push(x); }));
-    mo.disconnect();
-    /* äußerste noch vorhandene Karte, deren Höhe sich geändert hat */
-    let ziel = null;
-    for (const [k, h] of kette) {
-      if (!k.isConnected) continue;
-      const h2 = k.getBoundingClientRect().height;
-      if (Math.abs(h2 - h) > 4 && Math.abs(h2 - h) < innerHeight * 2.5) ziel = [k, h, h2];
-    }
-    if (ziel) {
-      const [k, h, h2] = ziel;
-      k.getAnimations().forEach(a => { if (a.id === 'weich-h') a.cancel(); });
-      const a = k.animate([{ height:h + 'px', overflow:'clip' }, { height:h2 + 'px', overflow:'clip' }],
-        { duration:Math.min(520, 260 + Math.abs(h2 - h) * .6), easing:EASE });
-      a.id = 'weich-h';
-    }
-    /* Neues einblenden – nur oberste neue Knoten, die es vorher nicht gab. */
-    const neu = [];
-    const sammeln = (x, tiefe) => {
-      if (neu.length >= 20 || fremd(x)) return;
-      if (!alt.has(sig(x))) { neu.push(x); return; }
-      if (tiefe < 8) for (const c of x.children) sammeln(c, tiefe + 1);
-    };
-    dazu.filter(x => x.isConnected && !dazu.some(y => y !== x && y.contains(x))).forEach(x => sammeln(x, 0));
-    neu.forEach((x, i) => { if (sichtbar(x)) einblenden(x, 40 + i * 25); });
-  }
-  document.addEventListener('click', vormerken, true);
-  document.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') vormerken(e); }, true);
-})();
+/* Weiches Öffnen, Schließen und Ausklappen: gemeinsamer Block WBWeich im <head> (seit 23.12.2026, vorher eigenes Modul hier). */
 })();
 
 </script>

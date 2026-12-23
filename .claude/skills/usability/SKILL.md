@@ -40,6 +40,8 @@ Gemeinsame Blöcke, wortgleich in allen Dateien, die sie tragen (siehe `gemeinsa
 
 - **`WBHalten(knopf, tun)`** bindet das Halten samt CSS. `WBHalten.in(bereich, auswahl, tun)` für Listen, die neu gezeichnet werden; in React über `ref`. `WBHalten.fragen({titel, text, knoepfe})` ist der Dialog für große Folgen und ersetzt `confirm()`.
 - **`WBAufbau({id, flaeche, stufen, balken, gleiten, menues, spaeter})`** im `<head>` jedes Werkzeugs: ruhiger Aufbau in der Reihenfolge von `stufen`, gleitende Markierung in `gleiten`, Menüs aus dem Knopf in `menues`. Neue Kacheln, Umschalter und Menüs dort eintragen. Das Licht führt in den Werkzeugen noch nicht.
+- **`WBWeich({ansichten, aus})`** nach `WBAufbau` (seit 23.12.2026, Maik: „Jede Aktion sollte weich und harmonisch übergehen“). Greift von selbst: Neues blendet ein (0,3 s), Geschlossenes blendet aus (0,18 s), Verschobenes gleitet, gewachsene Kacheln rollen auf. In `ansichten` stehen die Knöpfe, die eine ganze Ansicht tauschen; dort blenden alt und neu ineinander. In `aus` stehen Bereiche mit eigener Bewegung. Neue Ansichtswechsel dort eintragen, keine eigene Ein- oder Ausblendung bauen. Beginnt eine eigene große Bewegung, vorher `WBWeich.halt()` rufen.
+- **Beginn abwarten:** Bewegungen per Skript erst nach dem ersten gezeichneten Bild starten und nach Bildern weiterzählen (höchstens 34 ms je Bild), nicht nach der Uhr. Sonst verschluckt ein langsames Gerät den Anfang und es ruckt.
 
 Nur im Arbeitsplatz (`Arbeitsplatz/index.html`, Abschnitt „Bewegung an Bedienelementen“) und dort Vorlage: `berWahlGleiten`, `menueUrsprung` mit `.ans-panel`, `fortschritt` in `WBPlan`, `.ger` im Ladeschleier, `pdNeigen`, `pdWasser`. Aufklappende Suche: im Arbeitsplatz keine passende Stelle.
 
