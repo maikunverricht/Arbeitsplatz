@@ -18,7 +18,7 @@ button,[role="button"],select{min-height:24px}
 button{min-width:24px}
 
 /* Design-Check 19.11.2026: Akzentfarben als Text im hellen Modus dunkler */
-html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
+html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E;--rot-text:#B3261E}
 </style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Arbeitsplatz · Werkbank Unverricht</title>
@@ -48,8 +48,11 @@ document.documentElement.classList.add('wb-vorab');})();
      Beide gelten auch für ihre Leitungen im Bus. */
   --info:#7FA9F5;--geld:#D9A86C;
   --glow-a:rgba(242,179,61,.10);--glow-t:rgba(99,217,196,.08);
-  --shadow:0 18px 46px -22px rgba(0,0,0,.75);
-  --shadow-lg:0 30px 80px -30px rgba(0,0,0,.85);
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 14px 30px -16px rgba(0,0,0,.7);
+  /* Drei Höhen (seit 23.12.2026): flach = nur Kontur, Kachel = --shadow, schwebend = --shadow-lg.
+     Je zwei Lagen: eine enge am Rand, eine weite darunter. Keine weiteren Schatten erfinden. */
+  --shadow-lg:0 2px 5px rgba(0,0,0,.45),0 22px 44px -16px rgba(0,0,0,.8);
+  --dock-schatten:drop-shadow(0 1px 2px rgba(0,0,0,.4)) drop-shadow(0 12px 18px rgba(0,0,0,.35));
   --display:"Archivo","Helvetica Neue",Arial,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --max:1120px;--pad:22px;
@@ -58,7 +61,7 @@ document.documentElement.classList.add('wb-vorab');})();
 html[data-theme="light"]{
   color-scheme:light;
   --void:#EEF1F6;
-  --bg-grad:linear-gradient(175deg,#F5F7FA 0%,#EAEEF4 38%,#E6EBF2 68%,#F2F4F8 100%);
+  --bg-grad:linear-gradient(165deg,#F4F7FD 0%,#E6EDFA 45%,#DCE6F7 75%,#EEF2FA 100%);
   --glass:rgba(255,255,255,.60);
   --glass-2:rgba(248,250,252,.88);
   --glass-edge:rgba(17,25,35,.10);
@@ -69,8 +72,9 @@ html[data-theme="light"]{
   --em-1:#C98A0C;--em-2:#E0A21F;--em-3:#2FA894;
   --info:#3F6FCB;--geld:#A56B2F;
   --glow-a:rgba(224,162,31,.13);--glow-t:rgba(47,168,148,.10);
-  --shadow:0 18px 40px -24px rgba(30,40,60,.30);
-  --shadow-lg:0 30px 70px -34px rgba(30,40,60,.42);
+  --shadow:0 1px 2px rgba(38,56,112,.14),0 12px 26px -14px rgba(38,56,112,.30);
+  --shadow-lg:0 2px 5px rgba(38,56,112,.16),0 22px 40px -16px rgba(38,56,112,.40);
+  --dock-schatten:drop-shadow(0 1px 2px rgba(38,56,112,.18)) drop-shadow(0 12px 18px rgba(38,56,112,.16));
 }
 *,*::before,*::after{box-sizing:border-box}
 html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%}
@@ -329,7 +333,7 @@ footer a:hover{color:var(--text)}
   --glass:rgba(16,22,31,.55);          /* Glas mit Blur dahinter */
   --film:rgba(255,255,255,.045);       /* heller Schleier auf Glas */
   --surface:rgba(12,17,24,.86);        /* deckende Fläche: Dialog, Tafel */
-  --shadow:0 18px 46px -22px rgba(0,0,0,.75);
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 14px 30px -16px rgba(0,0,0,.7);
   /* Akzente */
   --amber:#F2B33D; --amber-soft:rgba(242,179,61,.14);
   --free:#63D9C4; --free-ink:#63D9C4;
@@ -355,7 +359,7 @@ html[data-theme="light"]{
   --glass:rgba(255,255,255,.62);
   --film:rgba(255,255,255,.55);
   --surface:rgba(250,251,253,.92);
-  --shadow:0 20px 44px -24px rgba(20,36,60,.38);
+  --shadow:0 1px 2px rgba(38,56,112,.14),0 12px 26px -14px rgba(38,56,112,.30);
   --amber:#E0A21F; --amber-soft:rgba(224,162,31,.16);
   --free:#2FA894; --free-ink:#17806D;
   --over:#D2704A; --red-ink:#C6404E;
@@ -451,7 +455,7 @@ h1{font-size:clamp(20px,2.6vw,28px);line-height:1.15;letter-spacing:-.03em;margi
 html[data-theme="light"]{--dacc:#E0A21F;--plate-1:#FFFFFF;--plate-2:#E8EDF5;--plate-rim:#FFFFFF}
 footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
 .dock{position:fixed;z-index:20;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);
-  touch-action:none;filter:drop-shadow(var(--shadow-lg));transition:opacity .35s,transform .35s}
+  touch-action:none;filter:var(--dock-schatten);transition:opacity .35s,transform .35s}
 body.zoomed .dock{opacity:0;pointer-events:none;transform:translate(-50%,24px)}
 .dock-wash{position:absolute;width:300px;height:190px;left:0;top:0;pointer-events:none;
   transform:translate(-50%,-14%);opacity:.3;transition:opacity .4s;
@@ -557,16 +561,20 @@ html[data-theme="light"] .up-schleier{background:radial-gradient(ellipse var(--u
 .up-feld .up-mehr > b{font-weight:500;opacity:.7}
 :root{--up-auf:#0A141B;--up-an-g:#0A141B;--up-an-t:var(--dacc)}
 html[data-theme="light"]{--up-auf:#FFFFFF;--up-an-g:#FFFFFF;--up-an-t:#11202B}
-/* Hinweis an der Kugel: hier gibt es Unterpunkte (zeigt in Richtung des Felds) */
-.dock-bead.hat-up::after{content:"";position:absolute;left:50%;top:-5px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;
-  background:var(--dacc);box-shadow:0 0 0 2px var(--void),0 0 10px var(--dacc);animation:upPuls 2.4s ease-in-out infinite}
-html.up-offen .dock-bead.hat-up::after{opacity:0}
-html[data-theme="light"] .dock-bead.hat-up::after{box-shadow:0 0 0 2px #fff,0 0 10px var(--dacc)}
-@keyframes upPuls{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+/* Schichten unter der Kugel: dieses Werkzeug hat Unterpunkte (seit 23.12.2026, statt pulsierendem Punkt).
+   Die Leiste links ist um 90° gedreht, darum zeigt dort die x-Achse nach unten. */
+.dock-bead.hat-up{--mi:#0B1016;--fu:rgba(255,255,255,.25);--s1:0 6px;--s2:0 12px;--s3:0 18px;
+  --k1:color-mix(in srgb,var(--dacc) 72%,var(--mi));--k2:color-mix(in srgb,var(--dacc) 48%,var(--mi));--k3:color-mix(in srgb,var(--dacc) 30%,var(--mi));
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.55),inset 0 -5px 10px rgba(0,0,0,.12),
+    var(--s1) 0 -2px var(--k1),var(--s1) 0 -1px var(--fu),var(--s2) 0 -4px var(--k2),var(--s2) 0 -3px var(--fu),var(--s3) 0 -6px var(--k3),var(--s3) 0 -5px var(--fu)}
+html[data-theme="light"] .dock-bead.hat-up{--mi:#fff;--fu:rgba(20,60,70,.45);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.55),inset 0 -5px 10px rgba(0,0,0,.12),
+    var(--s1) 0 -2px var(--k1),var(--s1) 0 -1px var(--fu),var(--s2) 0 -4px var(--k2),var(--s2) 0 -3px var(--fu),var(--s3) 0 -6px var(--k3),var(--s3) 0 -5px var(--fu)}
+html.dock-links .dock-bead.hat-up{--s1:6px 0;--s2:12px 0;--s3:18px 0}
 @media (prefers-reduced-motion:reduce){
   .up.auf .up-hals,.up.auf .up-wasser,.up.zu .up-wasser,.up.zu .up-hals{animation:none}
   .up.auf .up-feld,.up-feld button{transition:opacity .15s linear!important;transform:none!important}
-  .dock-bead.hat-up::after{animation:none}}
+  }
 .tile.platz{cursor:default}
 .tile.platz .tile-bg{border-style:dashed;background:color-mix(in srgb,var(--glass) 55%,transparent);box-shadow:none}
 .tile.platz .shot{border:1px dashed var(--line);background:transparent;color:var(--text-3)}
@@ -1745,6 +1753,7 @@ dialog.bus-dlg.ia-dlg{max-width:min(780px,94vw)}
 .w-bsp button:hover{background:rgba(255,255,255,.5)}
 .w-bsp button.w-bsp-l{background:#1A1204;color:var(--amber,#F2B33D);border-color:transparent}
 /* Eigenes Band der Dashboards: neben dem senkrechten Dock, auf dem Handy über dem Dock (Review 18.12.2026) */
+html body .wbb{box-shadow:var(--shadow-lg)}
 html.dock-links body .wbb{left:134px;max-width:calc(100vw - 148px)}
 @media (max-width:760px){html body .wbb{bottom:calc(104px + env(safe-area-inset-bottom,0px));padding:4px 4px 4px 10px;gap:6px}html body .wbb b{display:none}}
 @keyframes wbbP{50%{opacity:.25}}
@@ -1818,7 +1827,10 @@ main{max-width:none}
 .pd{--uhr:clamp(250px,21vw,430px);--g:clamp(14px,1.4vw,24px);padding-top:calc(78px + env(safe-area-inset-top))}
 .pd-buehne{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:var(--g);align-items:start}
 .pd-seite{display:grid;gap:var(--g);align-content:start}
-.pd-karte{border:1px solid var(--glass-edge);border-radius:20px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:10px;--c:var(--amber)}
+/* Ruhende Kacheln sind deckend mit heller Oberkante; durchscheinendes Glas bleibt schwebenden Flächen */
+:root{--pd-flaeche:#121A25;--pd-kante:rgba(255,255,255,.14)}
+html[data-theme="light"]{--pd-flaeche:#FCFDFF;--pd-kante:#fff}
+.pd-karte{border:1px solid var(--glass-edge);border-radius:20px;background:var(--pd-flaeche);box-shadow:inset 0 1px 0 var(--pd-kante),var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:10px;--c:var(--amber)}
 .pd-kk{display:flex;align-items:center;gap:10px}
 .pd-ic{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;border:1px solid var(--glass-edge);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);cursor:pointer}
 .pd-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1839,13 +1851,15 @@ main{max-width:none}
 /* Meine Woche und Tagesring (seit 18.12.2026, Maik: Vorschläge A und B) */
 .pdo-wk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .pdo-tg{position:relative;border:1px solid var(--glass-edge);border-radius:10px;background:color-mix(in srgb,var(--text) 3%,transparent);overflow:hidden}
-.pdo-tg.heute{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 8%,transparent)}.pdo-tg.alt{opacity:.55}
-.pdo-n{font:600 11px var(--mono);color:var(--text-2);padding:4px 6px 0;height:20px;white-space:nowrap}.pdo-tg.heute .pdo-n{color:var(--teal)}
+.pdo-tg.heute{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 8%,transparent)}.pdo-tg.alt{filter:saturate(.45)}
+.pdo-n{font:600 11px var(--mono);color:var(--text-2);padding:4px 6px 0;height:20px;white-space:nowrap}.pdo-tg.heute .pdo-n{color:var(--teal-text,var(--teal))}
 .pdo-f{position:relative}
 /* 18.12.2026 (Review): Blöcke zeigten nur „SWE3 · …“ – jetzt ohne Präfix und mehrzeilig, so weit die Höhe reicht */
 .pdo-b{position:absolute;left:3px;right:3px;border-radius:4px;font-size:9.5px;line-height:1.15;padding:0 3px;overflow:hidden;white-space:normal;overflow-wrap:anywhere}
 .pdo-ol{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--text) 12%,transparent) 0 4px,color-mix(in srgb,var(--text) 6%,transparent) 4px 8px);color:var(--text-2)}
-.pdo-ol.vb{opacity:.6}
+.pdo-ol.vb{font-style:italic}
+/* Uhr: Zusatzangaben lesbar (hier statt im gemeinsamen Block WBZeit) */
+#s-produktiv .wbz-nr,#s-produktiv .wbz-zeit small{color:var(--text-2)}
 .pdo-w{border:1px solid var(--f);border-left-width:3px;background:color-mix(in srgb,var(--f) 18%,transparent);color:var(--text);cursor:pointer}
 .pdo-w:hover{background:color-mix(in srgb,var(--f) 30%,transparent)}
 .pdo-jetzt{position:absolute;left:0;right:0;height:2px;background:#E8646E;z-index:2}
@@ -1854,17 +1868,17 @@ main{max-width:none}
 .pdo-nx i{width:4px;align-self:stretch;border-radius:2px;background:var(--f)}
 .pdo-nx div{flex:1;min-width:0}.pdo-nx b{display:block;font-size:13px}.pdo-nx small{display:block;font-size:12px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pdo-nx button{border:0;border-radius:999px;background:var(--amber);color:#1b1200;font:inherit;font-weight:700;font-size:12.5px;padding:6px 12px;cursor:pointer;white-space:nowrap}
-.pdo-warn{margin:0;font-size:12px;color:var(--amber)}
+.pdo-warn{margin:0;font-size:12px;color:var(--amber-text,var(--amber))}
 .pdo-ring{position:absolute;pointer-events:none;overflow:visible;z-index:0}
 .pdo-ring path.w{pointer-events:stroke;cursor:pointer}.pdo-ring path.w:hover{stroke-width:13}
-.pdo-tagk{position:absolute;left:50%;transform:translateX(-50%);z-index:3;border:1px solid var(--glass-edge);background:var(--glass);color:var(--teal);border-radius:999px;font:inherit;font-size:12px;font-weight:600;padding:3px 10px;cursor:pointer;white-space:nowrap;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pdo-tagk{position:absolute;left:50%;transform:translateX(-50%);z-index:3;border:1px solid var(--glass-edge);background:var(--glass);color:var(--teal-text,var(--teal));border-radius:999px;font:inherit;font-size:12px;font-weight:600;padding:3px 10px;cursor:pointer;white-space:nowrap;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 /* Auslastung diese Woche und BC Planung (seit 11.12.2026, Entwurf von Maik freigegeben) */
 .pdw-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pdw-kpi > div{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--text) 4%,transparent)}
 .pdw-kpi b{display:block;font-weight:800;font-size:24px;line-height:1;font-variant-numeric:tabular-nums}
 .pdw-kpi b span{font-size:13px;color:var(--text-2)}
 .pdw-kpi small{font:500 11px var(--mono);color:var(--text-2)}
-.pdw-kpi .rot{background:color-mix(in srgb,#F07067 13%,transparent)}.pdw-kpi .rot b{color:#F07067}
+.pdw-kpi .rot{background:color-mix(in srgb,#F07067 13%,transparent)}.pdw-kpi .rot b{color:var(--rot-text,#F07067)}
 .pdw-kpi .luft{background:color-mix(in srgb,var(--info) 13%,transparent)}.pdw-kpi .luft b{color:var(--info)}
 .pdw-filter{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2)}.pdw-filter b{color:var(--text)}
 /* 18.12.2026 (Maik, Review): Namen waren bis auf „A…“ gekürzt – schmalere Tageszellen, Kurzname, kein „Ohne Abteilung“ */
@@ -1899,8 +1913,8 @@ button.pdw-z:hover,button.pdw-z[aria-expanded=true]{background:color-mix(in srgb
 .pdb-k{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pdb-k i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .pdb-k > b{font:700 13.5px var(--mono)}
-.pdb-t{font:600 11px var(--mono);padding:2px 8px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
-.pdb-d{margin-left:auto;font:500 11.5px var(--mono);color:var(--text-2)}.pdb-d b{color:var(--c)}
+.pdb-t{font:600 11px var(--mono);padding:2px 8px;border-radius:999px;color:var(--ct,var(--c));background:color-mix(in srgb,var(--c) 15%,transparent)}
+.pdb-d{margin-left:auto;font:500 11.5px var(--mono);color:var(--text-2)}.pdb-d b{color:var(--ct,var(--c))}
 .pdb .pd-spur{height:6px}.pdb .pd-spur i{background:var(--c)}
 .pdb-i{display:flex;gap:12px;flex-wrap:wrap;font:500 11px var(--mono);color:var(--text-2)}.pdb-i em{font-style:normal;color:var(--text)}
 .pdb-fc{padding:0 12px 10px;display:grid;gap:6px}
@@ -1996,6 +2010,17 @@ button.pdw-z:hover,button.pdw-z[aria-expanded=true]{background:color-mix(in srgb
   .dock-name{display:none}}
 @media (max-width:1599px){.pd-kgt em,.pd-kgt small{display:none}.pd-kgo{width:48px;height:48px}.pd-kgo::after{-webkit-mask:radial-gradient(circle,transparent 25px,#000 26px);mask:radial-gradient(circle,transparent 25px,#000 26px)}.pd-kgt b{font-size:13px}}
 .pd-werk .wbz-fest{--r:clamp(100px,7.6vw,150px)}
+/* 23.12.2026: Bei schmaler Mitte überlagerten sich Texte. Überschriften am Bogen brechen um und wachsen nach oben,
+   die Knöpfe rücken vom untersten Issue ab, Kerngedanken stehen unter ihrer Kugel statt daneben. */
+@media (min-width:721px){
+  #s-produktiv .wbz-bogen .wbz-bt{top:auto;bottom:calc(100% - 8px);max-width:calc(100% - 8px);white-space:normal;letter-spacing:.1em}
+  #s-produktiv .wbz-bogen.r .wbz-bt{left:8px}#s-produktiv .wbz-bogen.l .wbz-bt{right:8px;text-align:right}
+  #s-produktiv .wbz-nr{white-space:nowrap}
+  #s-produktiv .wbz-unten{margin-top:26px}}
+@media (min-width:601px) and (max-width:1599px){
+  .pd-kg.l,.pd-kg.r{justify-content:center;text-align:center}
+  .pd-kg .pd-kgb,.pd-kg.l .pd-kgb{flex-direction:column;gap:8px;padding:4px 0}
+  .pd-kgt b{font-size:12.5px}}
 @media (max-width:1599px){.pd-buehne{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}}
 .pd-feld .fa-orb.pd-uhr{width:var(--uhr);cursor:default}
 .pd-uhr .fa-orb-in{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 14%;max-width:100%}
@@ -2151,7 +2176,7 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
 .pd-apt small{font:600 9px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pd-apt b{font-size:12.5px;font-weight:700;line-height:1.2;overflow-wrap:break-word;hyphens:auto}
 .pd-ia{align-self:flex-start;margin-top:3px;font:700 10px/1 var(--mono);font-style:normal;padding:3px 6px;border-radius:6px;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text-2)}
-.pd-ia.pd-ia-offen{background:#E8697D;color:#fff}.pd-ia.pd-ia-teil{background:var(--amber);color:#1a1206}.pd-ia.pd-ia-ok{background:#2FB27A;color:#fff}
+.pd-ia.pd-ia-offen{background:#E8697D;color:#1a0609}.pd-ia.pd-ia-teil{background:var(--amber);color:#1a1206}.pd-ia.pd-ia-ok{background:#2FB27A;color:#fff}
 .pd-rt{position:relative;flex:none;width:24px;height:24px;display:grid;place-items:center}
 .pd-rt i{position:absolute;inset:3px;transform:rotate(45deg);border:1.5px solid var(--text-3);border-radius:4px;background:var(--glass-2)}
 .pd-rt b{position:relative;font:700 8.5px var(--mono);color:var(--text-2)}
@@ -2167,9 +2192,9 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
 .pd-cq{max-width:280px;box-shadow:var(--shadow)}
 .pd-sx{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;margin-top:2px;font:600 9.5px/1 var(--mono);letter-spacing:.04em;color:var(--text-3)}
 .pd-sx::before{content:"";width:8px;height:8px;border-radius:50%;box-sizing:border-box;border:1.5px solid currentColor;flex:none}
-.pd-sx.s-started{color:var(--amber)}.pd-sx.s-started::before{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
-.pd-sx.s-closed{color:#2FB27A}.pd-sx.s-closed::before{background:currentColor}
-.pd-sx.s-blocked{color:#F07067}.pd-sx.s-blocked::before{background:currentColor;border-radius:2px}
+.pd-sx.s-started{color:var(--amber-text,var(--amber))}.pd-sx.s-started::before{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.pd-sx.s-closed{color:var(--teal-text,#2FB27A)}.pd-sx.s-closed::before{background:currentColor}
+.pd-sx.s-blocked{color:var(--rot-text,#F07067)}.pd-sx.s-blocked::before{background:currentColor;border-radius:2px}
 .pd-ap.s-started{background:color-mix(in srgb,var(--amber) 9%,var(--glass-2))}
 .pd-ap.s-closed{background:color-mix(in srgb,#2FB27A 10%,var(--glass-2))}
 .pd-ap.s-closed .pd-apt b{color:var(--text-2)}
@@ -2214,7 +2239,7 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
 .pd-avk{display:flex;align-items:center;gap:7px;border:1px solid var(--glass-edge);background:var(--glass-2);border-radius:999px;padding:4px 12px 4px 4px;font-size:13px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;min-height:44px}
 .pd-avk small{display:block;font:500 10.5px var(--mono);color:var(--text-3);line-height:1.1}
 .pd-avk.an{border-color:var(--teal);box-shadow:0 0 0 2px color-mix(in srgb,var(--teal) 40%,transparent)}
-.pd-avk.voll small{color:#F07067}
+.pd-avk.voll small{color:var(--rot-text,#F07067)}
 .pd-geist{position:fixed;z-index:2147483001;pointer-events:none;transform:translate(-50%,-50%) scale(1.15);opacity:.92}
 .pd-ok{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--void);padding:10px 16px;border-radius:12px;font-size:14px;z-index:2147483001;pointer-events:none}
 .pd-alle{position:absolute;z-index:7;left:50%;top:calc(84px + var(--uhr) + 20px);transform:translateX(-50%);width:min(380px,92vw);max-height:320px;overflow:auto;padding:8px;border-radius:16px;background:var(--glass-2);border:1px solid var(--glass-edge);box-shadow:var(--shadow-lg,var(--shadow))}
@@ -4243,6 +4268,8 @@ function pdWochenDaten(d){
 }
 const pdSum = a => (a || []).reduce((s, x) => s + (+x || 0), 0);
 const pdStufe = q => q > 1.15 ? 4 : q > 1 ? 3 : q >= .7 ? 2 : 1;
+/* Signalfarbe als Schrift: in Hell ein dunklerer Ton derselben Farbe, damit der Kontrast reicht (4,5 : 1) */
+const pdSchrift = f => ({ '#F07067':'var(--rot-text,#F07067)', 'var(--amber)':'var(--amber-text,var(--amber))', 'var(--teal)':'var(--teal-text,var(--teal))', '#5BD39A':'var(--teal-text,#5BD39A)' })[f] || f;
 const pdStufeFarbe = q => ['', 'var(--info)', 'var(--teal)', 'var(--amber)', '#F07067'][pdStufe(q)];
 function pdZellen(plan, kap, abw, heuteI){
   return plan.map((h, i) => { const k = +kap[i] || 0, he = i === heuteI ? ' heute' : '';
@@ -4264,7 +4291,7 @@ function pdAuslastung(d){
   const kapA = leute.reduce((s, l) => s + pdSum(l.kap), 0), planA = leute.reduce((s, l) => s + pdSum(l.plan), 0);
   const ueber = leute.filter(l => pdSum(l.plan) > pdSum(l.kap) + .05).length, luft = leute.filter(l => pdSum(l.kap) && pdSum(l.plan) / pdSum(l.kap) < .7).length;
   const summe = (plan, kap) => { const q = kap ? plan / kap : (plan ? 2 : 0), f = pdStufeFarbe(q);
-    return `<span class="pdw-s"><b style="color:${f}">${Math.round(q * 100)} %</b><span class="pd-spur"><i style="width:${Math.min(100, q * 100).toFixed(0)}%;background:${f}"></i></span><small>${nf1.format(Math.round(plan))} / ${nf1.format(Math.round(kap))} h</small></span>`; };
+    return `<span class="pdw-s"><b style="color:${pdSchrift(f)}">${Math.round(q * 100)} %</b><span class="pd-spur"><i style="width:${Math.min(100, q * 100).toFixed(0)}%;background:${f}"></i></span><small>${nf1.format(Math.round(plan))} / ${nf1.format(Math.round(kap))} h</small></span>`; };
   let zeilen;
   if (PD.kap === 'team') {
     const teams = [...new Set(W.leute.map(l => l.team || 'Ohne Team'))].sort((a, b) => a.localeCompare(b, 'de'));
@@ -4310,7 +4337,7 @@ function pdBcPlanung(){
     const hin = b.ampel === 'red' && eng[b.name] ? `Engpass: ${eng[b.name].n} ${eng[b.name].q} %` : b.wocheEnde ? `${b.wocheEnde} Workitem${b.wocheEnde > 1 ? 's' : ''} enden diese Woche` : '';
     const fc = (b.fcListe || []).map(f => { const a = (+f.offen || 0) + (+f.zu || 0), fq = a ? (+f.zu || 0) / a : 0;
       return `<div class="pdb-f"><span title="${esc(f.name)}">${esc(f.name)}</span><span class="pd-spur"><i style="width:${(fq * 100).toFixed(0)}%"></i></span><span>${f.zu || 0} von ${a}${f.offen ? ' · ' + nf1.format(f.rest || 0) + ' h' : ' · fertig'}</span></div>`; }).join('');
-    return `<div class="pdb${offen ? ' auf' : ''}" style="--c:${c}"><button type="button" data-pd-bc="${esc(b.name)}" aria-expanded="${offen}">
+    return `<div class="pdb${offen ? ' auf' : ''}" style="--c:${c};--ct:${pdSchrift(c)}"><button type="button" data-pd-bc="${esc(b.name)}" aria-expanded="${offen}">
       <span class="pdb-k"><i aria-hidden="true"></i><b>${esc(b.name)}</b><span class="pdb-t">${tag}</span><span class="pdb-d">Ziel ${dm(b.ziel)} · Prognose <b>${dm(b.prognose)}</b></span></span>
       <span class="pd-spur"><i style="width:${(q * 100).toFixed(0)}%"></i></span>
       <span class="pdb-i"><span>${b.geschlossen || 0} von ${alle} Workitems erledigt</span><span>${b.fcs || 0} FCs</span>${hin ? `<em>${esc(hin)}</em>` : ''}</span></button>`
@@ -9018,7 +9045,7 @@ html[data-theme="light"] .ab-satz{background:rgba(255,255,255,.96)}
 .ap-frei-k button{border:1px solid var(--line,rgba(255,255,255,.14));background:transparent;color:var(--text);border-radius:10px;padding:5px 12px;font:600 13px var(--display);cursor:pointer}
 .ap-frei-k button.ja{background:#5BD39A;border-color:#5BD39A;color:#062317}
 html[data-theme="light"] .ap-frei{background:rgba(255,255,255,.97)}
-html[data-theme="light"] .ap-frei b{color:#2E9E68}
+html[data-theme="light"] .ap-frei b{color:var(--teal-text,#0F6E5E)}
 .pd-w2.frei{box-shadow:inset 0 0 0 1.5px #5BD39A;position:relative}
 .pd-w2.frei::after{content:"frei";position:absolute;top:-7px;right:6px;font:700 9.5px/1.4 var(--display);background:#5BD39A;color:#062317;border-radius:20px;padding:0 6px}
 .pd-st.frei{border-color:color-mix(in srgb,#5BD39A 70%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,#5BD39A 18%,transparent)}
