@@ -2349,6 +2349,61 @@ svg.pd-linien{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overf
 .ea-mit li{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--text-2);line-height:1.4}
 .ea-mit .ea-wz{margin:0}
 .ea-fuss{margin:14px 2px 0;font-size:12.5px;color:var(--text-3)}
+/* Tour durch die Werkzeuge (seit 23.12.2026, Maik) – Inhalt EA_TOUR, Ablauf eaTour() */
+.et{position:relative;border:1px solid var(--pd-kante,var(--glass-edge));border-radius:22px;background:var(--pd-flaeche,var(--glass-2));box-shadow:var(--shadow);padding:18px clamp(14px,1.6vw,26px) 22px}
+.et button{font:inherit;color:inherit;cursor:pointer}
+.et button:focus-visible,.et input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.et-weg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin-bottom:16px}
+.et-weg button{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:44px;border:0;background:none;padding:0 2px;font-size:12px;line-height:1.2;color:var(--text-2);text-align:center}
+.et-weg i{position:relative;z-index:1;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--void);border:2px solid var(--line);color:var(--text-2);transition:border-color .4s,background-color .4s,color .4s,box-shadow .4s}
+.et-weg svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+.et-weg button+button::before{content:"";position:absolute;top:20px;right:50%;width:100%;height:2px;background:var(--line)}
+.et-weg .war i{border-color:var(--teal);color:var(--teal)}.et-weg .war::before{background:var(--teal)!important}
+.et-weg .an{color:var(--text);font-weight:700}
+.et-weg .an i{border-color:var(--amber);color:var(--text);box-shadow:0 0 0 5px color-mix(in srgb,var(--amber) 24%,transparent),0 0 20px 3px color-mix(in srgb,var(--amber) 40%,transparent)}
+.et-weg small{font-size:11px;font-weight:500;color:var(--text-3)}
+.et-buehne{display:grid;grid-template:"bild suche" auto "bild tafel" 1fr/minmax(0,1.75fr) minmax(300px,1fr);gap:12px clamp(16px,2vw,30px);align-items:start}
+.et-links{grid-area:bild;min-width:0}
+.et-bild{position:relative;overflow:hidden;aspect-ratio:1425/900;border-radius:14px;background:var(--void);border:1px solid var(--line)}
+.et-welt{position:absolute;left:0;top:0;width:1425px;height:900px;transform-origin:0 0}
+.et-welt.faehrt{transition:transform .9s var(--kurve)}
+.et-welt img{position:absolute;inset:0;width:1425px;height:900px;display:block}
+.et-ring{position:absolute;border-radius:16px;opacity:0;box-shadow:0 0 0 3px #E0A21F,0 0 24px 3px rgba(242,179,61,.6),0 0 0 2000px rgba(10,18,30,.34);transition:opacity .4s}
+.et-ring.an{opacity:1}.et-ring.rund{border-radius:50%}
+.et-licht{position:absolute;left:0;top:0;width:0;height:0;opacity:0;transition:opacity .4s}
+.et-licht.an{opacity:1}
+.et-licht i{position:absolute;inset:-38px;border-radius:50%;background:radial-gradient(circle,#fffdf4 0 12%,#ffd97a 21%,rgba(242,179,61,.5) 38%,rgba(99,217,196,.18) 56%,transparent 70%)}
+.et-fehlt{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:var(--text-2);font-size:14px}
+.et-tafel{grid-area:tafel;display:flex;flex-direction:column;gap:12px}
+.et-suche{grid-area:suche;width:100%;min-height:42px;border:1px solid var(--line);border-radius:999px;background:var(--void);color:var(--text);font:inherit;font-size:16px;padding:8px 16px}
+.et-suche::placeholder{color:var(--text-3)}
+.et-kopf .zu{min-height:44px;margin-left:-4px;padding:4px;border:0;background:none;text-decoration:underline;font-size:14px}
+.et-kopf small{font-size:13px;font-weight:600;color:var(--teal-text,var(--teal))}
+.et-kopf h2{margin:1px 0 3px;font-size:clamp(21px,1.9vw,28px);line-height:1.15;font-weight:700}
+.et-kopf p{margin:0;font-size:15px;line-height:1.4;color:var(--text-2)}
+.et-liste{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.et-liste:empty{display:none}
+.et-liste li{border-bottom:1px solid var(--line)}
+.et-liste button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:7px 4px;border:0;background:none;text-align:left;font-size:15px;line-height:1.3}
+.et-liste button::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--line-hi)}
+.et-liste button>span{flex:1}
+.et-liste em{flex:none;font-style:normal;font-size:11.5px;color:var(--amber-text,var(--amber));border:1px solid color-mix(in srgb,var(--amber) 50%,transparent);border-radius:99px;padding:1px 8px}
+.et-liste .an>button{font-weight:700}.et-liste .an>button::before{background:var(--amber);box-shadow:0 0 0 4px color-mix(in srgb,var(--amber) 26%,transparent)}
+.et-liste p{margin:0;padding:0 4px 12px 22px;font-size:15.5px;line-height:1.5;color:var(--text-2)}
+.et-liste small{display:block;font-size:12.5px;font-weight:400;color:var(--text-3)}
+.et-fuss{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.et-fuss button{min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--void);padding:8px 16px;font-size:14.5px}
+.et-fuss .rund{width:44px;padding:0;display:grid;place-items:center}.et-fuss .rund svg{width:18px;height:18px}
+.et-fuss .haupt{position:relative;isolation:isolate;overflow:hidden;background:var(--text);border-color:var(--text);color:var(--void);font-weight:700}
+.et-fuss .vor{margin-left:auto}
+.et-fuss .haupt::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--teal);opacity:.55;transform-origin:0 50%;scale:var(--weit,0) 1}
+.et [hidden]{display:none!important}
+.ea-zwischen{margin:clamp(30px,4vw,54px) 0 18px}
+.ea-zwischen h2{margin:0;font-size:clamp(20px,1.8vw,26px)}.ea-zwischen p{margin:4px 0 0;font-size:15px;color:var(--text-2)}
+@media (max-width:1100px){.et-weg button{font-size:0;gap:0}.et-weg small{display:none}}
+@media (max-width:820px){.et{padding:14px}.et-buehne{grid-template:"suche" "bild" "tafel"/minmax(0,1fr)}.et.sucht .et-links{display:none}.et-bild{aspect-ratio:4/3}
+  .et-weg{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 0}.et-weg button+button::before{display:none}}
+@media (prefers-reduced-motion:reduce){.et *{transition:none!important}}
 @media (max-width:1180px){
   .ea-kette{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ea-ph{margin-top:0}.ea-ph:last-child{grid-column:1 / -1}
@@ -2712,7 +2767,7 @@ function WBWeich(o){
   WBWeich.halt = () => { mo.disconnect(); lauf = null; platz(); };   /* eigene große Bewegung beginnt, z. B. der Reiterwechsel */
 }
 /* ═══ WBWeich-Ende ═══ */
-WBWeich({ ansichten:'[data-bereich]', aus:'.dock,.dock-namen,.up,.up-schleier,.wipe,.frame,.scrim,.bar,.pd-geist,.bgr,.ab-satz,.ap-frei,.lw-dreh' });
+WBWeich({ ansichten:'[data-bereich]', aus:'.et,.dock,.dock-namen,.up,.up-schleier,.wipe,.frame,.scrim,.bar,.pd-geist,.bgr,.ab-satz,.ap-frei,.lw-dreh' });
 </script>
 <script>
 /* ═══ APBeispiel: Beispieldaten im Arbeitsplatz (seit 15.12.2026, Maik) ═══
@@ -6990,6 +7045,161 @@ const EA_MIT = [
   { wz:'ideahub', txt:'Ideen unterwegs festhalten; die Ideensonne im Dashboard nimmt sie an.' },
   { wz:'suche', txt:'Eine ID, FC, ein Signal oder Testfall in allen Werkzeugen auf einmal.' }
 ];
+/* Seit 23.12.2026 (Maik): Dokumentation mit geführter Tour. Je Werkzeug die Funktionen, auch die leicht zu
+   übersehenden (tipp): was sie bringen und wie man sie nutzt. `bild` = tour/<bild>-hell.webp und -dunkel.webp
+   (ganzer Arbeitsplatz, 1425 × 900), `r` = gezeigte Stelle darin [x, y, Breite, Höhe]. Der erste Punkt eines
+   Werkzeugs gehört zur kurzen Tour. Reihenfolge wie die Schritte 1–11. Ändert sich eine Ansicht: Bild neu
+   aufnehmen, Stelle und Text hier anpassen. */
+const EA_TOUR = [
+  { wz:'dashboard', kurz:'Start', schritt:'Auftragseingang', name:'Dashboard',
+    frage:'Woran arbeite ich, und was ist der nächste Schritt?', punkte:[
+      { bild:'dashboard', titel:'Issue auf die Uhr legen', r:[590,291,311,311], rund:true,
+        text:'Tippe rechts im Bogen auf ein Issue und dann auf „Starten“. Alle Werkzeuge folgen diesem Issue. Beim Stoppen wählst du, worauf die Zeit gebucht wird.' },
+      { bild:'ablauf', titel:'Arbeit per Ziehen verteilen', r:[127,84,1237,75], tipp:true,
+        text:'Ziehe einen Avatar auf einen Schritt oder eine Review-Raute. Der KapazitätenPlaner legt daraus das Workitem an. Auf dem iPad geht auch: Avatar antippen, dann das Ziel.' },
+      { bild:'ablauf', titel:'Sehen, was starten kann', r:[611,797,122,40],
+        text:'Sind alle Vorgänger closed, trägt das Workitem „frei“. Das Licht sagt es dir und bietet „Auf die Uhr“ an.' },
+      { bild:'impact', titel:'Impact-Analyse abhaken', r:[336,187,754,240], tipp:true,
+        text:'Tippe im Ablauf auf „Impact-Analyse“. Sieben Punkte gehören vor SWE.1 geklärt, „Als Datei sichern“ legt das Ergebnis ab.' },
+      { bild:'dashboard', titel:'Die Woche planen', r:[1000,72,421,328],
+        text:'„Woche planen“ füllt die Lücken zwischen deinen Terminen mit offenen Workitems. Hier siehst du, was laut Plan gerade dran ist.' },
+      { bild:'plandaten', titel:'Planungsdatei und Sicherung', r:[1045,60,312,639], tipp:true,
+        text:'Lade oben den ClearQuest-Export. Der Pfeil daneben öffnet Sicherung, Urlaube, Feiertage und Planungsstand.' },
+      { bild:'dock', titel:'Ansichten eines Werkzeugs', r:[121,131,222,571], tipp:true,
+        text:'Schichten unter der Dock-Kugel heißen: Hier gibt es mehr Ansichten. Kugel antippen oder mit der Maus kurz darauf zeigen.' },
+      { bild:'schnellnotiz', titel:'Notiz und Zeit von überall', r:[518,224,862,454], tipp:true,
+        text:'Der Stift am rechten Rand öffnet die Schnellnotiz (Alt+M), die Uhr darunter die Zeitbuchung (Alt+Z). Beides geht in jedem Werkzeug.' },
+      { bild:'einstellungen', titel:'Dock nach deinem Geschmack', r:[1079,307,262,555], tipp:true,
+        text:'Unter dem Zahnrad ziehst du die Symbole in deine Reihenfolge und wählst Farben. „Namen“ am Dock blendet die Beschriftung ein.' }] },
+  { wz:'kapazitaetenplaner', kurz:'1 · 2', schritt:'Schritt 1 und 2', name:'Kapazitäten­Planer',
+    frage:'Wer macht welchen Schritt, bis wann, und passt das in die Woche?', punkte:[
+      { bild:'planer-auslastung', titel:'Auslastung lesen', r:[113,208,1262,166],
+        text:'Rot heißt über 100 % verplant. Klappe eine Person auf, um BC, FC, Issue und Workitem zu sehen, und verschiebe Workitems durch Ziehen.' },
+      { bild:'planer-heute', titel:'Der Tag auf einen Blick', r:[141,511,1201,318],
+        text:'Die Ansicht „Dashboard“ zeigt, was überfällig ist und was starten kann. „Auf die Uhr“ startet die Zeit sofort.' },
+      { bild:'planer-umplanung', titel:'Erkennen, was umgeplant werden muss', r:[744,313,305,305],
+        text:'Die Umplanungsanalyse sortiert Workitems in OK, Puffer, Umplanen und Überfällig und nennt den Grund.' },
+      { bild:'planer-workitem', titel:'Umplanungs-Vorschlag übernehmen', r:[274,558,466,75], tipp:true,
+        text:'Öffne ein Workitem. Der Planer rechnet einen passenden Zeitraum aus, „Vorschlag übernehmen“ setzt ihn ein.' },
+      { bild:'planer-workitem', titel:'Freie Kapazität beim Zuweisen', r:[274,257,466,80], tipp:true,
+        text:'Die Liste „Assignee“ zeigt, wie viele Stunden im Zeitraum frei sind, bevor du jemanden einträgst.' },
+      { bild:'planer-bc', titel:'Termin-Radar je BC', r:[108,172,1275,54],
+        text:'Ziel gegen Prognose mit Ampel. „nur rot“ zeigt allein die BCs in Verzug, die Spalte „Engpass“ nennt die Ursache.' },
+      { bild:'planer-flow', titel:'Issue als Kanban', r:[108,395,1267,233], tipp:true,
+        text:'Klappe im Flow ein Issue auf und wechsle auf „Kanban“. Ziehen ändert den Status nur im Planer, nicht in ClearQuest.' },
+      { bild:'planer-konsistenz', titel:'Widersprüche in den Daten finden', r:[108,172,1112,724], tipp:true,
+        text:'Der Konsistenz-Check meldet zum Beispiel fehlende BC oder FC und unstimmige Termine. „Export XLSX“ gibt die Liste weiter.' },
+      { bild:'planer-team', titel:'Stunden und Abwesenheiten', r:[132,277,406,290],
+        text:'Unter „Mitarbeiter“ stellst du Wochenstunden ein und trägst mit „+ Neu“ Urlaub ein. Zum Löschen hältst du den Knopf 1 s gedrückt.' },
+      { bild:'planer-auslastung', titel:'Vom eigenen Plan zum Team', r:[577,86,120,39], tipp:true,
+        text:'„Nur meine“ zeigt allein deine Daten. Ein Klick darauf fragt nach dem Code für die erweiterte Ansicht mit dem ganzen Team.' }] },
+  { wz:'anforderungsbuch', kurz:'3 · 5', schritt:'Schritt 3 und 5', name:'Anforderungs­buch',
+    frage:'Was genau ist gefordert, und was hat sich geändert?', punkte:[
+      { bild:'anf-auftrag', titel:'L1 klar formulieren', r:[142,471,1208,126],
+        text:'Unter „Aufträge“ steht der Freitext des Issues. „Formulieren“ macht daraus eine klare L1, die Grundlage für alles Weitere.' },
+      { bild:'anf-auftrag', titel:'Passende L2 finden lassen', r:[164,591,1186,269], tipp:true,
+        text:'Das Anforderungsbuch schlägt betroffene L2 vor. „Betroffen + Kette“ nimmt die verlinkten L3 und L4 gleich mit.' },
+      { bild:'anf-vergleich', titel:'Zwei Stände vergleichen', r:[142,314,1208,42],
+        text:'Neu, geändert und gelöscht stehen Wort für Wort markiert. „Änderungsliste (CSV)“ gibt das Ergebnis weiter.' },
+      { bild:'anf-pruefung', titel:'Schwache Anforderungen finden', r:[142,481,1208,83], tipp:true,
+        text:'Die Prüfung markiert weiche Wörter, Platzhalter und fehlende Verbindlichkeit. Unten passt du die Liste der weichen Wörter an.' },
+      { bild:'anf-staende', titel:'Stand einlesen', r:[142,510,1208,101],
+        text:'Ziehe den DOORS-Export als ReqIF, Excel oder CSV hierher. Jede Datei wird ein eigener Stand.' },
+      { bild:'anf-auftrag', titel:'Zurück nach DOORS', r:[1125,271,224,40], tipp:true,
+        text:'„Anforderungen des Auftrags (CSV)“ schreibt die Kette des Issues in eine Datei für DOORS.' }] },
+  { wz:'schaltplan', kurz:'4 · 6', schritt:'Schritt 4 und 6', name:'Schaltplan',
+    frage:'Was hängt an der Änderung?', punkte:[
+      { bild:'sp-graph', titel:'FC-Graph erkunden', r:[202,302,1088,458],
+        text:'Der Graph zeigt, welche FCs sich aufrufen und welche Signale fließen. Doppeltippen klappt einen Cluster auf oder zu.' },
+      { bild:'sp-graph', titel:'Auf eine Stelle fokussieren', r:[219,213,1054,70],
+        text:'Gib eine FC, einen Cluster oder eine Message ein. Rechts daneben wählst du, wie Cluster gebildet werden.' },
+      { bild:'sp-wirkkette', titel:'Wirkkette verfolgen', r:[202,78,1088,818], tipp:true,
+        text:'Ansicht „Schnittstellen“, Kachel „Wirkkette“: Wähle eine Größe und verfolge sie rückwärts oder vorwärts. Doppeltippen macht eine andere zum Start.' },
+      { bild:'sp-schnittstellen', titel:'Signale zu Interfaces gruppieren', r:[200,516,1092,264], tipp:true,
+        text:'Ziehe Grenzsignale zusammen und benenne die Gruppe. Das Anforderungsbuch arbeitet mit denselben Interfaces.' },
+      { bild:'sp-anforderungen', titel:'Anforderungen am Bild sehen', r:[219,373,333,56], tipp:true,
+        text:'Die Ansicht „Anforderungen“ wechselt zwischen System (L2), Cluster (L3) und Funktion (L4) und hebt die Kette deines Issues hervor.' },
+      { bild:'sp-ketten', titel:'Aufrufketten je Prozess', r:[233,185,1026,129],
+        text:'Unter „Aufrufketten“ siehst du, was ein Prozess aufruft und welche Größen er liest und schreibt.' }] },
+  { wz:'funktionsentwurf', kurz:'7', schritt:'Schritt 7', name:'Funktions­entwurf',
+    frage:'Wie ändere ich die Funktion, ohne etwas anderes zu brechen?', punkte:[
+      { bild:'fe-bild', titel:'Änderung als Blockschaltbild', r:[434,482,892,249],
+        text:'Grün ist neu, Gelb ist geändert. Mit „Original“ und „Beide“ vergleichst du die Stände.' },
+      { bild:'fe-bild', titel:'L4 an der Funktion prüfen', r:[433,322,900,91], tipp:true,
+        text:'Über der Funktion steht ihre L4. Rot markiert ist ein Signal, das die L4 nennt, das im Code aber fehlt.' },
+      { bild:'fe-code', titel:'Direkt im Code ändern', r:[912,436,424,300], tipp:true,
+        text:'Im Reiter „Code“ ist die rechte Seite bearbeitbar. Der Unterschied steht darunter.' },
+      { bild:'fe-pavast', titel:'PaVaSt abgleichen', r:[433,524,900,168], tipp:true,
+        text:'Der Reiter „PaVaSt“ vergleicht Code und Datenbeschreibung. „ergänzen“ trägt eine fehlende Größe nach.' },
+      { bild:'fe-bild', titel:'Ergebnis mitnehmen', r:[874,132,476,46],
+        text:'„Geänderte Dateien“ und „Patch“ geben die Änderung aus, zum Beispiel für das Review.' }] },
+  { wz:'codecompare', kurz:'Review', schritt:'Review zu Schritt 7', name:'CodeCompare',
+    frage:'Bleibt die Funktion gleich, wo sie gleich bleiben soll?', punkte:[
+      { bild:'cc-ergebnis', titel:'Funktionsneutral oder nicht', r:[433,237,422,84],
+        text:'Nach „Vergleich starten“ steht das Ergebnis oben. Verglichen wird der Code, der nach den Konstanten übrig bleibt.' },
+      { bild:'cc-laden', titel:'Zwei Stände laden', r:[411,221,938,559],
+        text:'Wähle Original und Änderung als Datei oder füge den Code direkt ein.' },
+      { bild:'cc-konstanten', titel:'Systemkonstanten festlegen', r:[536,434,688,85],
+        text:'Schalte Konstanten an oder aus und prüfe so jede Variante für sich.' },
+      { bild:'cc-ergebnis', titel:'Lücken zur Anforderung sehen', r:[433,321,894,109], tipp:true,
+        text:'CodeCompare meldet L4 ohne Änderung und L4 ohne Funktion. Die Fahne macht daraus eine Notiz oder ein Workitem.' }] },
+  { wz:'testcasemanager', kurz:'9 – 11', schritt:'Schritt 9 bis 11', name:'Testcase­Manager',
+    frage:'Ist jede Anforderung durch einen Test abgedeckt?', punkte:[
+      { bild:'tcm-system', titel:'Die Zielscheibe lesen', r:[626,186,100,100], rund:true,
+        text:'Innen Komponente, Mitte Cluster, außen System. Rot heißt: Auf dieser Ebene fehlt noch ein Test.' },
+      { bild:'tcm-system', titel:'Vom Issue aus schauen', r:[130,180,482,112], tipp:true,
+        text:'Die Auswahl folgt deinem aktiven Issue. Mit den Pfeilen springst du zum nächsten geänderten Requirement.' },
+      { bild:'tcm-komponente', titel:'Testplan in Reihenfolge', r:[996,491,348,373],
+        text:'Die Ansicht „Komponente“ nennt, was zuerst dran ist: Komponententest, Weakspottest, Clustertest, Systemtest.' },
+      { bild:'tcm-auftrag', titel:'Testfall aus der Anforderung', r:[130,198,1231,623], tipp:true,
+        text:'In der Ansicht „Matrix“ legst du mit „+ Testfall“ einen Test an. Er ist aus Anforderung und Datenblatt vorbelegt.' }] },
+  { wz:'auswertung', kurz:'Abschluss', schritt:'Abschluss', name:'Auswertung',
+    frage:'Was hat es gekostet, und wie lange hat es gedauert?', punkte:[
+      { bild:'ausw-issues', titel:'Drei Dateien genügen', r:[134,272,1208,129],
+        text:'Ziehe Issues, Workitems und Buchungen als Excel hinein. Die Auswertung entsteht im Browser, nichts verlässt das Gerät.' },
+      { bild:'ausw-laufzeit', titel:'Durchlaufzeiten vergleichen', r:[134,327,1208,338],
+        text:'Median, Durchschnitt und Spanne je Präfix zeigen, welche Art von Arbeit lange liegt.' },
+      { bild:'ausw-issues', titel:'Schnell filtern', r:[1104,80,97,48], tipp:true,
+        text:'„Filter“ oder die Taste F blendet die Filter ein. „Ansichten“ daneben wählt, welche Berichte zu sehen sind.' },
+      { bild:'ausw-workitems', titel:'Tabelle nach Excel kopieren', r:[134,377,602,374], tipp:true,
+        text:'„Kopieren“ an jedem Bericht legt die Zahlen als Tabelle in die Zwischenablage.' },
+      { bild:'ausw-pruefung', titel:'Den Zahlen trauen können', r:[134,377,1208,519], tipp:true,
+        text:'Die Ansicht „Prüfung“ zeigt fehlende und unstimmige Daten, zum Beispiel Buchungen ohne Issue.' }] },
+  { wz:'zeiterfassung', kurz:'Immer', schritt:'Läuft immer mit', name:'Zeit­erfassung',
+    frage:'Worauf ist meine Zeit gegangen?', punkte:[
+      { bild:'zeit-uhr', titel:'In zwei Klicks buchen', r:[550,776,392,120],
+        text:'Tippe auf „Anruf“, „Teams“ oder „Mail“ und dann auf 5, 15 oder 30 Minuten.' },
+      { bild:'zeit-suche', titel:'Workitem suchen und starten', r:[470,285,550,385], tipp:true,
+        text:'Strg+K öffnet die Suche. Enter startet die Zeit auf dem Treffer. Alt+N öffnet das Nachbuchen.' },
+      { bild:'zeit-outlook', titel:'Termine aus Outlook buchen', r:[270,326,952,304], tipp:true,
+        text:'„Outlook“ liest deine Termine und schlägt je Termin ein Ziel vor. Gebucht wird erst, wenn du bestätigst.' },
+      { bild:'zeit-einplanen', titel:'Fokuszeit einplanen', r:[129,111,1235,730], tipp:true,
+        text:'Unter „Einplanen (Plan)“ füllt das Werkzeug freie Zeit mit offenen Workitems. Blöcke lassen sich verschieben und als ICS speichern.' },
+      { bild:'zeit-monat', titel:'Soll und Ist im Monat', r:[202,507,1088,380],
+        text:'Unter „Auswertung“ steht, wie weit du vom Soll entfernt bist. Abwesenheiten kommen aus dem KapazitätenPlaner.' }] },
+  { wz:'notizbuch', kurz:'Immer', schritt:'Läuft immer mit', name:'Notizbuch',
+    frage:'Was wurde entschieden, und was ist noch offen?', punkte:[
+      { bild:'notiz-kreis', titel:'Im Kreis notieren', r:[164,374,1148,362], tipp:true,
+        text:'Schreib in den Kreis, das Mausrad wechselt links die Art und rechts das Issue. Strg+Enter speichert.' },
+      { bild:'notiz-bahnen', titel:'Offene Fragen abhaken', r:[164,213,284,223],
+        text:'Fragen und To-dos bleiben stehen, bis du sie mit dem Haken erledigst.' },
+      { bild:'notiz-bahnen', titel:'Drei Ansichten', r:[164,480,223,50],
+        text:'„Bahnen“ zeigt je Issue die Zeitfolge, „Haufen“ und „Tafeln“ ordnen nach Thema.' }] },
+  { wz:'ideahub', kurz:'Immer', schritt:'Läuft immer mit', name:'IdeaHub',
+    frage:'Welche Ideen gibt es, und wie weit sind sie?', punkte:[
+      { bild:'idea-karte', titel:'Ideen auf der Karte', r:[643,424,204,204], rund:true,
+        text:'Um die Mitte liegen die Kernideen mit ihren Details. Doppelklick in den freien Raum holt die Karte heran.' },
+      { bild:'idea-karte', titel:'Gedanken sammeln', r:[1039,84,117,48], tipp:true,
+        text:'Was du im Dashboard unter „Idee festhalten“ schreibst, landet hier im Eingang.' },
+      { bild:'idea-baum', titel:'Dieselben Ideen als Baum', r:[199,83,147,50],
+        text:'„Baum“ zeigt alles als Liste, links die Ideen, rechts die Beschreibung.' }] },
+  { wz:'suche', kurz:'Immer', schritt:'Läuft immer mit', name:'Suche und Verlauf',
+    frage:'Wo steht das, und wann ist es passiert?', punkte:[
+      { bild:'suche', titel:'In allen Werkzeugen suchen', r:[149,169,1165,70],
+        text:'Gib eine ID, FC, ein Signal oder einen Testfall ein. „öffnen“ springt ins passende Werkzeug.' },
+      { bild:'verlauf', titel:'Sehen, was passiert ist', r:[138,160,1214,72], tipp:true,
+        text:'Der Verlauf hält fest, welche Dateien geladen und exportiert wurden. Filtere nach Werkzeug und Art oder speichere ihn als CSV.' }] }
+];
 const EA_DASH_ZEICHEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a3.7 3.7 0 0 0 4.9 4.9l-8 8a2.3 2.3 0 0 1-3.3-3.3z"/><path d="M14.7 6.3 17 4"/></svg>';
 function eaKnopf(id){
   if (id === 'dashboard') return '<button type="button" data-ea="dashboard" title="Zum Produktiv-Dashboard">' + EA_DASH_ZEICHEN + 'Produktiv-Dashboard</button>';
@@ -6999,11 +7209,11 @@ function eaKnopf(id){
 function eaBauen(){
   const el = document.getElementById('ea');
   if (!el) return;
-  el.innerHTML = '<div class="ea-kopf"><div><p class="eyebrow">Ablauf · so greifen die Werkzeuge ineinander</p>'
-    + '<h1>Vom Auftrag <em>bis zum Abschluss.</em></h1>'
-    + '<p>Ein Issue läuft durch fünf Phasen. Jede beantwortet eine Frage – und hat ihr Werkzeug. '
-    + 'Die Knöpfe springen direkt hinein; alles kommt im Produktiv-Dashboard zusammen.</p></div>'
+  el.innerHTML = '<div class="ea-kopf"><div><p class="eyebrow">Ablauf · Tour</p>'
+    + '<h1>Vom Auftrag <em>bis zum Abschluss.</em></h1></div>'
     + '<button type="button" class="ea-dash" data-ea="dashboard">' + EA_DASH_ZEICHEN + 'Zum Produktiv-Dashboard</button></div>'
+    + '<section class="et" id="et" aria-label="Tour durch die Werkzeuge"></section>'
+    + '<div class="ea-zwischen"><h2>Die fünf Phasen im Überblick</h2><p>Ein Issue läuft durch fünf Phasen. Jede beantwortet eine Frage und hat ihr Werkzeug.</p></div>'
     + '<div class="ea-kette"><svg class="ea-linie" aria-hidden="true"><path d=""/></svg>'
     + EA_PHASEN.map(p => '<article class="ea-ph" style="--c:' + p.c + ';--y:' + p.y + '">'
       + '<div class="ea-knoten"><span class="ea-nr">' + p.nr + '</span><span><small>' + esc(p.kurz) + '</small><b>' + esc(p.titel) + '</b></span></div>'
@@ -7038,7 +7248,128 @@ function eaBauen(){
     if (k >= 0) Dock.gehe(k);
   });
 }
+/* ───── Tour durch die Werkzeuge ─────
+   Links das Bild des Werkzeugs, das Licht zeigt die Stelle; rechts alle Funktionen dieses Werkzeugs zum Aufklappen.
+   „Kurze Tour“ zeigt je Werkzeug den ersten Punkt, „Alle Funktionen“ jeden. Die Suche findet über alle Werkzeuge.
+   Bilder laden erst, wenn der Reiter zu sehen ist, und passen zu Hell/Dunkel. */
+function eaTour(){
+  const et = document.getElementById('et'); if (!et) return;
+  const P = [];                                         /* alle Punkte hintereinander: [Station, Punkt] */
+  EA_TOUR.forEach((s, a) => s.punkte.forEach((p, b) => P.push([a, b])));
+  const zeichen = id => { if (id === 'dashboard') { const v = document.querySelector('#drow [data-key="Produktiv"] svg'); return v ? v.outerHTML : EA_DASH_ZEICHEN; }
+    const w = PRODUKTIV.find(x => x.id === id); return w && w.zeichen || PLUS; };
+  const pfeil = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+  et.innerHTML = '<div class="et-weg" role="group" aria-label="Werkzeuge">'
+    + EA_TOUR.map((s, a) => '<button type="button" data-et-s="' + a + '" aria-label="' + esc(s.name.replace(/\u00ad/g, '') + ', ' + s.schritt) + '"><i>' + zeichen(s.wz) + '</i>' + esc(s.name) + '<small>' + esc(s.kurz) + '</small></button>').join('')
+    + '</div><div class="et-buehne"><div class="et-links"><div class="et-bild"><p class="et-fehlt" hidden>Das Bild ließ sich nicht laden. Die Erklärung rechts gilt trotzdem.</p>'
+    + '<div class="et-welt"><img alt="" class="alt" hidden><img alt="" class="neu" hidden><div class="et-ring"></div><div class="et-licht"><i></i></div></div></div><div class="et-fuss"></div></div>'
+    + '<input type="search" class="et-suche" placeholder="Funktion suchen, z. B. Outlook" aria-label="Funktion in allen Werkzeugen suchen">'
+    + '<div class="et-tafel"><div class="et-kopf" aria-live="polite"></div><ul class="et-liste"></ul></div></div>';
+  const $e = q => et.querySelector(q), welt = $e('.et-welt'), alt = $e('.alt'), neu = $e('.neu'), ring = $e('.et-ring'), licht = $e('.et-licht'), fenster = $e('.et-bild'),
+    suche = $e('.et-suche'), kopf = $e('.et-kopf'), liste = $e('.et-liste'), fuss = $e('.et-fuss');
+  let i = -1, kurz = true, auto = false, ende = false, nr = 0, uhr = 0, da = '', pos = [712, 450], bereit = false;
+  const punkt = () => { const [a, b] = P[i]; return EA_TOUR[a].punkte[b]; };
+  const quelle = bild => 'tour/' + bild + (root.getAttribute('data-theme') === 'light' ? '-hell' : '-dunkel') + '.webp';
+  const naechster = (von, d) => { let k = von + d; while (P[k] && kurz && P[k][1] !== 0) k += d; return P[k] ? k : -1; };
+
+  function ausschnitt(weich){
+    const w = fenster.clientWidth, h = fenster.clientHeight; if (!w) return;
+    const voll = Math.max(w / 1425, h / 900); let s = voll, x = (w - 1425 * voll) / 2, y = 0;
+    if (i >= 0 && !ende) { const [rx, ry, rw, rh] = punkt().r, kl = (v, a, b) => Math.max(a, Math.min(b, v));
+      s = kl(Math.min(w * .8 / rw, h * .72 / rh), voll, Math.max(voll * 1.7, Math.min(1, voll * 2.6)));
+      x = kl(w / 2 - (rx + rw / 2) * s, w - 1425 * s, 0); y = kl(h / 2 - (ry + rh / 2) * s, h - 900 * s, 0); }
+    welt.classList.toggle('faehrt', !!weich && !reduce); welt.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
+  }
+  async function bildZeigen(bild, meine){
+    const q = quelle(bild); if (q === da) return true;
+    const v = new Image(); v.src = q; let ok = true; try { await v.decode(); } catch (e) { ok = false; }
+    if (meine !== nr) return false;
+    $e('.et-fehlt').hidden = ok; welt.hidden = !ok;
+    if (!ok) { da = ''; return true; }
+    if (da && !reduce) { alt.src = neu.src; alt.hidden = false; }
+    neu.getAnimations().forEach(a => a.cancel()); neu.src = q; neu.hidden = false;
+    if (da && !reduce && neu.animate) neu.animate([{ opacity:0 }, { opacity:1 }], { duration:450, easing:'ease' });
+    da = q; return true;
+  }
+  function fliegen(x, y){
+    const [vx, vy] = pos; pos = [x, y]; licht.style.translate = x + 'px ' + y + 'px';
+    if (reduce || !licht.animate) return Promise.resolve();
+    licht.getAnimations().forEach(a => a.cancel());
+    const mx = (vx + x) / 2, my = Math.min(vy, y) - 60;
+    return licht.animate([0, .25, .5, .75, 1].map(t => { const u = 1 - t; return { translate:(u * u * vx + 2 * u * t * mx + t * t * x) + 'px ' + (u * u * vy + 2 * u * t * my + t * t * y) + 'px' }; }),
+      { duration:750, easing:'cubic-bezier(.45,.05,.25,1)' }).finished.catch(() => {});
+  }
+  async function bildStelle(){
+    if (!bereit) return;
+    const meine = ++nr; ring.classList.remove('an');
+    if (i < 0 || ende) { licht.classList.remove('an'); await bildZeigen('dashboard', meine); if (meine === nr) ausschnitt(true); return; }
+    const p = punkt(), [x, y, w, h] = p.r;
+    if (!await bildZeigen(p.bild, meine)) return;
+    ausschnitt(true); licht.classList.add('an');
+    await fliegen(p.rund ? x + w * .854 : x + w, p.rund ? y + h * .146 : y); if (meine !== nr) return;
+    Object.assign(ring.style, { left:x + 'px', top:y + 'px', width:w + 'px', height:h + 'px' }); ring.classList.toggle('rund', !!p.rund); ring.classList.add('an');
+    const k = naechster(i, 1); if (k >= 0) new Image().src = quelle(EA_TOUR[P[k][0]].punkte[P[k][1]].bild);   /* das nächste Bild schon holen */
+  }
+  const zeile = (k, an, wo) => { const [a, b] = P[k], p = EA_TOUR[a].punkte[b];
+    return '<li' + (an ? ' class="an"' : '') + '><button type="button" data-et-p="' + k + '" aria-expanded="' + !!an + '"><span>' + (wo ? '<small>' + esc(EA_TOUR[a].name) + '</small>' : '') + esc(p.titel) + '</span>'
+      + (p.tipp ? '<em>Leicht zu übersehen</em>' : '') + '</button>' + (an ? '<p>' + esc(p.text) + '</p>' : '') + '</li>'; };
+  function tafel(){
+    const q = suche.value.trim().toLowerCase(), a = i >= 0 ? P[i][0] : -1;
+    et.querySelectorAll('[data-et-s]').forEach((b, n) => { b.className = ende || n < a ? 'war' : n === a ? 'an' : ''; if (n === a && !ende) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    et.classList.toggle('sucht', !!q);                  /* Handy: Treffer direkt unter dem Feld */
+    if (q) {
+      const t = P.map((x, k) => k).filter(k => { const s = EA_TOUR[P[k][0]], p = s.punkte[P[k][1]]; return q.split(/\s+/).every(w => (s.name + ' ' + s.schritt + ' ' + p.titel + ' ' + p.text).replace(/\u00ad/g, '').toLowerCase().includes(w)); });
+      kopf.innerHTML = '<p>' + (t.length ? t.length + (t.length === 1 ? ' Funktion' : ' Funktionen') + ' gefunden' : 'Nichts gefunden. Versuch es mit einem anderen Wort.') + '</p><button type="button" class="zu" data-et="leeren">Suche schließen</button>';
+      liste.innerHTML = t.map(k => zeile(k, false, true)).join(''); if (fuss.innerHTML) return;
+    }
+    if (i < 0 || ende) {
+      kopf.innerHTML = ende ? '<h2>' + (kurz ? 'Das war die kurze Tour' : 'Das waren alle Funktionen') + '</h2><p>Tippe oben auf ein Werkzeug, um dort etwas nachzuschlagen.</p>'
+        : '<h2>Lerne die Werkzeuge kennen</h2><p>Das Licht zeigt dir, was es gibt, wo es steckt und wie du es nutzt. Die kurze Tour zeigt je Werkzeug das Wichtigste, „Alle Funktionen“ jeden der ' + P.length + ' Punkte. Oben kannst du jederzeit ein Werkzeug wählen.</p>';
+      liste.innerHTML = ''; fuss.innerHTML = '<button type="button" class="haupt" data-et="' + (ende && kurz ? 'alle' : 'kurz') + '">' + (ende && kurz ? 'Alle Funktionen' : 'Kurze Tour') + '</button><button type="button" data-et="' + (ende && kurz ? 'kurz' : 'alle') + '">' + (ende && kurz ? 'Von vorn' : 'Alle Funktionen') + '</button>'; return;
+    }
+    const s = EA_TOUR[a], erster = P.findIndex(x => x[0] === a);
+    kopf.innerHTML = '<small>' + esc(s.schritt) + '</small><h2>' + esc(s.name.replace(/\u00ad/g, '')) + '</h2><p>' + esc(s.frage) + '</p>';
+    liste.innerHTML = s.punkte.map((p, b) => zeile(erster + b, erster + b === i)).join('');
+    const sagt = auto ? 'Anhalten' : 'Von selbst weiterlaufen';
+    fuss.innerHTML = '<button type="button" class="rund" data-et="zurueck" aria-label="Zurück" title="Zurück">' + pfeil('M15 5l-7 7 7 7') + '</button>'
+      + '<button type="button" class="rund" data-et="lauf" aria-pressed="' + auto + '" aria-label="' + sagt + '" title="' + sagt + '">' + (auto ? pfeil('M9 6v12M15 6v12') : pfeil('M8 5l11 7-11 7z')) + '</button>'
+      + '<button type="button" data-ea="' + s.wz + '">Öffnen</button><button type="button" class="haupt vor" data-et="weiter">Weiter</button>';
+  }
+  function zeigen(k){ stopp(); if (k < 0) { ende = i >= 0; auto = false; } else { ende = false; i = k; } suche.value = ''; tafel(); bildStelle(); if (auto) zaehlen(); }
+  function stopp(){ cancelAnimationFrame(uhr); et.style.removeProperty('--weit'); }
+  function zaehlen(){   /* Lesezeit nach Textlänge; Zeit läuft nur, solange der Reiter zu sehen ist */
+    const lang = 3200 + punkt().text.length * 48; let weg = 0, vor = performance.now();
+    const t = jetzt => { const r = et.getBoundingClientRect(); if (r.right > 0 && r.left < innerWidth) weg += Math.min(50, jetzt - vor); vor = jetzt; et.style.setProperty('--weit', Math.min(1, weg / lang));
+      if (weg >= lang) zeigen(naechster(i, 1)); else uhr = requestAnimationFrame(t); };
+    uhr = requestAnimationFrame(t);
+  }
+  const start = k => { kurz = k; auto = false; ende = false; zeigen(0);
+    /* Handy: Bild und Erklärung zusammen ins Bild holen, sonst steht der Text unter dem Rand */
+    if (kopf.getBoundingClientRect().bottom > innerHeight - 160) scrollBy({ top:fenster.getBoundingClientRect().top - 78, behavior:reduce ? 'auto' : 'smooth' }); };
+  /* Beim Neuzeichnen bleibt der Fokus auf dem gleichen Knopf */
+  const mitFokus = f => { const e = document.activeElement, w = e && et.contains(e) && e.dataset.et; f(); if (w && !et.contains(document.activeElement)) { const n = fuss.querySelector('[data-et="' + w + '"]') || fuss.querySelector('.haupt'); if (n) n.focus({ preventScroll:true }); } };
+  const zurueck = () => { if (ende) zeigen(i); else { const k = naechster(i, -1); if (k >= 0) zeigen(k); else { stopp(); i = -1; auto = false; tafel(); bildStelle(); } } };
+  et.addEventListener('click', e => {
+    const s = e.target.closest('[data-et-s]'), p = e.target.closest('[data-et-p]'), b = e.target.closest('[data-et]');
+    if (s) { auto = false; zeigen(P.findIndex(x => x[0] === +s.dataset.etS)); }
+    else if (p) { auto = false; zeigen(+p.dataset.etP); const n = liste.querySelector('.an button'); if (n) n.focus({ preventScroll:true }); }
+    else if (b) mitFokus(() => { const w = b.dataset.et;
+      if (w === 'kurz' || w === 'alle') start(w === 'kurz'); else if (w === 'weiter') zeigen(naechster(i, 1)); else if (w === 'zurueck') zurueck();
+      else if (w === 'leeren') { suche.value = ''; tafel(); } else if (w === 'lauf') { auto = !auto; stopp(); tafel(); if (auto) zaehlen(); } });
+  });
+  suche.addEventListener('input', () => { auto = false; stopp(); tafel(); });
+  et.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && suche.value) { suche.value = ''; tafel(); return; }
+    if (e.target === suche || i < 0 || ende || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+    e.preventDefault(); e.stopPropagation(); mitFokus(() => e.key === 'ArrowRight' ? zeigen(naechster(i, 1)) : zurueck());
+  });
+  tafel();
+  new ResizeObserver(() => ausschnitt(false)).observe(fenster);
+  new MutationObserver(() => { if (bereit) bildStelle(); }).observe(root, { attributes:true, attributeFilter:['data-theme'] });
+  const io = new IntersectionObserver(es => { if (!es.some(x => x.isIntersecting)) return; io.disconnect(); bereit = true; bildStelle(); }); io.observe(et);
+}
 eaBauen();
+eaTour();
 reiterHaupt('buero', 's-buero');
 reiterHaupt('buero', 's-mein');
 
