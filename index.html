@@ -4556,9 +4556,11 @@ const pdStufe = q => q > 1.15 ? 4 : q > 1 ? 3 : q >= .7 ? 2 : 1;
 /* Signalfarbe als Schrift: in Hell ein dunklerer Ton derselben Farbe, damit der Kontrast reicht (4,5 : 1) */
 const pdSchrift = f => ({ '#F07067':'var(--rot-text,#F07067)', 'var(--amber)':'var(--amber-text,var(--amber))', 'var(--teal)':'var(--teal-text,var(--teal))', '#5BD39A':'var(--teal-text,#5BD39A)' })[f] || f;
 const pdStufeFarbe = q => ['', 'var(--info)', 'var(--teal)', 'var(--amber)', '#F07067'][pdStufe(q)];
+/* Grund einer Abwesenheit nie zeigen, auch nicht aus einer älteren Lesekopie: nur Feiertag, Urlaub oder „abwesend“ */
+const pdAbw = a => /^feiertag$/i.test(a) ? 'Feiertag' : /^urlaub$/i.test(a) ? 'Urlaub' : 'abwesend';
 function pdZellen(plan, kap, abw, heuteI){
   return plan.map((h, i) => { const k = +kap[i] || 0, he = i === heuteI ? ' heute' : '';
-    if (!k) return `<span class="pdw-c${he}" title="${esc(abw && abw[i] ? abw[i] : 'keine Kapazität')}${h ? ' · ' + nf1.format(h) + ' h geplant' : ''}">${h ? nf1.format(Math.round(h)) + 'h' : 'U'}</span>`;
+    if (!k) return `<span class="pdw-c${he}" title="${esc(abw && abw[i] ? pdAbw(abw[i]) : 'keine Kapazität')}${h ? ' · ' + nf1.format(h) + ' h geplant' : ''}">${h ? nf1.format(Math.round(h)) + 'h' : 'U'}</span>`;
     const q = h / k; return `<span class="pdw-c t${pdStufe(q)}${he}" title="${nf1.format(Math.round(h * 10) / 10)} von ${nf1.format(k)} h">${Math.round(q * 100)}</span>`; }).join('');
 }
 function pdAuslastung(d){
