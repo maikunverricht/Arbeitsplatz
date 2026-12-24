@@ -10,6 +10,7 @@ Startseite der Werkzeugkette (`index.html`, eine Datei, GitHub Pages). Bereiche 
 
 - `VF_SCHRITTE`: die Schritte 1–11 des Produktiv-Dashboards, einzige gültige Nummerierung.
 - Erklärreiter „Ablauf“ (`s-ablauf`, `EA_PHASEN`/`EA_MIT`): Phasen A–E; bei Änderungen an Werkzeugen mitpflegen.
+- Tour im Reiter „Ablauf“ (`EA_TOUR`, `eaTour`, Bilder in `tour/`): Anleitung mit allen Funktionen je Werkzeug, auch den versteckten. Neue oder geänderte Funktion: Punkt (Titel, Text, Stelle `r`) ergänzen und das Bild hell und dunkel neu aufnehmen (1425 × 900, mit Beispieldaten).
 - Uhr im Dashboard (`WBZeit.einbetten`), Stopp mit Workitem → `wb-zeit-eingang`; aktives Issue → `wb-aktiver-auftrag`.
 - Unterpunkte am Dock (Modul `UP`, Wasserfeld): Werkzeuge mit `unterpunkte:true` liefern `window.wbUnterpunkte` {liste, zeige, tafel, daten, datenTun}.
 - Avatar-Vormerkungen → `wb-produktiv-zuordnung`, der KapazitätenPlaner legt Workitems an.
