@@ -8920,8 +8920,8 @@ if (byId[startId]) {
     s = s || roh || i; return z ? zerlegen(s).t || s : s;
   }
   /* Seit 18.12.2026 (Maik, Variante A): Titel aufräumen, Kennungen als Chips. Aus
-     „##[SupCh-75019784] ReUse_von_2940766_Weiterentwicklung der Konzern-Lambdaregelung %O2Bal+#40-2026#2981035 #EGSDia“
-     wird „Weiterentwicklung der Konzern-Lambdaregelung“ mit SupCh · ReUse · EGSDia. */
+     „##[SupCh-12345678] ReUse_von_1234567_Beispiel einer Regelung %Abc+#01-2026#1234567 #ProdA“
+     wird „Beispiel einer Regelung“ mit SupCh · ReUse · ProdA. */
   function zerlegen(t){
     var s = String(t == null ? '' : t).trim(), tags = [], dazu = function(x){ x = String(x || '').trim(); if (x && tags.indexOf(x) < 0 && tags.length < 4) tags.push(x); };
     s = s.replace(/\[([^\]]{1,40})\]/g, function(m, k){ dazu(k.replace(/[-_ ]?\d{4,}$/, '')); return ' '; });
